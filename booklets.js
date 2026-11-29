@@ -461,13 +461,103 @@
       { kind:'read', t:'Choose your challenge', strap:'Every level is a good choice.', body:['Many Victorian children worked long, hard days. New laws slowly changed that, and school became for everyone.'],
         lv:{ 'Mild':[ { q:'Say or write one word to describe how a Victorian working child might have felt.' } ], 'Spicy':[ { q:'Why do you think people decided children should go to school instead of work?' } ], 'Hot':[ { q:'Dickens never forgot his time in the factory. How do you think it shaped A Christmas Carol?' } ] } }
     ] };
-  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, VWORK,
+  /* ---------- Year 4 Challenge (Adventurers): the teacher's 10-page challenge booklet, rebuilt as pages in the app. Maths and English
+     are two booklets in one folder. Every page keeps its Quick start, Challenge and Stretch: each box is a place to stop. Answers are
+     the teacher's own (from the booklet's answer page). ---------- */
+  const QS = 'Quick start', CH = 'Challenge', SR = 'Stretch';
+  const Y4M = { id:'y4-challenge-maths', folder:'year4', t:'Year 4 Challenge: maths', short:'Year 4 Challenge: maths', sub:'Maths', st:['lks2'], app:true, time:'One or more sessions: go as far as you like',
+    about:'Five maths pages, each with a Quick start, a Challenge and a Stretch: place value, rounding and Roman numerals; missing digits and factors; fractions and decimals; area and perimeter; logic puzzles. Stretch boxes go beyond Year 4 (Year 5/6 reasoning). Each box is a natural stopping point, and the maths ends with a planned break.',
+    notes:['Ask “How do you know?” and “Can you prove it another way?” more than checking answers.', 'Open questions (investigations, “prove it”) are for you to read under View task progress.'],
+    pages:[
+      { kind:'conf', k:'c1', t:'How confident do you feel?', strap:'There are no wrong answers. Tap a number for each line.', rows:['Place value and Roman numerals', 'Multiplying and factors', 'Fractions and decimals', 'Area and perimeter', 'Logic puzzles'] },
+      { kind:'steps', t:'Number Detective', strap:'Your digit cards: 3 7 0 5 9 1. Use each card once.', s:'Place value', parts:[
+        { h:QS, say:'Use all six cards once each.', items:[ { q:'The largest 6-digit number', a:'975310' }, { q:'The smallest 6-digit number (it can’t start with 0!)', a:'103579' } ] },
+        { h:CH, items:[ { q:'The 6-digit number closest to 500,000', a:'501379' }, { q:'Round your largest number to the nearest 10,000', a:'980000' }, { q:'Round it to the nearest 100,000', a:'1000000' } ] },
+        { h:'Roman numerals', items:[ { q:'XLIV =', a:'44' }, { q:'XCIX =', a:'99' }, { q:'Write 76 in Roman numerals', a:'LXXVI' } ] },
+        { h:SR, say:'Be the teacher. Sam says: “In 975,310 the 7 is worth 7,000.”', items:[ { q:'Is Sam right?', opts:['Yes', 'No'], a:'No' }, { q:'What is the 7 really worth?', a:'70000' }, { q:'How would you help Sam check?' }, { q:'Charles Dickens published A Christmas Carol in MDCCCXLIII. Which year was that?', a:'1843' } ] } ] },
+      { kind:'steps', t:'Multiplication Masters', strap:'Missing digits, factors and an investigation.', s:'Multiplying', parts:[
+        { h:QS, say:'Fill in the missing digit. Check by multiplying!', items:[ { q:'□4 × 6 = 264. The missing digit is', a:'4' }, { q:'5□ × 7 = 371. The missing digit is', a:'3' } ] },
+        { h:CH, say:'Factor pairs: two numbers that multiply to make the number.', items:[ { q:'How many factor pairs does 36 have? (6 × 6 counts once)', a:'5' }, { q:'How many factor pairs does 48 have?', a:'5' }, { q:'Which is the largest common factor of 36 and 48?', opts:['12', '9', '16'], a:'12' } ] },
+        { h:'Investigation', say:'4 has exactly 3 factors: 1, 2 and 4.', items:[ { q:'Find three more numbers under 50 with exactly 3 factors.' }, { q:'What do you notice about them? Can you predict the next one?' } ] },
+        { h:SR, say:'Use the digits 2, 3, 4 and 5 once each to make [ ][ ] × [ ][ ].', items:[ { q:'Which arrangement gives the largest answer?', opts:['52 × 43', '53 × 42', '54 × 32'], a:'52 × 43' }, { q:'Prove it! Show the answers.' } ] } ] },
+      { kind:'steps', t:'Fraction and Decimal Challenge', strap:'Equivalence, ordering and a story problem.', s:'Fractions', parts:[
+        { h:QS, say:'Make them equal.', items:[ { q:'2/5 = □/10', a:'4' }, { q:'2/5 as a decimal', a:'0.4' }, { q:'3/4 = □/100', a:'75' }, { q:'3/4 as a decimal', a:'0.75' } ] },
+        { h:CH, say:'Put these in order, smallest to largest: 0.7, 3/4, 0.65, 7/10, 0.07', items:[ { q:'Which is the smallest?', opts:['0.07', '0.65', '0.7'], a:'0.07' }, { q:'Which is the largest?', opts:['3/4', '0.7', '0.65'], a:'3/4' }, { q:'Which two are equal?', opts:['0.7 and 7/10', '0.65 and 3/4', '0.07 and 0.7'], a:'0.7 and 7/10' }, { q:'Did anything surprise you?' } ] },
+        { h:SR, say:'The mince pies: Scrooge’s nephew Fred bakes 24 mince pies. He gives 1/3 of them to the Cratchit family. Then he gives 1/4 of the pies he has left to Scrooge.', items:[ { q:'How many pies go to the Cratchits?', a:'8' }, { q:'How many go to Scrooge?', a:'4' }, { q:'How many pies does Fred keep?', a:'12' } ] } ] },
+      { kind:'steps', t:'Shape Investigator', strap:'Perimeter and area. Use the working-out space to draw.', s:'Area and perimeter', parts:[
+        { h:QS, say:'Every rectangle with an area of 24 cm² and whole-number sides. Find each perimeter.', items:[ { q:'1 cm by 24 cm: perimeter (cm)', a:'50' }, { q:'2 cm by 12 cm: perimeter (cm)', a:'28' }, { q:'3 cm by 8 cm: perimeter (cm)', a:'22' }, { q:'4 cm by 6 cm: perimeter (cm)', a:'20' } ] },
+        { h:CH, items:[ { q:'Which rectangle with an area of 36 cm² has the smallest perimeter?', opts:['6 cm by 6 cm', '4 cm by 9 cm', '2 cm by 18 cm'], a:'6 cm by 6 cm' }, { q:'Its perimeter (cm)', a:'24' } ] },
+        { h:SR, say:'An L-shape: an 8 cm by 6 cm rectangle with a 3 cm by 2 cm piece cut from one corner.', items:[ { q:'Its area (cm²)', a:'42' }, { q:'Its perimeter (cm)', a:'28' }, { q:'Compare with the 8 cm by 6 cm rectangle. What do you notice? Why does that happen?' } ] },
+        { h:'Explain it', items:[ { q:'True or false? “If two rectangles have the same area, they must have the same perimeter.”', opts:['True', 'False'], a:'False' }, { q:'Use your rectangles to prove your answer.' } ] } ] },
+      { kind:'steps', t:'Logic Lab', strap:'Puzzles that need careful thinking.', s:'Reasoning', parts:[
+        { h:QS, say:'I am a 2-digit number. I am a multiple of 7. My digits add up to 10. I am less than 50.', items:[ { q:'What number am I?', a:'28' }, { q:'Write your own mystery number clues.' } ] },
+        { h:CH, say:'A magic square: use 1 to 9 once each. Every row, column and diagonal adds up to 15. The top row starts 2, 7 and the centre is 5.', items:[ { q:'The top right corner is', a:'6' }, { q:'The bottom left corner is', a:'4' }, { q:'The middle of the bottom row is', a:'3' } ] },
+        { h:SR, say:'Always, sometimes or never? Give an example to prove it.', items:[ { q:'A multiple of 4 is also a multiple of 2.', opts:['Always', 'Sometimes', 'Never'], a:'Always' }, { q:'Adding two even numbers gives a multiple of 4.', opts:['Always', 'Sometimes', 'Never'], a:'Sometimes' }, { q:'A square number is odd.', opts:['Always', 'Sometimes', 'Never'], a:'Sometimes' }, { q:'Adding three odd numbers gives an even answer.', opts:['Always', 'Sometimes', 'Never'], a:'Never' } ] } ] },
+      { kind:'exit', k:'c8', t:'Brilliant! That’s the end of the maths', strap:'A great place to stop and have a break. Tap a number for each line, then tell me two things.', rows:['Place value and Roman numerals', 'Multiplying and factors', 'Fractions and decimals', 'Area and perimeter', 'Logic puzzles'] }
+    ] };
+  const Y4E = { id:'y4-challenge-english', folder:'year4', t:'Year 4 Challenge: English', short:'Year 4 Challenge: English', sub:'English', st:['lks2'], app:true, time:'One or more sessions: go as far as you like',
+    about:'Dickens’s foggy street from A Christmas Carol (Stave One): reading at three levels, a grammar workshop (fronted adverbials, expanded noun phrases, up-levelling, relative clauses as a stretch) and a writer’s challenge describing a foggy Victorian street on Christmas Eve.',
+    notes:['Relative clauses are Year 5 content, so treat them as a stretch.', 'In the writing, look for vocabulary borrowed from the extract, and for ambitious choices used correctly rather than lots of them.'],
+    pages:[
+      { kind:'conf', k:'c1', t:'How confident do you feel?', strap:'There are no wrong answers. Tap a number for each line.', rows:['Reading an old story', 'Answering questions about it', 'Making my sentences powerful'] },
+      { kind:'read', t:'Dickens’ foggy street', strap:'Christmas Eve, in Scrooge’s counting-house. Read it twice: once for the story, once in your best Victorian narrator voice!', src:'From A Christmas Carol by Charles Dickens, 1843 (lightly abridged).',
+        body:['It was cold, bleak, biting weather; foggy withal; and Scrooge could hear the people in the court outside go wheezing up and down, beating their hands upon their breasts, and stamping their feet upon the pavement stones to warm them.', 'The City clocks had only just gone three, but it was quite dark already: it had not been light all day. Candles were flaring in the windows of the neighbouring offices, like ruddy smears upon the palpable brown air.', 'The fog came pouring in at every chink and keyhole, and was so dense without, that although the court was of the narrowest, the houses opposite were mere phantoms.'],
+        words:[['bleak', 'cold, grey and miserable'], ['withal', 'as well'], ['court', 'a small yard between buildings'], ['wheezing', 'breathing noisily'], ['ruddy', 'reddish'], ['palpable', 'so thick you could feel it'], ['chink', 'a tiny gap'], ['dense', 'thick'], ['without', 'outside'], ['phantoms', 'ghosts']],
+        lv:{ 'Find it':[ { q:'What time had the City clocks struck?', opts:['three o’clock', 'five o’clock', 'midnight'], a:'three o’clock', s:'Reading: finding facts' }, { q:'What was coming in through every chink and keyhole?', opts:['the fog', 'the snow', 'the wind'], a:'the fog', s:'Reading: finding facts' }, { q:'What were the people outside doing to keep warm?' } ],
+          'Think about it':[ { q:'“It had not been light all day.” What does this tell you about the weather?', opts:['It was very foggy and dark', 'It was sunny', 'It was night-time'], a:'It was very foggy and dark', s:'Reading: working things out' }, { q:'Why do you think the candles were already lit?' }, { q:'How would it feel to walk down this street? Use the text.' } ],
+          'Dig deeper':[ { q:'Find the simile. What picture does it create?' }, { q:'Why might Dickens describe the houses as “mere phantoms” in a ghost story?' }, { q:'Which three words build the feeling of cold? Explain one.' } ] } },
+      { kind:'steps', t:'Grammar Workshop', strap:'Make your sentences as powerful as Dickens’s.', s:'Writing: grammar', parts:[
+        { h:QS, say:'Fronted adverbials: add a “when, where or how” to the start, then a comma. For example: As the clocks struck three, the fog crept in.', items:[ { q:'Write the whole sentence: ____, Scrooge counted his coins.' }, { q:'Write the whole sentence: ____, the candles flickered.' } ] },
+        { h:CH, say:'Expanded noun phrases: build up the noun. For example: the street → the narrow, fog-filled street with flickering lamps.', items:[ { q:'the door →' }, { q:'the clock →' }, { q:'Up-level it: rewrite “It was cold. Scrooge walked home. The fog was thick.” with a better verb, a description and a simile.' } ] },
+        { h:SR, say:'Relative clauses: add extra information with who, which or where, with commas on both sides. For example: Scrooge, who never smiled, locked the door.', items:[ { q:'Write the whole sentence: The fog, ____, filled the room.' }, { q:'Write the whole sentence: Bob Cratchit, ____, warmed his hands.' } ] } ] },
+      { kind:'write', t:'Plan it', strap:'Plan a foggy Victorian street on Christmas Eve. Short notes are fine.', task:'Write a few words in each box.', boxes:['I see…', 'I hear…', 'I feel and smell…'], low:'Tired? Fill in one box, or say your ideas aloud.' },
+      { kind:'write', t:'Writer’s Challenge', strap:'Describe a foggy Victorian street on Christmas Eve.', task:'Write a paragraph (or more!). Start with “The fog rolled in like…” or choose your own opening.',
+        model:['As the clocks struck three, the fog rolled in like a grey wolf, swallowing the narrow street. Candles glowed like ruddy smears in the windows, and the people, who were wheezing in the cold, stamped their frozen feet.'],
+        stems:['The fog rolled in like', 'As the clocks struck three,', 'Down the narrow street,', 'I could hear', 'who'], bank:['bleak', 'biting', 'wheezing', 'ruddy', 'dense', 'phantoms', 'crept', 'swirled', 'flickering', 'frozen'],
+        sc:['Mild: a fronted adverbial', 'Mild: an expanded noun phrase', 'Spicy: a simile', 'Spicy: a powerful verb', 'Hot: a relative clause', 'Hot: personification (the fog crept…)'], low:'Tired? Two sentences are plenty. Or say them aloud and your teacher will write them.' },
+      { kind:'exit', k:'c8', t:'How do you feel now?', strap:'Tap a number for each line, then tell me two things.', rows:['Reading an old story', 'Answering questions about it', 'Making my sentences powerful'] }
+    ] };
+
+  /* ---------- Rex and the Duck (EYFS and Year 1): the teacher's warm-up cards, Weekly Reader 2 and maths cards, rebuilt as big,
+     picture-led pages. Two booklets in one folder: reading and counting. Reading pages have no read-aloud button: the child decodes. ---------- */
+  const REXR = { id:'rex-duck-reading', folder:'rexduck', t:'Rex and the Duck: sounds, words and the story', short:'Rex and the Duck: reading', sub:'Phonics', st:['eyfs', 'ks1'], app:true, big:true, time:'A short reading session, or a few minutes a day for a week',
+    about:'Warm-up cards (say the sounds, tricky words, read sentences), then Weekly Reader 2, “Rex and the Duck”, a short decodable story to read three times, and three picture questions.',
+    notes:['The sound and word cards are not marked: tap each one when the child says it. You read the ticks under View task progress.', 'Read the story three times across the week: first for the words, then for fluency, then for expression.', 'There is no “Read it to me” on the reading pages, on purpose: the child decodes.'],
+    pages:[
+      { kind:'sounds', t:'Sound Spotter', strap:'Say the sound. Tap it when you have said it.', groups:[['', ['sh', 'ck', 'qu', 's', 'a', 't', 'p', 'i', 'n', 'm', 'd', 'g', 'o', 'e', 'u', 'r', 'h', 'b']]] },
+      { kind:'sounds', t:'Tricky Words', strap:'Read the word. Can you spot the tricky bit?', groups:[['New this week', ['to', 'no', 'I']], ['Words we know', ['go', 'the', 'is', 'and']]] },
+      { kind:'sounds', t:'Read It!', strap:'Use your sounds and tricky words. Tap each one when you have read it.', wide:true, groups:[['', ['I am Sam.', 'Rex ran to the duck.', 'No, Rex! No!', 'I can go on the ship.']]] },
+      { kind:'text', t:'Rex and the Duck', strap:'Weekly Reader 2. Read it to your teacher.', noSay:true, big:true, pic:'🚢 🐕', alt:'A ship and a dog', body:['Sam and Rex go on a ship.', 'The ship is big.'] },
+      { kind:'text', t:'Rex and the Duck', strap:'Keep reading.', noSay:true, big:true, pic:'🦆 🐕', alt:'A duck and a dog', body:['A duck is on the deck.', 'Rex ran at the duck.', 'Quack! Quack!'] },
+      { kind:'text', t:'Rex and the Duck', strap:'The end of the story.', noSay:true, big:true, pic:'🦆 🐕 💤', alt:'A duck and a dog asleep', body:['The duck sat on Rex!', 'Hush!', 'Rex and the duck nap.'] },
+      { kind:'steps', t:'What happened?', strap:'Tap the answer.', s:'Reading: the story', parts:[
+        { items:[ { q:'Where did Sam and Rex go?', pic:'🚢', opts:['on a ship', 'to the park', 'to bed'], a:'on a ship' }, { q:'What did the duck say?', pic:'🦆', opts:['Quack! Quack!', 'Woof!', 'Hush!'], a:'Quack! Quack!' }, { q:'Who sat on Rex?', pic:'🐕', opts:['the duck', 'Sam', 'the ship'], a:'the duck' } ] } ], fin:'If you finish: draw Rex and the duck having their nap.' }
+    ] };
+  const REXC = { id:'rex-duck-counting', folder:'rexduck', t:'Rex and the Duck: counting', short:'Rex and the Duck: counting', sub:'Maths', st:['eyfs', 'ks1'], app:true, big:true, time:'About 10 minutes',
+    about:'Maths Cards 3: count with me (touch each one; the last number tells you how many), count and match, give Rex the right number of bones, and “Did Rex count right?”.',
+    notes:['Model touching each object once as you count, and stress the last number.', 'In “Give me”, the child taps bones from the pile into the bowl; tapping the bowl takes one back.'],
+    pages:[
+      { kind:'steps', t:'Count with Me', strap:'Touch each one as you count. The last number tells you how many!', s:'Counting', parts:[
+        { items:[ { q:'How many bones?', pic:'🦴🦴🦴🦴', opts:['3', '4', '5'], a:'4' }, { q:'How many ducks?', pic:'🦆🦆🦆🦆🦆🦆', opts:['5', '6', '7'], a:'6' }, { q:'How many fish?', pic:'🐟🐟🐟', opts:['2', '3', '4'], a:'3' }, { q:'How many stars?', pic:'⭐⭐⭐⭐⭐⭐⭐⭐', opts:['7', '8', '9'], a:'8' } ] } ] },
+      { kind:'steps', t:'Count and Match', strap:'Count each group. Tap the right number.', s:'Counting', parts:[
+        { items:[ { q:'Count the apples.', pic:'🍎🍎🍎🍎🍎', opts:['2', '3', '5', '7', '10'], a:'5' }, { q:'Count the bones.', pic:'🦴🦴', opts:['2', '3', '5', '7', '10'], a:'2' }, { q:'Count the ducks.', pic:'🦆🦆🦆🦆🦆🦆🦆', opts:['2', '3', '5', '7', '10'], a:'7' }, { q:'Count the fish.', pic:'🐟🐟🐟', opts:['2', '3', '5', '7', '10'], a:'3' }, { q:'Count the stars.', pic:'⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐', opts:['2', '3', '5', '7', '10'], a:'10' } ] } ] },
+      { kind:'steps', t:'Give Me…', strap:'Tap the bones in the pile to give them to Rex. Tap the bowl to take one back.', s:'Counting out', parts:[
+        { items:[ { q:'Give Rex 4 bones.', give:'🦴', a:'4' }, { q:'Give Rex 6 bones.', give:'🦴', a:'6' }, { q:'Give the duck 3 bones.', give:'🦴', a:'3' } ] } ] },
+      { kind:'steps', t:'Did Rex Count Right?', strap:'Count to check. Is Rex right or wrong?', s:'Counting', parts:[
+        { items:[ { q:'Rex says: “There are 6!”', pic:'🦆🦆🦆🦆🦆🦆', opts:['right', 'wrong'], a:'right' }, { q:'Rex says: “There are 7!”', pic:'🍎🍎🍎🍎🍎🍎🍎🍎', opts:['right', 'wrong'], a:'wrong' }, { q:'How many apples are there really?', pic:'🍎🍎🍎🍎🍎🍎🍎🍎', opts:['6', '7', '8'], a:'8' } ] } ], fin:'If you finish: count the toys near you, touching each one.' }
+    ] };
+
+  /* ---------- folders: a unit or a set of booklets that belong together, so they sit in one place in the library ---------- */
+  const FOLDERS = {
+    carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in six booklets of two sessions each. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
+    victorians:{ n:'The Victorians', e:'🎩', sub:'Topic', about:'History pages for the Victorians theme: Victorian Schools (Adventurers) and Victorian Children at Work (Pioneers). They go with A Christmas Carol and the Victorians Explorer World.',
+      school:'This half term our group has been learning about the Victorians in history: what school was like for Victorian children and how it compares with school today, the hard jobs many poor children did, and the laws that changed things (the Factory Act 1833, the Mines Act 1842 and the Education Act 1880). Children have compared then and now, and explained their ideas using facts.' },
+    year4:{ n:'Year 4 Challenge', e:'🏔️', sub:['Maths', 'English'], about:'A challenge booklet for Year 4 in two parts: maths (place value, Roman numerals, factors, fractions and decimals, area and perimeter, logic) and English (Dickens’s foggy street, grammar and a writer’s challenge). Every page has a Quick start, a Challenge and a Stretch.' },
+    rexduck:{ n:'Rex and the Duck', e:'🦆', sub:['Phonics', 'Maths'], about:'For EYFS and Year 1: warm-up cards, Weekly Reader 2 and maths cards, with Rex the dog and a duck. Big, picture-led pages.' }
+  };
+  [CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6].forEach(b => { b.folder = 'carol'; }); VSCHOOL.folder = 'victorians'; VWORK.folder = 'victorians';
+  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, VWORK, Y4M, Y4E, REXR, REXC,
     TOOLKIT,
-    board('year4-challenge', 'Year 4 Challenge Booklet: maths and English', ['Maths', 'English'], ['lks2'], ['Page 2: Number Detective', 'Page 3: Multiplication Masters', 'Page 4: Fraction & Decimal Challenge', 'Page 5: Shape Investigator', 'Page 6: Logic Lab', 'Page 7: Dickens’ Foggy Street (reading)', 'Page 8: Reading Detective', 'Page 9: Grammar Workshop', 'Page 10: Writer’s Challenge'],
-      'Every page starts with a Quick start, then a Challenge and a Stretch. Each box is a natural stopping point, and the maths ends with a planned break. Stretch boxes go beyond Year 4.'),
-    board('rex-duck', 'Rex and the Duck: Weekly Reader 2', 'Phonics', ['eyfs', 'ks1'], ['First read', 'Second read', 'Third read, then the story questions'], 'A short decodable story to read three times across a session or a week, with a reading record for the teacher.'),
-    board('warm-up-3', 'Warm-Up Cards 3: sounds, tricky words, sentences', 'Phonics', ['eyfs', 'ks1'], ['Card 1: Sound Spotter', 'Card 2: Tricky Words', 'Card 3: Read It!'], 'Three quick cards to open a reading session: say the sounds, spot the tricky bit, read a sentence.'),
-    board('maths-cards-3', 'Maths Cards 3: counting', 'Maths', ['eyfs', 'ks1'], ['Card 1: Count with Me', 'Card 2: Count and Match', 'Card 3: Give Me…', 'Card 4: Did Rex Count Right?'], 'Counting each object once and knowing the last number tells you how many. Card 4 is the stretch: can they spot the mistake?')
   ];
   /* booklets a teacher has added in this browser, or that arrived in a child's link (made with Claude from the booklet brief) */
   const DK = 'fab-booklet-defs';
@@ -514,6 +604,12 @@
   const sayBtn = text => text && window.fabReadAloud ? `<button type="button" class="btn small soft bk-sayb" data-bksay="${h(text)}">${saying === text ? '⏹ Stop reading' : '🔊 Read it to me'}</button>` : '';
   /* one question: choices to tap, a number box, or a line to write on */
   function itemHTML(q, k){
+    const pic = q.pic ? `<div class="bk-pic" role="img" aria-label="${h(q.alt || q.q)}">${h(q.pic)}</div>` : '';
+    if(q.give){ const n = Math.max(0, Math.min(10, Number(S.A[k]) || 0));
+      return `<div class="bk-item bk-give"><p>${h(q.q)}</p><div class="bk-givebox"><div class="bk-pile" role="group" aria-label="The pile">${Array.from({ length:10 - n }, () => `<button type="button" class="bk-gv" data-bkgive="${h(k)}" data-d="1" aria-label="Give one">${h(q.give)}</button>`).join('')}</div>
+        <button type="button" class="bk-bowl" data-bkgive="${h(k)}" data-d="-1" aria-label="The bowl: ${n}. Tap to take one back"><span>${h(q.give).repeat(n) || '&nbsp;'}</span><b>${n}</b></button></div></div>`; }
+    if(q.opts) return `<div class="bk-item"><p>${h(q.q)}</p>${pic}<div class="bk-opts many">${q.opts.map(o => { const on = S.A[k] === String(o); return `<button type="button" class="bk-opt ${on ? 'on' : ''}" data-k="${h(k)}" data-v="${h(o)}" aria-pressed="${on}">${h(o)}</button>`; }).join('')}</div></div>`;
+    if(pic) return `<div class="bk-item"><p>${h(q.q)}</p>${pic}${box(k, q.q, !(q.a != null && num(q.a) != null))}</div>`;
     if(q.opts) return `<div class="bk-item"><p>${h(q.q)}</p><div class="bk-opts many">${q.opts.map(o => { const on = S.A[k] === String(o); return `<button type="button" class="bk-opt ${on ? 'on' : ''}" data-k="${h(k)}" data-v="${h(o)}" aria-pressed="${on}">${h(o)}</button>`; }).join('')}</div></div>`;
     const numeric = q.a != null && !Array.isArray(q.a) && num(q.a) != null;
     return `<div class="bk-item bk-q"><span class="bk-sum ${numeric ? '' : 'words'}">${h(q.q)}${isSum(q.q) ? ' =' : ''}</span>${box(k, q.q, !numeric)}</div>`;
@@ -540,6 +636,13 @@
       ${(p.sc || []).length ? `<div class="bk-card bk-sc bk-seg"><h3>Check my writing</h3><p class="bk-soft">Tick what you did. This is just for you and your teacher.</p>${p.sc.map((s, n) => { const kk = k + '.sc' + n, on = S.A[kk] === '1';
         return `<button type="button" class="bk-opt bk-tickb ${on ? 'on' : ''}" data-k="${kk}" data-v="1" aria-pressed="${on}"><b>${on ? '✓' : '○'}</b> ${h(s)}</button>`; }).join('')}</div>` : ''}`;
   }
+  /* ---------- sound and word cards (EYFS and Year 1): big cards to say or read; the child or teacher taps each one when it is said. Not marked. ---------- */
+  const saidOf = i => String(S.A['s' + i] || '').split(',').filter(x => x !== '').map(Number);
+  function soundsHTML(p, i){
+    const D = saidOf(i); let n = 0;
+    const cards = (p.groups || []).map(g => `${g[0] ? `<h3 class="bk-sgh">${h(g[0])}</h3>` : ''}<div class="bk-sounds ${p.wide ? 'wide' : ''}">${g[1].map(c => { const m = n++, on = D.includes(m); return `<button type="button" class="bk-snd ${on ? 'on' : ''}" data-bksnd="${m}" aria-pressed="${on}">${h(c)}</button>`; }).join('')}</div>`).join('');
+    return `<div class="bk-card">${cards}</div><p class="bk-soft">${D.length ? `${D.length} of ${n} said. ` : ''}Tap a card when it is said. Tap again to untick it.</p>`;
+  }
   /* ---------- a ranking with no right answer: tap the cards in order; tap one again to take it out ---------- */
   const rankOf = i => String(S.A['k' + i] || '').split(',').filter(x => x !== '').map(Number);
   function rankHTML(p, i){
@@ -564,6 +667,18 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
     box.querySelector('#bkPadClear').addEventListener('click', () => { ctx.clearRect(0, 0, cv.width, cv.height); delete S.pad[S.i]; snd('tick'); });
   }
+  /* ---------- folders: booklets that belong together (a unit, a theme, a set) sit in one place ---------- */
+  const inFolder = key => all().filter(b => b.folder === key);
+  const folders = () => Object.keys(FOLDERS).map(k => Object.assign({ k, books:inFolder(k) }, FOLDERS[k])).filter(f => f.books.length);
+  /* the words from every word bank in a folder, in order, without repeats: a word mat */
+  function wordsOf(key){ if(!key) return []; const seen = new Set(), out = []; inFolder(key).forEach(b => b.pages.forEach(p => (p.words || []).forEach(w => { const k = String(w[0]).toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push(w); } }))); return out; }
+  function wordMatHTML(key){ const W = wordsOf(key), f = FOLDERS[key]; if(!W.length || !f) return '';
+    return `<details class="bk-run bk-wmat"><summary>Word mat: ${W.length} words from the unit</summary><div class="bk-printme" id="bkWM-${h(key)}"><h3>${h(f.n)}: word mat</h3><div class="bk-wmgrid">${W.map(w => `<span><b>${h(w[0])}</b> ${h(w[1])}</span>`).join('')}</div></div>
+      <div class="st-row"><button type="button" class="btn small soft" data-bkprint="bkWM-${h(key)}">🖨️ Print the word mat</button></div><p class="hint">Children see the same word mat at the top of each booklet in the unit.</p></details>`; }
+  /* the top of a folder in the library: what it is, the whole unit, catch-up notes, a note for the child's school and the word mat, once */
+  function folderHTML(key){ const f = FOLDERS[key], B0 = inFolder(key); if(!f || !B0.length) return '';
+    const withUnit = B0.find(b => b.unit), withNotes = B0.find(b => b.catchup || b.school), school = (withNotes && withNotes.school) || f.school;
+    return `<p>${h(f.about)}</p>${withUnit ? unitHTML(withUnit) : ''}${withNotes ? notesHTML(Object.assign({}, withNotes, { school })) : f.school ? notesHTML({ id:key, short:f.n, school:f.school }) : ''}${wordMatHTML(key)}`; }
   /* a unit's sessions in order, across its booklets: [{ n:1, label:'Session 1', id, page }] */
   const UNITS = { carol:'A Christmas Carol' };
   function sessionsOf(unitId){ const out = []; all().filter(b => b.unitId === unitId && Array.isArray(b.sessions)).forEach(b => b.sessions.forEach(x => { const n = Number(String(x[0]).replace(/\D/g, '')) || out.length + 1; out.push({ n, label:x[0], id:b.id, page:x[1] }); })); return out.sort((a, b) => a.n - b.n); }
@@ -615,7 +730,19 @@
 .bk-rankn{position:absolute;left:10px;top:12px;width:36px;height:36px;border-radius:50%;border:3px solid #2B1A12;background:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem}.bk-rankc.on .bk-rankn{background:#F0B913}
 .bk-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.bk-boxes label{display:grid;gap:4px}.bk-boxes span{font-weight:700;text-align:center}.bk-ta.small{font-size:1.1rem;min-height:110px}
 @media (max-width:700px){.bk-boxes{grid-template-columns:1fr}}
-.bk-fin{background:#FFF1CF;border-color:#E8B64C}.bk-fin b{margin-right:4px}
+.bk-fin{background:#FFF1CF;border-color:#E8B64C}
+.bk-pic{font-size:2.6rem;line-height:1.2;letter-spacing:.12em;margin:4px 0 8px;word-break:break-all}.bk-pic.big{font-size:4rem;text-align:center}
+.bk-bigtext p{font-size:2rem!important;line-height:1.5;text-align:center}
+.bk-sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin:8px 0}.bk-sounds.wide{grid-template-columns:1fr}
+.bk-snd{font:inherit;font-size:2.4rem;font-weight:700;background:#fff;border:3px solid #2F5458;border-radius:18px;min-height:96px;cursor:pointer}.bk-sounds.wide .bk-snd{font-size:2rem;text-align:left;padding:10px 18px}
+.bk-snd.on{background:#DDF0CF;border-color:#3E7B3A}.bk-snd.on::after{content:" ✓";font-size:1.2rem;color:#3E7B3A}.bk-sgh{margin:10px 0 4px}
+.bk-givebox{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.bk-pile{display:flex;flex-wrap:wrap;gap:6px;background:#FFF6E6;border:2.5px dashed #C9A97A;border-radius:14px;padding:8px;min-height:80px}.bk-gv{font-size:2.2rem;background:none;border:0;cursor:pointer;padding:2px 4px}
+.bk-bowl{font:inherit;display:grid;gap:4px;place-items:center;background:#CFE7F2;border:3px solid #2F5458;border-radius:0 0 60px 60px;padding:10px;cursor:pointer}.bk-bowl span{font-size:1.6rem;word-break:break-all}.bk-bowl b{font-size:2rem}
+.bk-big .bk-band h2{font-size:2rem}.bk-big .bk-strap{font-size:1.3rem}.bk-big .bk-opt{font-size:1.5rem;min-height:64px}.bk-big .bk-item p{font-size:1.4rem}
+.bk-wordmat{background:#FFFDF7;border:2px solid #E3C9A0;border-radius:12px;padding:6px 12px;margin:0 0 10px}.bk-wordmat summary{font-weight:700;cursor:pointer}
+.bk-wmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px;margin:8px 0}.bk-wmgrid span{font-size:1.05rem;line-height:1.35}.bk-wmgrid b{display:block}
+.bk-carpetbar{margin:0 0 8px}.bk-carpet .bk-band h2{font-size:2.4rem}.bk-carpet .bk-strap,.bk-carpet .bk-say,.bk-carpet .bk-read p,.bk-carpet .bk-model,.bk-carpet .bk-item p,.bk-carpet .bk-sum{font-size:1.7rem!important;line-height:1.5}.bk-carpet .bk-opt{font-size:1.4rem}.bk-carpet .bk-rest{display:none}.bk-fin b{margin-right:4px}
 .bk-cnote{border-top:2px dashed #cbbfa8;padding-top:8px;margin-top:8px}.bk-cnote p{margin:4px 0}.bk-schooltxt{background:#fff;border-radius:10px;padding:10px 12px;line-height:1.5}
 body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,body.bk-printing .bk-print-on *{visibility:visible!important}body.bk-printing .bk-print-on{position:absolute;left:0;top:0;width:100%}`;
   function pageHTML(p){
@@ -636,7 +763,8 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     if(p.kind === 'read') return readHTML(p, S.i);
     if(p.kind === 'write') return writeHTML(p, S.i);
     if(p.kind === 'rank') return rankHTML(p, S.i);
-    if(p.kind === 'text') return `<div class="bk-card bk-text">${sayBtn((p.body || []).join(' '))}${(p.body || []).map(x => `<p>${h(x)}</p>`).join('')}${(p.words || []).length ? `<div class="bk-words"><b>Word bank</b>${p.words.map(w => `<span><i>${h(w[0])}</i> ${h(w[1])}</span>`).join('')}</div>` : ''}</div>`;
+    if(p.kind === 'sounds') return soundsHTML(p, S.i);
+    if(p.kind === 'text') return `<div class="bk-card bk-text ${p.big ? 'bk-bigtext' : ''}">${p.pic ? `<div class="bk-pic big" role="img" aria-label="${h(p.alt || '')}">${h(p.pic)}</div>` : ''}${p.noSay ? '' : sayBtn((p.body || []).join(' '))}${(p.body || []).map(x => `<p>${h(x)}</p>`).join('')}${(p.words || []).length ? `<div class="bk-words"><b>Word bank</b>${p.words.map(w => `<span><i>${h(w[0])}</i> ${h(w[1])}</span>`).join('')}</div>` : ''}</div>`;
     return '';
   }
   function tnoteHTML(i){
@@ -661,12 +789,14 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     document.querySelector('#screen-booklet .screen-title').textContent = S.b.short;
     if(S.i === N){ box.innerHTML = `<div class="bk-page"><div class="bk-band"><h2>All done!</h2></div><div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Handed in. Brilliant thinking!</b>That is the whole booklet. Your teacher will look at it with you.</div></div>${S.b.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(S.b.fin)}</div>` : ''}
       <div class="st-row bk-nav"><button type="button" class="btn soft" data-bkgo="${N - 1}">◀ Look back</button><button type="button" class="btn leaf" data-bkstop>${S.teach ? 'Back to the Teachers’ area' : 'Back to my Burrow'}</button></div></div>`; wire(box); return; }
-    const p = S.b.pages[S.i];
-    box.innerHTML = `<div class="bk-page" data-kind="${p.kind}"><div class="bk-band"><h2>${h(p.t)}</h2></div><p class="bk-strap">${h(p.strap)}</p>
+    const p = S.b.pages[S.i], wm = wordsOf(S.b.folder);
+    box.classList.toggle('bk-big', !!S.b.big); box.classList.toggle('bk-carpet', !!(S.teach && S.carpet));
+    box.innerHTML = `<div class="bk-page" data-kind="${p.kind}">${S.teach ? `<div class="bk-carpetbar"><button type="button" class="btn small ${S.carpet ? 'leaf' : 'soft'}" data-bkcarpet aria-pressed="${!!S.carpet}">${S.carpet ? '✓ Carpet view: big print, no answers' : '🧑‍🏫 Show on the carpet'}</button></div>` : ''}<div class="bk-band"><h2>${h(p.t)}</h2></div><p class="bk-strap">${h(p.strap)}</p>
+      ${wm.length ? `<details class="bk-wordmat"><summary>📖 Word mat</summary><div class="bk-wmgrid">${wm.map(w => `<span><b>${h(w[0])}</b> ${h(w[1])}</span>`).join('')}</div></details>` : ''}
       ${pageHTML(p)}
       ${wantsPad(p) ? padHTML() : ''}
       ${p.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(p.fin)}</div>` : ''}
-      ${S.teach ? tnoteHTML(S.i) : ''}
+      ${S.teach && !S.carpet ? tnoteHTML(S.i) : ''}
       <div class="st-row bk-nav">${S.i ? `<button type="button" class="btn soft" data-bkgo="${S.i - 1}">◀ Back a page</button>` : ''}<span class="bk-count">Page ${S.i + 1} of ${N}</span><button type="button" class="btn leaf" data-bkgo="${S.i + 1}">${S.i === N - 1 ? 'Hand it in ⭐' : 'Next page ▶'}</button></div>
       <p class="bk-rest"><button type="button" class="btn small soft" data-bkstop>Stop here for today</button> <button type="button" class="btn small soft" data-bkone aria-pressed="${oneOn()}">${oneOn() ? 'Show the whole page' : 'One part at a time'}</button> <span>It is fine to stop after any page. Your place is kept${CODE_RE.test(S.code) ? '' : ' only while this page is open'}.</span></p></div>`;
     wire(box);
@@ -685,6 +815,9 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     oneApply(box);
     box.querySelectorAll('[data-bkpart]').forEach(b => b.addEventListener('click', () => { S.part = Number(b.dataset.bkpart); snd('tick'); sayStop(); render(); try{ window.scrollTo(0, 0); }catch(e){} }));
     box.querySelectorAll('[data-bkone]').forEach(b => b.addEventListener('click', () => { ls.set('fab-bk-one', !oneOn()); S.part = 0; snd('tick'); render(); }));
+    box.querySelectorAll('[data-bksnd]').forEach(b => b.addEventListener('click', () => { const D = saidOf(S.i), n = Number(b.dataset.bksnd), at = D.indexOf(n); if(at >= 0) D.splice(at, 1); else D.push(n); S.A['s' + S.i] = D.sort((x, y) => x - y).join(','); snd(at >= 0 ? 'tick' : 'ding'); save(); render(); }));
+    box.querySelectorAll('[data-bkgive]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.bkgive, v = Math.max(0, Math.min(10, (Number(S.A[k]) || 0) + Number(b.dataset.d))); S.A[k] = String(v); snd('tick'); save(); render(); }));
+    box.querySelectorAll('[data-bkcarpet]').forEach(b => b.addEventListener('click', () => { S.carpet = !S.carpet; snd('tick'); render(); if(S.carpet){ try{ window.FabSpot && FabSpot.show(true); }catch(e){} } }));
     box.querySelectorAll('[data-bkrank]').forEach(b => b.addEventListener('click', () => { const R = rankOf(S.i), n = Number(b.dataset.bkrank), at = R.indexOf(n); if(at >= 0) R.splice(at, 1); else R.push(n); S.A['k' + S.i] = R.join(','); snd('tick'); save(); render(); }));
     box.querySelectorAll('textarea[data-kt]').forEach(el => el.addEventListener('input', () => { S.A[el.dataset.kt] = el.value.slice(0, 700); save(); }));
     box.querySelectorAll('[data-bkins]').forEach(b => b.addEventListener('click', () => { const el = document.getElementById(b.dataset.for); if(!el) return; const v = el.value;
@@ -703,7 +836,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   /* open a booklet: for a child from their Burrow (answers kept), or for a teacher to look inside (nothing kept) */
   function open(id, page, opt){
     const b = byId(id); if(!b || !b.app) return false; opt = opt || {}; build();
-    S.pad = {}; S.padOpen = false; S.part = 0; sayStop();
+    S.pad = {}; S.padOpen = false; S.part = 0; S.carpet = false; sayStop();
     S.b = b; S.teach = !!opt.teach; S.code = S.teach ? '' : String(opt.code || ''); S.back = opt.back || 'screen-hub';
     const d = read(b.id, S.code); S.A = S.teach ? {} : d.a;
     S.i = page != null && page !== '' && !isNaN(Number(page)) ? Number(page) - 1 : (d.p >= b.pages.length ? 0 : d.p || 0);
@@ -769,10 +902,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     let n = 0; const tone = hd => hd === W ? 'w' : hd === G ? 'g' : hd === M ? 'm' : '';
     return (p.parts || []).map(pt => `<div class="bk-card bk-part bk-seg ${tone(pt.h)}">${pt.h ? `<h3>${h(pt.h)}</h3>` : ''}${pt.say ? sayBtn(pt.say) + `<p class="bk-say">${h(pt.say)}</p>` : ''}${aidHTML(pt.aid)}
       ${pt.seq ? `<div class="bk-seq">${pt.seq.map(x => typeof x === 'string' && x[0] === '_' ? box('p' + i + '.' + (n++), 'A missing number').replace('class="bk-in ', 'class="bk-in gap ') : `<span>${h(x)}</span>`).join('')}</div>` : ''}
-      ${(pt.items || []).map(q => { const k = 'p' + i + '.' + (n++);
-        if(q.opts) return `<div class="bk-item"><p>${h(q.q)}</p><div class="bk-opts many">${q.opts.map(o => { const on = S.A[k] === String(o); return `<button type="button" class="bk-opt ${on ? 'on' : ''}" data-k="${k}" data-v="${h(o)}" aria-pressed="${on}">${h(o)}</button>`; }).join('')}</div></div>`;
-        const numeric = q.a != null && !Array.isArray(q.a) && num(q.a) != null;
-        return `<div class="bk-item bk-q"><span class="bk-sum ${numeric ? '' : 'words'}">${h(q.q)}${isSum(q.q) ? ' =' : ''}</span>${box(k, q.q, !numeric)}</div>`; }).join('')}</div>`).join('');
+      ${(pt.items || []).map(q => itemHTML(q, 'p' + i + '.' + (n++))).join('')}</div>`).join('');
   }
 
   /* ---------- marking: done when the booklet is handed in or opened by the teacher, never in front of the child ---------- */
@@ -798,6 +928,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       if(p.kind === 'steps'){ let n = 0; (p.parts || []).forEach(pt => { (pt.seq || []).forEach(x => { if(typeof x === 'string' && x[0] === '_') n++; });
         (pt.items || []).forEach(q => { const k = 'p' + i + '.' + (n++); if(q.a == null && A[k]) out.push({ i, label:q.q, v:String(A[k]) }); }); }); }
       else if(p.kind === 'read'){ const L = A['r' + i + '.lv']; if(L && p.lv && p.lv[L]){ out.push({ i, label:p.t + ': chose the questions', v:L }); p.lv[L].forEach((q, n) => { const k = 'r' + i + '.' + L + '.' + n; if(q.a == null && A[k]) out.push({ i, label:q.q, v:String(A[k]) }); }); } }
+      else if(p.kind === 'sounds'){ const all = [].concat(...(p.groups || []).map(g => g[1])), D = String(A['s' + i] || '').split(',').filter(x => x !== '').map(Number); if(D.length) out.push({ i, label:p.t, v:D.length + ' of ' + all.length + ' said' + (D.length < all.length ? '. Not yet: ' + all.filter((x, n) => !D.includes(n)).join(', ') : '') }); }
       else if(p.kind === 'rank'){ const R = String(A['k' + i] || '').split(',').filter(x => x !== '').map(Number); if(R.length) out.push({ i, label:p.t + ' (least to most enjoyable)', v:R.map(n => (p.items[n] || [])[0]).join(' → ') }); }
       else if(p.kind === 'write'){ const t = A['w' + i + '.text']; if(t) out.push({ i, label:p.t, v:String(t) }); (p.boxes || []).forEach((bx, n) => { const v = A['w' + i + '.b' + n]; if(v) out.push({ i, label:bx, v:String(v) }); }); const ticks = (p.sc || []).filter((x, n) => A['w' + i + '.sc' + n] === '1'); if(ticks.length) out.push({ i, label:'Ticked for themselves', v:ticks.join(' · ') }); }
       else if((p.kind === 'conf' || p.kind === 'exit') && !b.afl){ const v = confRows(p, b).filter(r => A[r.k]).map(r => r.n + ' ' + A[r.k] + ' of 5'); if(v.length) out.push({ i, label:p.kind === 'conf' ? 'Confidence before' : 'Confidence after', v:v.join(' · ') });
@@ -982,6 +1113,6 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
     document.head.appendChild(st); return true;
   }
   fromHash();
-  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
+  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, folderOf:id => { const b = byId(id); return b && b.folder ? Object.assign({ k:b.folder }, FOLDERS[b.folder]) : null; }, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

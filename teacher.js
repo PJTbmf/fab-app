@@ -84,12 +84,21 @@
     if(T.kind === 'p') L = B().paths().map(p => ({ id:p.id, t:p.title, e:p.emoji || '📘', s:[p.subject, p.years].filter(Boolean).join(' · '), sub:p.subject || '', st:stagesOfPack(p) }));
     else if(T.kind === 't') L = B().acts.filter(a => a.id.indexOf('explore:') === 0).map(a => { const id = a.id.slice(8), m = TOPICS[id] || { sub:'Topic', st:[] };
       return { id, t:a.n.replace('Explorer Worlds: ', ''), i:a.ic, e:a.e, s:m.sub + (m.st.length ? ' · ' + m.st.map(stageName).join(', ') : ''), sub:m.sub, st:m.st }; });
-    else if(T.kind === 'b') L = lib().map(b => ({ id:'L:' + b.id, t:b.t, i:'books', e:'📚', s:[[].concat(b.sub).join(' and '), b.st.map(stageName).join(', ')].join(' · '), tag:b.mine ? 'Made by a teacher' : b.app ? 'In the app' : 'On the board', sub:b.sub, st:b.st, lib:b }))
+    else if(T.kind === 'b') L = lib().map(bookItem)
       .concat(booklets().map((b, i) => ({ id:String(i), t:b.t, i:'books', e:'📚', s:[b.sub, stageName(b.st)].filter(Boolean).join(' · ') || 'Any subject, any stage', tag:'My own list', sub:b.sub, st:b.st ? [b.st] : [], own:true })));
     else if(T.kind === 'a') return B().acts.filter(a => a.id && a.id !== 'booklet' && a.id.indexOf('explore:') !== 0).map(a => ({ id:a.id, t:a.n, i:a.ic, e:a.e, s:'', sub:'', st:[] }));
     return L.filter(x => (T.kind === 'b' && !x.sub ? true : okS(x)) && okT(x));
   }
   const lib = () => { try{ return window.FabBooklets ? FabBooklets.all() : []; }catch(e){ return []; } };
+  const bookItem = b => ({ id:'L:' + b.id, t:b.t, i:'books', e:'📚', s:[[].concat(b.sub).join(' and '), b.st.map(stageName).join(', ')].join(' · '), tag:b.mine ? 'Made by a teacher' : b.app ? 'In the app' : 'On the board', sub:b.sub, st:b.st, lib:b });
+  /* ---------- folders (Patrick, 29 Nov: "A Christmas Carol would be in one folder, not spread across the main English folder") ---------- */
+  /* inside a folder, a booklet's title drops the folder's name: "A Christmas Carol: Meet Scrooge" → "Meet Scrooge" */
+  const inF = (t, k) => { const f = k && folderList().find(x => x.k === k); if(!f || String(t).indexOf(f.n + ': ') !== 0) return t; const r = String(t).slice(f.n.length + 2); return r.charAt(0).toUpperCase() + r.slice(1); };
+  const folderList = () => { try{ return FabBooklets.folders(); }catch(e){ return []; } };
+  const folderCard = f => `<button type="button" class="tc-pick tc-fold" data-tcfold="${h(f.k)}"><span class="tc-pic" aria-hidden="true">📁</span><b>${h(f.e)} ${h(f.n)}</b><small>${h([[...new Set([].concat(...f.books.map(b => [].concat(b.sub))))].join(' and '), [...new Set([].concat(...f.books.map(b => b.st)))].map(stageName).join(', ')].filter(Boolean).join(' · '))} · ${f.books.length} booklets</small><i class="tc-tag fold">Folder</i></button>`;
+  /* what to show at the top level: folders that hold a matching booklet, then the booklets in no folder */
+  function topLevel(L, isB){ const F = folderList().filter(f => L.some(x => isB(x) && isB(x).folder === f.k)); return { F, loose:L.filter(x => !(isB(x) && isB(x).folder)) }; }
+  const foldHead = (k, extra) => { const f = folderList().find(x => x.k === k); return f ? `<div class="tc-foldhead" id="tcFold"><div class="st-row"><button type="button" class="btn small soft" data-tcfold="">← All booklets</button></div><h3>📁 ${h(f.e)} ${h(f.n)}</h3>${extra ? FabBooklets.folderHTML(k) : ''}</div>` : ''; };
   function picked(){ return items().find(x => x.id === T.pick) || null; }
   function whatName(){
     const p = picked();
@@ -244,6 +253,16 @@
   /* fill a week from a unit's sessions: the next sessions go on the days chosen (about two English sessions a week) */
   const unitList = () => { try{ return Object.keys(FabBooklets.units).map(k => ({ k, n:FabBooklets.units[k], s:FabBooklets.sessionsOf(k) })).filter(u => u.s.length); }catch(e){ return []; } };
   function nextSession(cn, u){ const P = plans(); let max = 0; Object.keys(P).filter(k => k.indexOf(cn + '|') === 0).forEach(k => (P[k].days || []).forEach(d => { const m = /^Session (\d+)/.exec(d && d.mt || ''); if(m && d.main && u.s.some(x => 'b:' + x.id === d.main)) max = Math.max(max, Number(m[1])); })); return Math.min(u.s.length, max + 1); }
+  /* the unit across the next six weeks, so a teacher can see where the half term is going */
+  function halfHTML(cn, u, wk){ const P = plans(), rows = [];
+    for(let w = 0; w < 6; w++){ const k = addDays(wk, 7 * w), pl = P[cn + '|' + k], ses = pl ? pl.days.map((d, i) => d && d.main && u.s.some(x => 'b:' + x.id === d.main) && /^Session \d+/.test(d.mt || '') ? DAYS[i].slice(0, 3) + ': ' + d.mt : '').filter(Boolean) : []; rows.push(`<tr><td>${h(niceDay(k))}</td><td>${ses.length ? h(ses.join(' · ')) : '<span class="bk-na">Nothing from this unit yet</span>'}</td></tr>`); }
+    return `<div style="overflow-x:auto"><table class="st-table tp-half"><thead><tr><th>Week beginning</th><th>${h(u.n)}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`; }
+  function fillWeeks(c, u, weeks){
+    let n = T.un || nextSession(c.n, u), put = 0; const D = (T.ud || [0, 3]).slice().sort(), wk0 = week();
+    for(let w = 0; w < weeks; w++){ const wk = addDays(wk0, 7 * w), p = planOf(c.n, wk); let any = false;
+      D.forEach(k => { const x = u.s.find(z => z.n === n); if(!x) return; p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; any = true; });
+      if(any){ if(!p.unit) p.unit = u.n.slice(0, 30); savePlan(c.n, wk, p); } }
+    return put; }
   function unitFillHTML(p, wk){
     const U = unitList(); if(!U.length) return '';
     const C = classes(), c = C[T.pc], u = U.find(x => x.k === T.uk) || U[0], from = T.un || (c ? nextSession(c.n, u) : 1), days = T.ud || [0, 3];
@@ -251,7 +270,8 @@
       <label><span>Unit</span><select id="tpUk">${U.map(x => `<option value="${h(x.k)}" ${x.k === u.k ? 'selected' : ''}>${h(x.n)} (${x.s.length} sessions)</option>`).join('')}</select></label>
       <label><span>Start at</span><select id="tpUn">${u.s.map(x => `<option value="${x.n}" ${x.n === from ? 'selected' : ''}>${h(x.label)}</option>`).join('')}</select></label></div>
       <div class="tc-chips" id="tpUd">${DAYS.map((n, k) => chip('data-tpud', k, n, days.includes(k))).join('')}</div>
-      <div class="st-row"><button type="button" class="btn small leaf" id="tpUfill">Put the next ${days.length === 1 ? 'session' : days.length + ' sessions'} on these days</button></div>
+      <div class="st-row"><button type="button" class="btn small leaf" id="tpUfill">Put the next ${days.length === 1 ? 'session' : days.length + ' sessions'} on these days</button><button type="button" class="btn small soft" id="tpUfill6">Fill the half term (6 weeks)</button></div>
+      ${c ? halfHTML(c.n, u, wk) : ''}
       <p class="hint">Each chosen day gets the next session as its main task, and the booklet opens at that session’s first page. It does not change the other parts of the day.</p></details>`;
   }
   function planHTML(){
@@ -263,7 +283,7 @@
       <label><span>Connect (${slot[1][0]} min): choose from</span><input type="text" list="tpGames" data-tp="c1" data-day="${i}" maxlength="30" value="${h(d.c1)}" placeholder="Fab Fox Pairs"></label>
       <label><span>or</span><input type="text" list="tpGames" data-tp="c2" data-day="${i}" maxlength="30" value="${h(d.c2)}" placeholder="Charades"></label>
       <label class="wide"><span>I do, we do, on the carpet (your own note)</span><input type="text" data-tp="teach" data-day="${i}" maxlength="160" value="${h(d.teach)}" placeholder="Read the extract twice; word bank; answer the first question together"></label>
-      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Booklets">${lib().map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
+      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Booklets">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (b.short || b.t).replace(f.n + ': ', ''), d.main)).join('')}</optgroup>`).join('')}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
       <label><span>Which part, or the challenge</span><input type="text" data-tp="mt" data-day="${i}" id="tpMt${i}" maxlength="60" value="${h(d.mt)}" placeholder="Pages 1 to 5" list="tpSes${i}"></label><datalist id="tpSes${i}">${(((d.main || '').indexOf('b:') === 0 && (lib().find(z => z.id === d.main.slice(2)) || {}).sessions) || []).map(x => `<option value="${h(x[0])}">`).join('')}</datalist>
       <label><span>Practise (${slot[1][3]} min): a flightpath</span><select data-tp="prac" data-day="${i}" id="tpPrac${i}">${opt('', 'None', d.prac)}${packs.map(k => opt(k.id, k.title + (k.years ? ' (' + k.years + ')' : ''), d.prac)).join('')}</select></label>
       <label><span>If you finish</span><input type="text" data-tp="fin" data-day="${i}" id="tpFin${i}" maxlength="60" value="${h(d.fin)}" placeholder="Draw the foggy street and label three things"></label>
@@ -324,14 +344,17 @@
 
   /* ---------- the booklet library ---------- */
   function libraryHTML(){
-    const st = T.st === 'auto' ? 'all' : T.st, L = lib().filter(b => (T.sub === 'all' || [].concat(b.sub).includes(T.sub)) && (st === 'all' || !b.st.length || b.st.includes(st))), b = lib().find(x => x.id === T.lib);
+    const st = T.st === 'auto' ? 'all' : T.st, b = lib().find(x => x.id === T.lib), fold = T.lfold || (b && b.folder) || '';
+    let L = lib().filter(x => (T.sub === 'all' || [].concat(x.sub).includes(T.sub)) && (st === 'all' || !x.st.length || x.st.includes(st)));
+    const TL = fold ? null : topLevel(L, x => x); L = fold ? lib().filter(x => x.folder === fold) : TL.loose;
     return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Booklet library</h2>
       <p>Booklets sit beside the flightpaths. A booklet <b>in the app</b> is worked through by the child and marked when it is handed in. One <b>on the board</b> is opened from your own files.</p>
       <div class="tc-filter"><span>Subject</span><div class="tc-chips">${chip('data-tcsub', 'all', 'All', T.sub === 'all')}${SUBJECTS.map(x => chip('data-tcsub', x, x, T.sub === x)).join('')}</div></div>
       <div class="tc-filter"><span>Key stage</span><div class="tc-chips">${chip('data-tcst', 'all', 'All', st === 'all')}${STAGES.map(x => chip('data-tcst', x.k, x.n, st === x.k)).join('')}</div></div>
-      ${L.length ? `<div class="tc-picks" id="tcLibPicks">${L.map(x => `<button type="button" class="tc-pick ${x.id === T.lib ? 'on' : ''}" data-tclib="${h(x.id)}" aria-pressed="${x.id === T.lib}"><span class="tc-pic" aria-hidden="true">${ic('books', '📚')}</span><b>${h(x.t)}</b><small>${h([[].concat(x.sub).filter(Boolean).join(' and '), x.st.map(stageName).join(', ')].filter(Boolean).join(' · '))}</small><i class="tc-tag ${x.app ? 'app' : ''}">${x.mine ? 'Made by a teacher' : x.app ? 'In the app' : 'On the board'}</i></button>`).join('')}</div>` : '<p class="hint">No booklet matches. Tap All.</p>'}
+      ${fold ? foldHead(fold, true) : ''}
+      ${L.length || (TL && TL.F.length) ? `<div class="tc-picks" id="tcLibPicks">${TL ? TL.F.map(folderCard).join('') : ''}${L.map(x => `<button type="button" class="tc-pick ${x.id === T.lib ? 'on' : ''}" data-tclib="${h(x.id)}" aria-pressed="${x.id === T.lib}"><span class="tc-pic" aria-hidden="true">${ic('books', '📚')}</span><b>${h(inF(x.t, fold))}</b><small>${h([[].concat(x.sub).filter(Boolean).join(' and '), x.st.map(stageName).join(', ')].filter(Boolean).join(' · '))}</small><i class="tc-tag ${x.app ? 'app' : ''}">${x.mine ? 'Made by a teacher' : x.app ? 'In the app' : 'On the board'}</i></button>`).join('')}</div>` : '<p class="hint">No booklet matches. Tap All.</p>'}
       ${b ? `<div class="tc-about" id="tcLibOne"><p><b>${h(b.t)}</b>${b.time ? ' · ' + h(b.time) : ''}. ${h(b.about)}</p>${b.care ? `<p><b>With care:</b> ${h(b.care)}</p>` : ''}
-        <ol class="tc-pages">${(b.app ? b.pages.map(p => p.t) : b.parts).map(x => `<li>${h(x)}</li>`).join('')}</ol>${b.app && window.FabBooklets ? FabBooklets.unitHTML(b) + FabBooklets.notesHTML(b) : ''}
+        <ol class="tc-pages">${(b.app ? b.pages.map(p => p.t) : b.parts).map(x => `<li>${h(x)}</li>`).join('')}</ol>${b.app && !b.folder && window.FabBooklets ? FabBooklets.unitHTML(b) + FabBooklets.notesHTML(b) : ''}
         <div class="st-row">${b.app ? '<button type="button" class="btn small soft" id="tcLibLook">Look inside</button>' : ''}<button type="button" class="btn small leaf" id="tcLibAssign">Assign this booklet</button>${b.mine ? `<button type="button" class="btn small soft" id="tcLibRm">${T.lrm === b.id ? 'Tap again to remove it' : 'Remove it from this browser'}</button>` : ''}</div></div>` : ''}</div>
       <div class="me-card" id="tcLibAdd"><h2>${ic('pencil', '✏️')} Add a booklet made with Claude</h2>
       <ol class="tc-how"><li><b>Copy the brief</b> and paste it into Claude (the Teaching Studio), with your year group, subject and goal. Describe the group, never a child.</li><li>Claude gives you a booklet file. <b>Paste it below</b>, or choose the saved .json file.</li><li>The app <b>checks it</b> (every sum is worked out again) and adds it to your library. Look inside, then assign it.</li></ol>
@@ -397,13 +420,16 @@
       ${T.bmsg ? `<p class="learn-msg" aria-live="polite">${h(T.bmsg)}</p>` : ''}</div>`;
   }
   function assignHTML(){
-    const C = classes(), L = items(), p = picked(), st = stageNow(), usual = T.cls === 'one' || T.cls === 'all' ? '' : usualStage(clsName());
+    let L = items();
+    const C = classes(), p = picked(), st = stageNow(), usual = T.cls === 'one' || T.cls === 'all' ? '' : usualStage(clsName());
     const ideas0 = B() && B().themes[T.label] && T.kind !== 'k' ? B().themes[T.label] : null;
     if(T.cls !== 'one' && T.cls !== 'all' && !C[Number(T.cls)]) T.cls = C.length ? 0 : 'one';
     const K = KINDS.find(k => k.k === T.kind), filtered = T.kind === 'b' || T.kind === 'p' || T.kind === 't';
     const po = T.kind === 'p' && p ? B().pathOf(B().packById(p.id)) : null;
     const ready = T.kind === 'c' || T.kind === 'k' || !!p;
-    const cards = L.map(x => `<button type="button" class="tc-pick ${x.id === T.pick ? 'on' : ''}" data-tcpick="${h(x.id)}" aria-pressed="${x.id === T.pick ? 'true' : 'false'}"><span class="tc-pic" aria-hidden="true">${x.i ? ic(x.i, x.e) : h(x.e)}</span><b>${h(x.t)}</b>${x.s ? `<small>${h(x.s)}</small>` : ''}${x.tag ? `<i class="tc-tag ${x.lib && x.lib.app ? 'app' : ''}">${x.tag}</i>` : ''}</button>`).join('');
+    const fold = T.kind === 'b' ? (T.afold || (p && p.lib && p.lib.folder) || '') : '', TL = T.kind === 'b' && !fold ? topLevel(L, x => x.lib) : null;
+    if(T.kind === 'b'){ L = fold ? lib().filter(b => b.folder === fold).map(bookItem) : TL.loose; }
+    const cards = (TL ? TL.F.map(folderCard).join('') : '') + L.map(x => `<button type="button" class="tc-pick ${x.id === T.pick ? 'on' : ''}" data-tcpick="${h(x.id)}" aria-pressed="${x.id === T.pick ? 'true' : 'false'}"><span class="tc-pic" aria-hidden="true">${x.i ? ic(x.i, x.e) : h(x.e)}</span><b>${h(inF(x.t, fold))}</b>${x.s ? `<small>${h(x.s)}</small>` : ''}${x.tag ? `<i class="tc-tag ${x.lib && x.lib.app ? 'app' : ''}">${x.tag}</i>` : ''}</button>`).join('');
     const none = T.kind === 'b' ? 'No booklet matches that subject and stage. Tap All, or add one of your own.'
       : 'Nothing matches that subject and stage. Tap All to see everything.';
     return `<div class="me-card tc-step" id="tcAssign">
@@ -418,7 +444,7 @@
         ${filtered ? `<div class="tc-filter"><span>Subject</span><div class="tc-chips" id="tcSubs">${chip('data-tcsub', 'all', 'All', T.sub === 'all')}${SUBJECTS.map(s => chip('data-tcsub', s, s, T.sub === s)).join('')}</div></div>
         <div class="tc-filter"><span>Key stage</span><div class="tc-chips" id="tcStages">${chip('data-tcst', 'all', 'All', st === 'all')}${STAGES.map(s => chip('data-tcst', s.k, s.n, st === s.k)).join('')}</div></div>
         ${usual && st === usual && T.st === 'auto' ? `<p class="hint">${h(clsName())} usually work in ${stageName(usual)}, so that is shown first. For a child with gaps, tap another stage or All.</p>` : ''}` : ''}
-        ${cards ? `<div class="tc-picks" id="tcPicks">${cards}</div>` : `<p class="hint" id="tcNone">${none}</p>`}
+        ${fold ? foldHead(fold, false) : ''}${cards ? `<div class="tc-picks" id="tcPicks">${cards}</div>` : `<p class="hint" id="tcNone">${none}</p>`}
         ${T.kind === 'b' ? (T.badd ? bookletFormHTML() : `<div class="st-row"><button type="button" class="btn small soft" id="tcBadd">Add a booklet to my list</button>${p && p.own ? `<button type="button" class="btn small soft" id="tcBrm">${T.brm === Number(p.id) ? 'Tap again to take it off my list' : 'Take this booklet off my list'}</button>` : ''}</div>`) : ''}` : ''}
       ${ready ? `<h2><span class="tc-n">${T.kind === 'c' || T.kind === 'k' ? 3 : 4}</span> ${T.kind === 'k' ? 'Your words' : 'The details'}</h2>
         <div class="bw-row">
@@ -537,16 +563,17 @@
     const $ = s => box.querySelector(s), on = (s, ev, f) => { const el = $(s); if(el) el.addEventListener(ev, f); };
     const all = (s, f) => box.querySelectorAll(s).forEach(el => el.addEventListener('click', () => f(el)));
     on('#tcSeeMarks', 'click', () => { T.seeMarks = true; snd('tick'); render(); });
+    all('[data-tcfold]', b => { const k = b.dataset.tcfold; if(T.view === 'library'){ T.lfold = k; T.lib = ''; } else { T.afold = k; T.pick = ''; } snd('tick'); render(); try{ const el = document.getElementById(k ? 'tcFold' : (T.view === 'library' ? 'tcLibrary' : 'tcPicks')); el && el.scrollIntoView({ block:'start' }); }catch(e){} });
     try{ FabBooklets.notesWire(box); }catch(e){}
     all('[data-bkpraise]', b => { const [cd, bk] = b.dataset.bkpraise.split('|'); T.cls = 'one'; T.one = cd; choose('k'); T.text = ('working so hard on ' + bk).slice(0, 60); render(); try{ window.scrollTo(0, 0); }catch(e){} });
     all('[data-ttc]', b => { const L = connectLog(), k = b.dataset.ttc; L[k] = L[k] ? 0 : 1; if(!L[k]) delete L[k]; try{ localStorage.setItem('fab-teach-connect', JSON.stringify(L)); }catch(e){} snd('tick'); render(); });
+    on('#tpUfill6', 'click', () => { const C = classes(), c = C[T.pc]; if(!c) return; const U = unitList(), u = U.find(x => x.k === T.uk) || U[0]; if(!u) return;
+      const put = fillWeeks(c, u, 6); T.un = 0; T.uopen = true; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the next six weeks. Make each week’s links at the start of that week.` : 'That was the last session of the unit.'; snd('tick'); render(); });
     on('#tpUk', 'change', e => { T.uk = e.target.value; T.un = 0; T.uopen = true; render(); });
     on('#tpUn', 'change', e => { T.un = Number(e.target.value) || 1; T.uopen = true; });
     all('[data-tpud]', b => { const k = Number(b.dataset.tpud), D = (T.ud || [0, 3]).slice(), at = D.indexOf(k); if(at >= 0) D.splice(at, 1); else D.push(k); T.ud = D.sort(); T.uopen = true; render(); });
     on('#tpUfill', 'click', () => { const C = classes(), c = C[T.pc]; if(!c) return; const wk = week(), p = planOf(c.n, wk), U = unitList(), u = U.find(x => x.k === T.uk) || U[0]; if(!u) return;
-      let n = T.un || nextSession(c.n, u); const D = (T.ud || [0, 3]).slice().sort(); let put = 0;
-      D.forEach(k => { const x = u.s.find(z => z.n === n); if(!x) return; p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; });
-      if(!p.unit) p.unit = u.n.slice(0, 30); savePlan(c.n, wk, p); T.un = 0; T.uopen = false; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the week. Make the links again for the children.` : 'That was the last session of the unit.'; snd('tick'); render(); });
+      const put = fillWeeks(c, u, 1); T.un = 0; T.uopen = false; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the week. Make the links again for the children.` : 'That was the last session of the unit.'; snd('tick'); render(); });
     on('#tcGuideHide', 'click', () => { try{ localStorage.setItem('fab-teach-guide', 'hide'); }catch(e){} render(); });
     on('#tcGuideShow', 'click', () => { try{ localStorage.removeItem('fab-teach-guide'); }catch(e){} render(); });
     on('#tcMoveMake', 'click', () => { T.move = moveCode(); T.mmsg = ''; render(); });
@@ -558,7 +585,7 @@
     /* assign a task */
     all('[data-tccls]', b => { const v = b.dataset.tccls; T.cls = v === 'one' || v === 'all' ? v : Number(v); T.st = 'auto'; T.pick = T.kind === 'b' || T.kind === 'p' || T.kind === 't' ? '' : T.pick; T.links = []; T.msg = ''; snd('tick'); redraw(); });
     on('#tcOne', 'input', e => { T.one = String(e.target.value || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); stale(); });
-    all('[data-tckind]', b => { T.kind = b.dataset.tckind; T.pick = ''; T.piece = ''; T.step = 'own'; T.text = ''; T.part = ''; T.sub = 'all'; T.badd = false; T.brm = -1; T.links = []; T.msg = ''; snd('tick'); redraw(); });
+    all('[data-tckind]', b => { T.kind = b.dataset.tckind; T.pick = ''; T.piece = ''; T.afold = ''; T.step = 'own'; T.text = ''; T.part = ''; T.sub = 'all'; T.badd = false; T.brm = -1; T.links = []; T.msg = ''; snd('tick'); redraw(); });
     all('[data-tcsub]', b => { T.sub = b.dataset.tcsub; T.pick = ''; T.links = []; snd('tick'); redraw(); });
     all('[data-tcst]', b => { T.st = b.dataset.tcst; T.pick = ''; T.links = []; snd('tick'); redraw(); });
     all('[data-tcpick]', b => { T.pick = T.pick === b.dataset.tcpick ? '' : b.dataset.tcpick; T.step = 'own'; T.piece = ''; T.brm = -1; T.links = []; T.msg = ''; snd('tick'); redraw(); });
@@ -699,6 +726,7 @@
 @media (max-width:700px){.tp-grid{grid-template-columns:1fr}}
 .tt-table th{text-align:left;white-space:nowrap;vertical-align:top;width:13em}.tt-table td{text-align:left}
 .tc-pages{margin:6px 0;padding-left:1.4em;columns:2}.tc-how{padding-left:1.3em;display:grid;gap:4px}.tc-file{cursor:pointer}.tc-paste{display:grid;gap:4px;margin:8px 0}.tc-paste textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid #2B1A12;border-radius:12px;padding:8px 10px;background:#fff;box-sizing:border-box}
+.tc-fold{background:#FFF1CF}.tc-tag.fold{background:#F0B913;color:#2B1A12}.tc-foldhead{background:#FFFDF7;border:2.5px solid #E3C9A0;border-radius:16px;padding:10px 14px;margin:10px 0}.tc-foldhead h3{margin:6px 0}.tp-half td{font-size:.95rem}
 .tp-unit{background:#FFF6E6;border:2px dashed #E3C9A0;border-radius:14px;padding:8px 12px;margin:10px 0}.tp-unit summary{font-weight:700;cursor:pointer}
 .tt-connect{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.tc-guide ol{margin:6px 0}.tc-move{margin:10px 0}.tc-move summary{font-weight:700;cursor:pointer}.tc-movecode{width:100%;box-sizing:border-box;font:12px/1.3 ui-monospace,Menlo,monospace;height:64px}
 .tc-errs{background:#FFF1EC;border:2px solid #D8402B;border-radius:12px;padding:8px 12px 8px 28px;margin:8px 0}.tc-ptable td{vertical-align:middle}
