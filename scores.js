@@ -35,30 +35,38 @@
     const c = me(), s = Math.max(0, Math.round(Number(score) || 0)); if(!GAMES[game] || !s) return { best:false, top:board(game, 5), mine:c ? bestOf(game, c) : 0 };
     const D = J(KEY, {}), L = Array.isArray(D[game]) ? D[game] : [], prev = c ? bestOf(game, c) : 0;
     L.push({ c:c || 'guest', s, t:today(), lv:info && info.level ? Number(info.level) || 0 : 0 });
-    L.sort((a, b) => b.s - a.s); D[game] = L.slice(0, 40); P(KEY, D);
-    const top = board(game, 10), at = top.findIndex(x => x.c === (c || 'guest') && x.s === s);
-    return { best:!!c && s > prev, prev, top:top.slice(0, 5), place:at >= 0 ? at + 1 : 0, mine:c ? bestOf(game, c) : s };
+    L.sort((a, b) => b.s - a.s); const cut = since('month'); D[game] = L.filter((x, i) => i < 40 || x.t >= cut).slice(0, 300); P(KEY, D);
+    const top = board(game, 10, 'week'), at = top.findIndex(x => x.c === (c || 'guest') && x.s === s);
+    return { best:!!c && s > prev, prev, top:top.slice(0, 5), place:at >= 0 ? at + 1 : 0, mine:c ? bestOf(game, c) : s, period:'this week' };
   }
   /* each Fab code's best only, so one keen player cannot fill the whole board */
-  function board(game, n){
-    const L = (J(KEY, {})[game] || []).slice().sort((a, b) => b.s - a.s), seen = new Set(), out = [];
+  /* the start of this week (Monday) and this month, as YYYY-MM-DD, so boards can be weekly, monthly or all time (Patrick, 1 Dec:
+     "Weekly and monthly might help keep things active and alive") */
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const since = p => { const d = new Date(); if(p === 'week'){ d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); } if(p === 'month'){ d.setDate(1); return ymd(d); } return ''; };
+  const PERIODS = { week:'This week', month:'This month', all:'All time' };
+  function board(game, n, period){
+    const from = since(period), L = (J(KEY, {})[game] || []).filter(x => !from || x.t >= from).sort((a, b) => b.s - a.s), seen = new Set(), out = [];
     L.forEach(x => { if(x.c !== 'guest' && seen.has(x.c)) return; seen.add(x.c); out.push(x); }); return out.slice(0, n || 10);
   }
   const bestOf = (game, c) => ((J(KEY, {})[game] || []).filter(x => x.c === c).sort((a, b) => b.s - a.s)[0] || {}).s || 0;
   function clear(game){ const D = J(KEY, {}); if(game) delete D[game]; else Object.keys(D).forEach(k => delete D[k]); P(KEY, D); }
 
   /* ---------- the Hall of Fame (children) ---------- */
+  let PER = 'week';
   function hallHTML(){
     const c = me();
-    const card = g => { const B = board(g, 5), G = GAMES[g], mine = c ? bestOf(g, c) : 0;
+    const card = g => { const B = board(g, 5, PER), G = GAMES[g], mine = c ? bestOf(g, c) : 0;
       return `<section class="hof-card" data-hof="${g}"><h2><span aria-hidden="true">${G.e}</span> ${h(G.n)}</h2>
-        ${B.length ? `<ol class="hof-list">${B.map((x, i) => `<li class="${x.c === c ? 'me' : ''}"><span class="hof-m" aria-hidden="true">${MEDAL[i] || '⭐'}</span><b>${h(x.c === 'guest' ? 'A visitor' : x.c)}</b><span>${nice(x.s)} ${h(G.unit)}${x.lv ? ` · level ${x.lv}` : ''}</span></li>`).join('')}</ol>` : `<p class="hof-none">No scores yet. Be the first!</p>`}
+        ${B.length ? `<ol class="hof-list">${B.map((x, i) => `<li class="${x.c === c ? 'me' : ''}"><span class="hof-m" aria-hidden="true">${MEDAL[i] || '⭐'}</span><b>${h(x.c === 'guest' ? 'A visitor' : x.c)}</b><span>${nice(x.s)} ${h(G.unit)}${x.lv ? ` · level ${x.lv}` : ''}</span></li>`).join('')}</ol>` : `<p class="hof-none">${PER === 'all' ? 'No scores yet. Be the first!' : 'No scores ' + PERIODS[PER].toLowerCase() + ' yet. Be the first!'}</p>`}
         <p class="hof-mine">${c ? (mine ? `Your best: <b>${nice(mine)}</b> ${h(G.unit)}` : 'Play to set your first best score.') : ''}</p>
         <button type="button" class="btn small leaf" data-go="${g === 'invaders' ? 'screen-invaders' : 'screen-' + g}">Play ${h(G.n.replace('Fab Fox ', ''))} ➡️</button></section>`; };
     const T = tourneys().filter(t => !t.done && (!c || t.codes.includes(c)));
     return `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder"></span><div class="bubble"><b>The Hall of Fame</b>The best scores on this screen. The most important score is your own best: can you beat it?</div></div>
       ${T.length ? `<div class="hof-tour"><b>🏆 Tournament on now:</b> ${T.map(t => `${h(t.n)} (${h((GAMES[t.game] || GAMES.other).n)})`).join(' · ')}. Play, then tell your teacher your score.</div>` : ''}
+      <div class="hof-tabs" role="group" aria-label="Which leaderboard">${Object.keys(PERIODS).map(k => `<button type="button" class="btn small ${PER === k ? 'leaf' : 'soft'}" data-hofp="${k}" aria-pressed="${PER === k}">${PERIODS[k]}</button>`).join('')}</div>
       <div class="hof-grid">${['pinball', 'shuffleboard', 'invaders'].map(card).join('')}</div>
+      <p class="hint">${PER === 'week' ? 'A new week starts every Monday, so everyone gets a fresh chance at the top.' : PER === 'month' ? 'A new month, a fresh board.' : 'The best scores ever on this screen.'}</p>
       <p class="hint">Scores stay on this screen only, with Fab codes and no names.</p>`;
   }
 
@@ -142,6 +150,7 @@
 .hof-card{background:#FFFDF7;border:3px solid #2B1A12;border-radius:18px 24px 20px 26px / 24px 18px 26px 20px;padding:12px 16px}.hof-card h2{margin:0 0 8px;font-size:1.3rem}
 .hof-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}.hof-list li{display:grid;grid-template-columns:2em 1fr auto;gap:8px;align-items:center;background:#fff;border:2px solid #E3C9A0;border-radius:12px;padding:6px 10px;font-size:1.1rem}
 .hof-list li.me{background:#FFF1CF;border-color:#F0B913}.hof-list b{white-space:nowrap}.hof-m{font-size:1.4rem}.hof-none,.hof-mine{margin:8px 0}
+.hof-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .hof-tour{background:#FFF1CF;border:2.5px solid #F0B913;border-radius:14px;padding:8px 14px;margin:10px 0}
 .tu-check{display:flex;gap:8px;align-items:center;margin:8px 0}.tu-in{width:6.5em;font:inherit;font-size:1.05rem;padding:4px 6px;border:2px solid #2F5458;border-radius:8px}
 .tu-table td,.tu-table th{vertical-align:middle}.tu-place{font-size:1.4rem;text-align:center}.tu-v{font-weight:700}.tu-pb{background:#FFF1CF;border-radius:999px;padding:1px 8px;font-size:.85rem;white-space:nowrap}
@@ -152,10 +161,11 @@
     const st = document.createElement('style'); st.textContent = STYLE; document.head.appendChild(st);
     main.insertAdjacentHTML('beforeend', `<section id="screen-scores" class="screen" aria-label="The Hall of Fame"><div class="screen-top"><button class="btn-back" data-go="screen-games">← Back</button><h1 class="screen-title">🏆 Hall of Fame</h1></div><div id="hofBody"></div></section>`);
     const scr = q1('#screen-scores'), draw = () => { q1('#hofBody').innerHTML = hallHTML(); };
+    scr.addEventListener('click', e => { const b = e.target.closest('[data-hofp]'); if(!b) return; PER = b.dataset.hofp; draw(); });
     try{ new MutationObserver(() => { if(scr.classList.contains('active')) draw(); }).observe(scr, { attributes:true, attributeFilter:['class'] }); }catch(e){}
     draw();
   }
-  window.FabScores = { add, board, best:bestOf, clear, games:GAMES, hallHTML };
+  window.FabScores = { add, board, best:bestOf, clear, games:GAMES, hallHTML, since, periods:PERIODS };
   window.FabTourney = { html:tourHTML, wire:tourWire, list:tourneys, standings, state:U };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
