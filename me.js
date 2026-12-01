@@ -29,13 +29,14 @@
     visit(id, m){ const c = fabLearnerCode() || 'local', a = this.read(c); let e = a.find(x => x.k === 'visit' && x.id === id); if(!e){ e = { t:Date.now(), d:today(), k:'visit', id }; a.push(e); } Object.assign(e, m); this.write(c, a); },
     codes(){ const out = []; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf('fabimpact-') === 0) out.push(k.slice(10)); } }catch(e){} return out.sort(); },
     summary(c){
-      const a = this.read(c), s = { code:c, days:0, mins:0, stars:0, checkins:0, feel:{}, enjoy:[], conf:[], steps:{ easy:0, right:0, tricky:0 }, first:0, last:0 }, days = new Set();
+      const a = this.read(c), s = { code:c, days:0, mins:0, stars:0, checkins:0, help:0, feel:{}, enjoy:[], conf:[], steps:{ easy:0, right:0, tricky:0 }, first:0, last:0 }, days = new Set();
       a.forEach(e => {
         if(e.k !== 'ask') days.add(e.d);
         s.last = Math.max(s.last, e.t || 0); s.first = s.first ? Math.min(s.first, e.t || s.first) : (e.t || 0);
         if(e.k === 'visit'){ s.mins += Number(e.mins) || 0; s.stars += Number(e.stars) || 0; }
         if(e.k === 'checkin'){ s.checkins++; if(e.q === 'feel') s.feel[e.v] = (s.feel[e.v] || 0) + 1; else if(e.q === 'enjoy') s.enjoy.push(Number(e.v)); else if(e.q === 'confidence') s.conf.push(Number(e.v)); }
         if(e.k === 'step' && s.steps[e.v] != null) s.steps[e.v]++;
+        if(e.k === 'help') s.help++;
       });
       s.days = days.size; s.mins = Math.round(s.mins);
       return s;
@@ -101,6 +102,8 @@
 .me-likes{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.me-likes button{font-size:1.6rem}
 .me-cols{display:flex;flex-wrap:wrap;gap:8px}.me-cols button{width:48px;height:48px;border-radius:50%;min-height:0;border:4px solid #fff}.me-cols button.on{outline:4px solid var(--ink,#2B1A12)}
 .me-foot{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.st-todays{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.st-today{background:#fff;border:2px solid var(--ink,#2B1A12);border-radius:12px;padding:8px 12px}.st-today ul{margin:6px 0 0;padding-left:18px}
+.bye-check{max-width:760px;margin:14px auto;text-align:center}.bye-q{font-size:1.2rem;font-weight:700}.bye-feels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}.bye-feel{font-size:1.15rem;min-height:56px}.bye-feel span{font-size:1.5rem}.bye-thanks{font-size:1.2rem;font-weight:700}
 .st-table{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff;border-radius:12px;overflow:hidden}
 .st-table th,.st-table td{padding:7px 8px;border-bottom:1px solid #f0e2c8;text-align:left;vertical-align:top}.st-table th{background:#fff1d6}
 .st-table tr.tot td{font-weight:700;background:#fff8ea}
@@ -220,6 +223,43 @@
     const sw = box.querySelector('#meSwitch'); if(sw) sw.addEventListener('click', () => { ls.del('fab-me'); tick(); renderMe(); renderWho(); });
   }
 
+  /* ---- Feedback loop 3 (1 Dec): a "Today" card per Fab code, from this device's log ---- */
+  const TODAY_KINDS = { help:['✋', 'asked for help'], step:['🪜', 'flightpath steps'], handin:['📮', 'handed in'], setwork:['📌', 'set work opened'], explore:['🧭', 'explorer stamps'], visit:['🌳', 'Fab Fox World visits'] };
+  const ENERGY_PIC = { full:'🔋', good:'🔋', half:'🪫', low:'🪫' };
+  function todayHTML(codes){
+    const td = today(), cards = codes.map(c => {
+      const E = FabImpact.read(c).filter(e => e.d === td && e.k !== 'ask'); if(!E.length) return '';
+      const n = {}; E.forEach(e => { n[e.k] = (n[e.k] || 0) + 1; });
+      const feel = E.filter(e => e.k === 'checkin' && e.q === 'feel').map(e => (FEEL[e.v] || '•') + (e.where === 'bye' ? ' at goodbye' : '')).join(', ');
+      const en = E.filter(e => e.k === 'energy').pop(), helpAt = [...new Set(E.filter(e => e.k === 'help').map(e => HELP_WHERE[e.v] || 'the app'))];
+      const bits = Object.keys(TODAY_KINDS).filter(k => n[k]).map(k => `<li>${TODAY_KINDS[k][0]} ${n[k]} ${TODAY_KINDS[k][1]}${k === 'help' && helpAt.length ? ' (' + h(helpAt.join(', ')) + ')' : ''}</li>`);
+      if(en) bits.unshift(`<li>${ENERGY_PIC[en.v] || '🔋'} energy: ${h(String(en.v))}</li>`);
+      if(feel) bits.push(`<li>💬 feeling: ${feel}</li>`);
+      return `<div class="st-today"><b>${h(animalOf(c))} ${h(c)}</b><ul>${bits.join('') || '<li>Opened the app</li>'}</ul></div>`;
+    }).filter(Boolean);
+    return `<div class="me-card"><h2>Today on this device</h2>${cards.length ? `<div class="st-todays">${cards.join('')}</div>` : '<p>Nothing yet today. Cards appear here as children use the app with their Fab code.</p>'}
+      <p class="hint">For your session notes. Help, energy and feelings are context, never a mark. Codes only: no names.</p></div>`;
+  }
+  const HELP_WHERE = { 'screen-booklet':'a booklet', 'screen-learn':'learning', 'screen-lesson':'a lesson', 'screen-me':'the Burrow', 'screen-world':'Fab Fox World', 'screen-games':'games', 'screen-eyfs':'the EYFS Hub', 'screen-hub':'the home page' };
+
+  /* ---- Feedback loop 1 (1 Dec): the Goodbye Circle check-in. One tap, positive choices, "Not today" always there, once a day ---- */
+  const BYE_FEEL = [['excited', '🤩', 'Brilliant'], ['happy', '😊', 'Happy'], ['proud', '😎', 'Proud'], ['calm', '😌', 'Calm'], ['okay', '🙂', 'Okay'], ['sleepy', '😴', 'Sleepy']];
+  function byeDone(){ return FabImpact.read().some(e => e.d === today() && e.where === 'bye'); }
+  function byeCheck(){
+    const box = q1('#byeCheck'); if(!box) return; box.hidden = false;
+    if(byeDone()){ box.innerHTML = '<p class="bye-thanks">Thank you for telling us. See you next time! 🌈</p>'; return; }
+    box.innerHTML = `<p class="bye-q">One tap before you go: how are you feeling?</p>
+      <div class="bye-feels">${BYE_FEEL.map(f => `<button type="button" class="btn soft bye-feel" data-byefeel="${f[0]}"><span aria-hidden="true">${f[1]}</span> ${f[2]}</button>`).join('')}</div>
+      <button type="button" class="btn small soft" data-byefeel="">Not today</button>`;
+  }
+  document.addEventListener('click', e => {
+    if(e.target.closest('#byeNext')) setTimeout(byeCheck, 0);
+    const b = e.target.closest('[data-byefeel]'); if(!b) return;
+    if(b.dataset.byefeel) FabImpact.log('checkin', b.dataset.byefeel, { q:'feel', where:'bye' }); else FabImpact.log('checkin', 'not-today', { q:'skip', where:'bye' });
+    try{ Sound.gentle(); }catch(x){}
+    const box = q1('#byeCheck'); if(box) box.innerHTML = '<p class="bye-thanks">' + (b.dataset.byefeel ? 'Thank you for telling us. ' : 'That’s fine. ') + 'See you next time! 🌈</p>';
+  });
+
   /* ---- For staff: codes and the soft impact log ---- */
   let staffCodes = [], clearArm = false;
   function avg(a){ return a.length ? (a.reduce((x, y) => x + y, 0) / a.length) : null; }
@@ -227,14 +267,14 @@
   function renderStaff(){
     const box = q1('#staffBody'); if(!box) return;
     const codes = FabImpact.codes(), S = codes.map(c => FabImpact.summary(c));
-    const all = { days:0, mins:0, stars:0, checkins:0, feel:{}, enjoy:[], conf:[], steps:{ easy:0, right:0, tricky:0 } };
-    S.forEach(s => { all.days += s.days; all.mins += s.mins; all.stars += s.stars; all.checkins += s.checkins; Object.keys(s.feel).forEach(k => all.feel[k] = (all.feel[k] || 0) + s.feel[k]); all.enjoy = all.enjoy.concat(s.enjoy); all.conf = all.conf.concat(s.conf); Object.keys(s.steps).forEach(k => all.steps[k] += s.steps[k]); });
+    const all = { days:0, mins:0, stars:0, checkins:0, help:0, feel:{}, enjoy:[], conf:[], steps:{ easy:0, right:0, tricky:0 } };
+    S.forEach(s => { all.help += s.help; all.days += s.days; all.mins += s.mins; all.stars += s.stars; all.checkins += s.checkins; Object.keys(s.feel).forEach(k => all.feel[k] = (all.feel[k] || 0) + s.feel[k]); all.enjoy = all.enjoy.concat(s.enjoy); all.conf = all.conf.concat(s.conf); Object.keys(s.steps).forEach(k => all.steps[k] += s.steps[k]); });
     const nFeel = Object.values(all.feel).reduce((a, b) => a + b, 0), brightOrSettled = BRIGHT.concat(SETTLED).reduce((a, k) => a + (all.feel[k] || 0), 0);
     const nSteps = all.steps.easy + all.steps.right + all.steps.tricky;
     const confGood = all.conf.filter(v => v >= 2).length;
     const e1 = avg(all.enjoy);
     const row = s => { const ea = avg(s.enjoy); const c0 = s.conf[0], c1 = s.conf[s.conf.length - 1];
-      return `<tr><td><b>${h(animalOf(s.code))} ${h(s.code)}</b></td><td>${s.days}</td><td>${s.mins}</td><td>${s.stars}</td><td>${s.checkins}</td><td>${feelCell(s.feel)}</td><td>${ea == null ? '–' : '★ ' + ea.toFixed(1) + ' <small>(' + s.enjoy.length + ')</small>'}</td><td>${s.conf.length ? ['','🌱','😊','🌟'][c0] + (s.conf.length > 1 ? ' → ' + ['','🌱','😊','🌟'][c1] : '') + ' <small>(' + s.conf.length + ')</small>' : '–'}</td><td>${s.steps.easy + s.steps.right + s.steps.tricky ? '😌' + s.steps.easy + ' 😊' + s.steps.right + ' 🧗' + s.steps.tricky : '–'}</td><td>${s.last ? new Date(s.last).toLocaleDateString('en-GB') : '–'}</td></tr>`; };
+      return `<tr><td><b>${h(animalOf(s.code))} ${h(s.code)}</b></td><td>${s.days}</td><td>${s.mins}</td><td>${s.stars}</td><td>${s.checkins}</td><td>${s.help}</td><td>${feelCell(s.feel)}</td><td>${ea == null ? '–' : '★ ' + ea.toFixed(1) + ' <small>(' + s.enjoy.length + ')</small>'}</td><td>${s.conf.length ? ['','🌱','😊','🌟'][c0] + (s.conf.length > 1 ? ' → ' + ['','🌱','😊','🌟'][c1] : '') + ' <small>(' + s.conf.length + ')</small>' : '–'}</td><td>${s.steps.easy + s.steps.right + s.steps.tricky ? '😌' + s.steps.easy + ' 😊' + s.steps.right + ' 🧗' + s.steps.tricky : '–'}</td><td>${s.last ? new Date(s.last).toLocaleDateString('en-GB') : '–'}</td></tr>`; };
     box.innerHTML = `
       <div class="me-card"><h2>Fab codes for children</h2>
         <p>Give each child a Fab code instead of using their name. Keep the list of which child has which code in your secure records (for example Beacon), never in the app.</p>
@@ -245,13 +285,14 @@
       ${window.FabBurrow ? FabBurrow.staffHTML() : ''}
       ${window.FabCheck ? FabCheck.celebrateHTML() : ''}
       <div class="me-card"><h2>Soft impact on this device</h2>
-        ${codes.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Code</th><th>Days</th><th>Minutes in World</th><th>Stars earned</th><th>Check-ins</th><th>Feelings</th><th>Enjoyment</th><th>Confidence (first → latest)</th><th>How learning felt</th><th>Last seen</th></tr></thead>
-          <tbody>${S.map(row).join('')}<tr class="tot"><td>All (${codes.length})</td><td>${all.days}</td><td>${all.mins}</td><td>${all.stars}</td><td>${all.checkins}</td><td>${nFeel ? Math.round(100 * brightOrSettled / nFeel) + '% bright or settled' : '–'}</td><td>${e1 == null ? '–' : '★ ' + e1.toFixed(1)}</td><td>${all.conf.length ? Math.round(100 * confGood / all.conf.length) + '% getting there or strong' : '–'}</td><td>${nSteps ? Math.round(100 * all.steps.right / nSteps) + '% just right' : '–'}</td><td></td></tr></tbody></table></div>`
+        ${codes.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Code</th><th>Days</th><th>Minutes in World</th><th>Stars earned</th><th>Check-ins</th><th>Help asked</th><th>Feelings</th><th>Enjoyment</th><th>Confidence (first → latest)</th><th>How learning felt</th><th>Last seen</th></tr></thead>
+          <tbody>${S.map(row).join('')}<tr class="tot"><td>All (${codes.length})</td><td>${all.days}</td><td>${all.mins}</td><td>${all.stars}</td><td>${all.checkins}</td><td>${all.help}</td><td>${nFeel ? Math.round(100 * brightOrSettled / nFeel) + '% bright or settled' : '–'}</td><td>${e1 == null ? '–' : '★ ' + e1.toFixed(1)}</td><td>${all.conf.length ? Math.round(100 * confGood / all.conf.length) + '% getting there or strong' : '–'}</td><td>${nSteps ? Math.round(100 * all.steps.right / nSteps) + '% just right' : '–'}</td><td></td></tr></tbody></table></div>`
           : '<p>No check-ins on this device yet. They appear once children have used Fab Fox World or Learning with a Fab code.</p>'}
         <div class="st-row"><button type="button" class="btn small leaf" id="stCsv">Download CSV</button><button type="button" class="btn small soft" id="stCopy">Copy CSV</button>
           <label class="btn small soft" style="cursor:pointer">Add CSV from another device<input type="file" id="stFile" accept=".csv,text/csv" hidden></label>
           <button type="button" class="btn small soft" id="stClear">${clearArm ? 'Tap again to clear this device’s log' : 'Clear this device’s log'}</button></div>
         <p class="learn-msg" id="stMsg" aria-live="polite"></p></div>
+      ${todayHTML(codes)}
       ${window.speechSynthesis ? `<div class="me-card"><h2>🗣️ Reading voice on this device</h2><p>Read to me uses a voice built into the device. We pick the warmest British voice we can find. Tap one to hear it and choose it. On Microsoft Edge, look for <b>Maisie</b>, a young British voice.</p>${voicePickerHTML()}</div>` : ''}
       <div class="me-card st-note"><h2>How the soft impact log works</h2><ul>
         <li><b>Low-key and optional.</b> Once a day, after some play, Pip asks one gentle question when the child goes home in Fab Fox World: how they feel, how much they enjoyed Fab time, or how they feel about their learning. “Not today” is always there, and every answer earns a thank-you star.</li>

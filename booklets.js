@@ -669,14 +669,19 @@
   }
   /* ---------- folders: booklets that belong together (a unit, a theme, a set) sit in one place ---------- */
   const inFolder = key => all().filter(b => b.folder === key);
-  const folders = () => Object.keys(FOLDERS).map(k => Object.assign({ k, books:inFolder(k) }, FOLDERS[k])).filter(f => f.books.length);
+  /* 1 Dec: a teacher-made booklet with "unit": "Castles" goes into its own folder ("u-castles"), beside the built-in ones */
+  const unitKey = n => 'u-' + (String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'unit');
+  function fo(key){ if(FOLDERS[key]) return FOLDERS[key]; if(String(key).indexOf('u-') !== 0) return null; const B0 = inFolder(key); if(!B0.length) return null;
+    const subs = [...new Set(B0.map(b => b.sub).filter(Boolean))];
+    return { n:B0[0].unitName || key.slice(2), e:'📝', sub:subs.length > 1 ? subs : subs[0] || '', about:'Booklets a BMF teacher added for this unit (made with Claude). They live in this browser.', mine:true }; }
+  const folders = () => Object.keys(FOLDERS).concat([...new Set(mine().map(b => b.folder).filter(k => k && !FOLDERS[k]))]).map(k => Object.assign({ k, books:inFolder(k) }, fo(k) || {})).filter(f => f.books.length && f.n);
   /* the words from every word bank in a folder, in order, without repeats: a word mat */
   function wordsOf(key){ if(!key) return []; const seen = new Set(), out = []; inFolder(key).forEach(b => b.pages.forEach(p => (p.words || []).forEach(w => { const k = String(w[0]).toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push(w); } }))); return out; }
-  function wordMatHTML(key){ const W = wordsOf(key), f = FOLDERS[key]; if(!W.length || !f) return '';
+  function wordMatHTML(key){ const W = wordsOf(key), f = fo(key); if(!W.length || !f) return '';
     return `<details class="bk-run bk-wmat"><summary>Word mat: ${W.length} words from the unit</summary><div class="bk-printme" id="bkWM-${h(key)}"><h3>${h(f.n)}: word mat</h3><div class="bk-wmgrid">${W.map(w => `<span><b>${h(w[0])}</b> ${h(w[1])}</span>`).join('')}</div></div>
       <div class="st-row"><button type="button" class="btn small soft" data-bkprint="bkWM-${h(key)}">🖨️ Print the word mat</button></div><p class="hint">Children see the same word mat at the top of each booklet in the unit.</p></details>`; }
   /* the top of a folder in the library: what it is, the whole unit, catch-up notes, a note for the child's school and the word mat, once */
-  function folderHTML(key){ const f = FOLDERS[key], B0 = inFolder(key); if(!f || !B0.length) return '';
+  function folderHTML(key){ const f = fo(key), B0 = inFolder(key); if(!f || !B0.length) return '';
     const withUnit = B0.find(b => b.unit), withNotes = B0.find(b => b.catchup || b.school), school = (withNotes && withNotes.school) || f.school;
     return `<p>${h(f.about)}</p>${withUnit ? unitHTML(withUnit) : ''}${withNotes ? notesHTML(Object.assign({}, withNotes, { school })) : f.school ? notesHTML({ id:key, short:f.n, school:f.school }) : ''}${wordMatHTML(key)}`; }
   /* a unit's sessions in order, across its booklets: [{ n:1, label:'Session 1', id, page }] */
@@ -1025,13 +1030,17 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     const t = String(v.t).replace(/[<>]/g, '').trim(), id = 't-' + (t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'booklet');
     if(LIB.some(b => b.id === id)) return { ok:false, errors:['A booklet with that name is already built into the app.'] };
     const def = { id, t, short:t.slice(0, 42), sub:SUBS.includes(v.sub) ? v.sub : '', st:(Array.isArray(v.st) ? v.st : []).filter(x => STK.includes(x)), app:true, mine:true, time:String(v.time || '').slice(0, 40), about:String(v.about || 'A booklet made by a BMF teacher.').slice(0, 400), care:String(v.care || '').slice(0, 200), notes:(Array.isArray(v.notes) ? v.notes : []).filter(x => typeof x === 'string').map(x => x.slice(0, 400)).slice(0, 8), pages:v.pages };
+    const un = String(v.unit || '').replace(/[<>]/g, '').trim().slice(0, 40); if(un){ def.folder = unitKey(un); def.unitName = un; }
     const L = mine().filter(b => b.id !== id); L.push(def); ls.set(DK, L.slice(-20)); return { ok:true, id, def };
   }
   function remove(id){ ls.set(DK, mine().filter(b => b.id !== id)); }
+  /* put a teacher-made booklet into a unit folder, or take it out (an empty name) */
+  function setUnit(id, name){ const un = String(name || '').replace(/[<>]/g, '').trim().slice(0, 40), L = mine(), b = L.find(x => x.id === id); if(!b) return false;
+    if(un){ b.folder = unitKey(un); b.unitName = un; } else { delete b.folder; delete b.unitName; } ls.set(DK, L); return true; }
   /* a teacher-made booklet is not on the app's site, so it travels to the child after the # in their link (never sent to any server) */
   const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const dec = s0 => { try{ let x = String(s0).replace(/-/g, '+').replace(/_/g, '/'); while(x.length % 4) x += '='; return JSON.parse(decodeURIComponent(escape(atob(x)))); }catch(e){ return null; } };
-  function hashFor(id){ const b = mine().find(x => x.id === id); return b ? '#bk=' + enc({ t:b.t, sub:b.sub, st:b.st, time:b.time, about:b.about, care:b.care, notes:b.notes, pages:b.pages }) : ''; }
+  function hashFor(id){ const b = mine().find(x => x.id === id); return b ? '#bk=' + enc({ t:b.t, sub:b.sub, st:b.st, time:b.time, about:b.about, care:b.care, notes:b.notes, pages:b.pages, unit:b.unitName || undefined }) : ''; }
   function fromHash(){ try{ const m = /[#&]bk=([A-Za-z0-9_-]+)/.exec(location.hash || ''); if(!m) return; const d = dec(m[1]); if(d) add(d); history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
   /* what a teacher gives Claude (in the Teaching Studio) to get a booklet file back */
   const BRIEF = `Please write a BMF booklet as a JSON file for the Fab App.
@@ -1041,7 +1050,7 @@ Who it is for: [year group or class], [subject], [the gap or goal]. Describe the
 BMF rules: wellbeing first; short pages a tired child can finish; British English; no timers or scores in the wording; start with early success; every sum checked.
 
 The file is one JSON object:
-{ "t": "Title", "sub": "Maths | English | Phonics | Science | Topic", "st": ["eyfs" | "ks1" | "lks2" | "uks2"], "time": "About 20 minutes", "about": "One or two sentences for the teacher", "notes": ["How to run it", "What to look for"], "pages": [ ... up to 12 pages ... ] }
+{ "t": "Title", "unit": "Castles (optional: booklets with the same unit share a folder)", "sub": "Maths | English | Phonics | Science | Topic", "st": ["eyfs" | "ks1" | "lks2" | "uks2"], "time": "About 20 minutes", "about": "One or two sentences for the teacher", "notes": ["How to run it", "What to look for"], "pages": [ ... up to 12 pages ... ] }
 
 Page kinds (each page has "kind", "t" (title) and "strap" (one line for the child)):
 - "conf": How confident do you feel? (first page). Give "rows": ["Reading the text", "Finding answers in it"] to say what the child rates (up to 6 lines). "exit": the same again plus two sentences (last page).
@@ -1113,6 +1122,6 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
     document.head.appendChild(st); return true;
   }
   fromHash();
-  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, folderOf:id => { const b = byId(id); return b && b.folder ? Object.assign({ k:b.folder }, FOLDERS[b.folder]) : null; }, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
+  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

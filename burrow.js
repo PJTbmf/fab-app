@@ -181,6 +181,10 @@
   (() => { let q; try{ q = new URLSearchParams(location.search); }catch(e){ return; } const v = q.get('home');
     try{ if(v === 'burrow') localStorage.setItem('fab-home', 'burrow'); else if(v === '0') localStorage.setItem('fab-home', 'off'); }catch(e){} })();
   const homeOn = () => raw.get('fab-home') !== 'off';
+  /* 1 Dec: a picture-led Today for the youngest (EYFS). ?little=1 on a child's link turns it on for that viewer, ?little=0 off.
+     It is also used when everything set for today is an Early Years activity. */
+  (() => { let q; try{ q = new URLSearchParams(location.search); }catch(e){ return; } const v = q.get('little');
+    try{ if(v === '1') localStorage.setItem('fab-little', '1'); else if(v === '0') localStorage.removeItem('fab-little'); }catch(e){} })();
   let learnAll = false;   /* true after the teacher's button, until the Burrow or the menu is shown again */
   let teachArm = 0;
   const ic = (name, emoji) => { try{ if(window.FabIcon && FabIcon.names.includes(name)) return FabIcon.svg(name); }catch(e){} return `<span aria-hidden="true">${emoji}</span>`; };
@@ -230,7 +234,29 @@
   }
 
   /* ---------- the child's shelves ---------- */
+  function littleOn(code){
+    if(raw.get('fab-little') === '1') return true;
+    const xs = todaysExtras(code).filter(x => !x.late && x.r !== 'f');
+    return !todays(code).length && xs.length > 0 && xs.every(x => { const a = actOf(x.a); return a && a.big; });
+  }
+  /* big pictures, few words, everything read aloud on a tap; "I did it" is a big tick */
+  function littleHTML(code){
+    const list = todays(code), xs = todaysExtras(code).filter(x => x.r !== 'f');
+    const tiles = list.map(it => { const S = statusOf(code, it); if(!S.po) return '';
+      return { pic:h(S.pack.emoji || '📘'), t:S.pack.title, go:`data-bwgo="${it.i}"`, done:S.done, did:'' }; })
+      .concat(xs.map(x => { const a = actOf(x.a) || ACTS[0], t = extraTitle(x).replace(/^EYFS:\s*/, '');
+        return { pic:a.big ? h(a.e) : ic(a.ic, a.e), t, go:x.a && !a.show ? `data-bwxgo="${x.i}"` : '', done:x.dn, did:x.dn ? '' : `data-bwxdone="${x.i}"` }; })).filter(Boolean);
+    const all = tiles.length && tiles.every(x => x.done);
+    const hello = !tiles.length ? 'Hello! Your teacher will choose something fun with you.' : all ? 'You did it all! Brilliant!' : 'Hello! Here is what we are doing today.';
+    return `<div class="me-card bw-shelf bw-little" id="bwToday">
+      <div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>${h(hello)}</b>
+        <button type="button" class="btn small soft bw-say" data-bwsay="${h(hello + ' ' + tiles.map(x => x.t).join('. '))}">🔊 Listen</button></div></div>
+      ${tiles.length ? `<div class="bw-tiles">${tiles.map(x => `<div class="bw-tile ${x.done ? 'done' : ''}">
+        <button type="button" class="bw-tgo" ${x.go || 'disabled'} aria-label="${h(x.t)}"><span class="bw-tpic" aria-hidden="true">${x.pic}</span><b>${h(x.t)}</b>${x.done ? '<span class="bw-tstar" aria-label="Done">⭐</span>' : ''}</button>
+        <div class="bw-tbtns"><button type="button" class="btn soft bw-say" data-bwsay="${h(x.t)}" aria-label="Listen: ${h(x.t)}">🔊</button>${x.did ? `<button type="button" class="btn leaf" ${x.did} aria-label="I did it">✅</button>` : ''}</div></div>`).join('')}</div>` : ''}</div>`;
+  }
   function shelvesHTML(code){
+    if(littleOn(code)) return littleHTML(code) + (homeOn() ? madeHTML(code) + `<p class="bw-teach" id="bwTeach"><button type="button" class="btn small soft" data-bwmore>For teachers</button></p>` : '');
     const list = todays(code), b = read(code);
     const rows = list.map(it => { const S = statusOf(code, it); if(!S.po) return '';
       const stepName = it.s != null ? `Step ${it.s + 1}: ${S.po.s.steps[it.s].name}` : 'Your own step';
@@ -269,6 +295,7 @@
     box.querySelectorAll('[data-bwopen]').forEach(b => b.addEventListener('click', () => { const p = packById(b.dataset.bwopen); if(!p) return; snd('tick'); openPack(p, null); }));
     box.querySelectorAll('[data-bwxgo]').forEach(b => b.addEventListener('click', () => { const x = read(code).extras[Number(b.dataset.bwxgo)]; if(!x) return; snd('ding'); openAct(code, x.a); }));
     box.querySelectorAll('[data-bwxdone]').forEach(b => b.addEventListener('click', () => { extraDone(code, Number(b.dataset.bwxdone)); snd('jingle'); try{ showScreen('screen-me'); }catch(e){} }));
+    box.querySelectorAll('[data-bwsay]').forEach(b => b.addEventListener('click', () => { try{ window.fabReadAloud(b.dataset.bwsay); }catch(e){} }));
     box.querySelectorAll('[data-bwmade]').forEach(b => b.addEventListener('click', () => { snd('tick'); openMade(code, b.dataset.bwmade, b.dataset.id || ''); }));
     /* the teacher's door: two taps, so a child does not land in the whole list by accident */
     box.querySelectorAll('[data-bwmore]').forEach(b => b.addEventListener('click', () => { snd('tick');
@@ -290,7 +317,7 @@
     const k = clean(opt.praise, 60); if(k) o.k = [[k]];
     if(opt.merge || k) o.m = 1;
     if(opt.week) o.w = 1;
-    return location.origin + location.pathname + '?learner=' + encodeURIComponent(code) + (opt.cls ? '&class=1&quiet=1' : '') + (opt.home ? '&home=burrow' : '') + '&burrow=' + enc(o);
+    return location.origin + location.pathname + '?learner=' + encodeURIComponent(code) + (opt.cls ? '&class=1&quiet=1' : '') + (opt.home ? '&home=burrow' : '') + (opt.little ? '&little=1' : '') + '&burrow=' + enc(o);
   }
   function staffHTML(){
     const P = pathPacks();
@@ -370,6 +397,11 @@
 
   const CSS = `
 .bw-shelf h3{margin:0 0 8px}
+.bw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:12px}
+.bw-tile{background:#fff;border:3px solid var(--ink,#2B1A12);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px}.bw-tile.done{background:#FFF1C9}
+.bw-tgo{position:relative;font:inherit;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;color:inherit}.bw-tgo[disabled]{cursor:default}
+.bw-tpic{font-size:4.6rem;line-height:1.05}.bw-tpic svg{width:96px;height:96px}.bw-tgo b{font-size:1.3rem;text-align:center}.bw-tstar{position:absolute;top:0;right:4px;font-size:2rem}
+.bw-tbtns{display:flex;gap:8px;justify-content:center}.bw-tbtns .btn{min-width:64px;min-height:56px;font-size:1.6rem}
 .bw-big .bw-pic{font-size:3.2rem;line-height:1;display:block}.bw-big .bw-what b{font-size:1.35rem}.bw-big .btn{min-height:60px;font-size:1.25rem}
 .bw-none{margin:0;opacity:.85}
 .bw-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}

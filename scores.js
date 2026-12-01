@@ -26,6 +26,8 @@
     pinball:{ n:'Fab Fox Pinball', e:'🦊', unit:'points', how:'One player, three balls. Spell F-A-B to go up a level: the table gets a little faster and every point counts more.' },
     shuffleboard:{ n:'Fab Fox Shuffleboard', e:'🥌', unit:'points', how:'One player, four pucks. The level ladder gets a little harder each level.' },
     invaders:{ n:'Fab Fox Space Mission', e:'🚀', unit:'rainbows', how:'Rainbows made before you stop. Each wave is a little faster than the last.' },
+    pairs:{ n:'Fab Fox Pairs: memory ladder', e:'🃏', unit:'points', how:'One player, eight levels, more cards each time. Points for good remembering, never for speed.' },
+    battleships:{ n:'Fab Fox Battleships', e:'⚓', unit:'points', how:'Us vs the computer. Win to score: trickier seas score more, and every shot you did not need is a bonus.' },
     other:{ n:'Another game', e:'🎲', unit:'points', how:'Any game with a score, kept by the teacher.' }
   };
   const KEY = 'fab-scores';
@@ -65,7 +67,7 @@
     return `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder"></span><div class="bubble"><b>The Hall of Fame</b>The best scores on this screen. The most important score is your own best: can you beat it?</div></div>
       ${T.length ? `<div class="hof-tour"><b>🏆 Tournament on now:</b> ${T.map(t => `${h(t.n)} (${h((GAMES[t.game] || GAMES.other).n)})`).join(' · ')}. Play, then tell your teacher your score.</div>` : ''}
       <div class="hof-tabs" role="group" aria-label="Which leaderboard">${Object.keys(PERIODS).map(k => `<button type="button" class="btn small ${PER === k ? 'leaf' : 'soft'}" data-hofp="${k}" aria-pressed="${PER === k}">${PERIODS[k]}</button>`).join('')}</div>
-      <div class="hof-grid">${['pinball', 'shuffleboard', 'invaders'].map(card).join('')}</div>
+      <div class="hof-grid">${['pinball', 'shuffleboard', 'invaders', 'pairs', 'battleships'].map(card).join('')}</div>
       <p class="hint">${PER === 'week' ? 'A new week starts every Monday, so everyone gets a fresh chance at the top.' : PER === 'month' ? 'A new month, a fresh board.' : 'The best scores ever on this screen.'}</p>
       <p class="hint">Scores stay on this screen only, with Fab codes and no names.</p>`;
   }

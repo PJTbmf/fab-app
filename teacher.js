@@ -124,6 +124,7 @@
     else if(T.kind === 'k') opt.praise = T.text;
     /* a booklet a teacher added is not on the app's site, so it travels after the # in each child's link */
     const tail = T.kind === 'b' && p.lib && p.lib.mine ? FabBooklets.hashFor(p.lib.id) : '';
+    if(usualStage(clsName()) === 'eyfs') opt.little = true;   /* Early Years classes get the picture-led Today */
     T.links = codes.map(c => ({ c, l:B().linkFor(c, rows, [], opt) + tail }));
     const K = KINDS.find(x => x.k === T.kind), log = arr(ls.json(LK, [])); log.unshift({ t:Date.now(), c:clsName(), w:whatName().slice(0, 90), l:T.kind === 'k' ? '' : T.label, n:codes.length, d:T.kind === 'k' ? today() : d, k:K ? K.n.replace(/^An? /, '') : '', sub:p ? [].concat(p.sub || '').filter(Boolean).join(', ') : '' }); ls.set(LK, log.slice(0, 60));
     return '';
@@ -356,7 +357,7 @@
       ${L.length || (TL && TL.F.length) ? `<div class="tc-picks" id="tcLibPicks">${TL ? TL.F.map(folderCard).join('') : ''}${L.map(x => `<button type="button" class="tc-pick ${x.id === T.lib ? 'on' : ''}" data-tclib="${h(x.id)}" aria-pressed="${x.id === T.lib}"><span class="tc-pic" aria-hidden="true">${ic('books', '📚')}</span><b>${h(inF(x.t, fold))}</b><small>${h([[].concat(x.sub).filter(Boolean).join(' and '), x.st.map(stageName).join(', ')].filter(Boolean).join(' · '))}</small><i class="tc-tag ${x.app ? 'app' : ''}">${x.mine ? 'Made by a teacher' : x.app ? 'In the app' : 'On the board'}</i></button>`).join('')}</div>` : '<p class="hint">No booklet matches. Tap All.</p>'}
       ${b ? `<div class="tc-about" id="tcLibOne"><p><b>${h(b.t)}</b>${b.time ? ' · ' + h(b.time) : ''}. ${h(b.about)}</p>${b.care ? `<p><b>With care:</b> ${h(b.care)}</p>` : ''}
         <ol class="tc-pages">${(b.app ? b.pages.map(p => p.t) : b.parts).map(x => `<li>${h(x)}</li>`).join('')}</ol>${b.app && !b.folder && window.FabBooklets ? FabBooklets.unitHTML(b) + FabBooklets.notesHTML(b) : ''}
-        <div class="st-row">${b.app ? '<button type="button" class="btn small soft" id="tcLibLook">Look inside</button>' : ''}<button type="button" class="btn small leaf" id="tcLibAssign">Assign this booklet</button>${b.mine ? `<button type="button" class="btn small soft" id="tcLibRm">${T.lrm === b.id ? 'Tap again to remove it' : 'Remove it from this browser'}</button>` : ''}</div></div>` : ''}</div>
+        <div class="st-row">${b.app ? '<button type="button" class="btn small soft" id="tcLibLook">Look inside</button>' : ''}<button type="button" class="btn small leaf" id="tcLibAssign">Assign this booklet</button>${b.mine ? `<label class="tc-unit">Unit folder <input id="tcLibUnit" maxlength="40" placeholder="e.g. Castles" value="${h(b.unitName || '')}"></label><button type="button" class="btn small soft" id="tcLibUnitGo">Save folder</button>` : ''}${b.mine ? `<button type="button" class="btn small soft" id="tcLibRm">${T.lrm === b.id ? 'Tap again to remove it' : 'Remove it from this browser'}</button>` : ''}</div></div>` : ''}</div>
       <div class="me-card" id="tcLibAdd"><h2>${ic('pencil', '✏️')} Add a booklet made with Claude</h2>
       <ol class="tc-how"><li><b>Copy the brief</b> and paste it into Claude (the Teaching Studio), with your year group, subject and goal. Describe the group, never a child.</li><li>Claude gives you a booklet file. <b>Paste it below</b>, or choose the saved .json file.</li><li>The app <b>checks it</b> (every sum is worked out again) and adds it to your library. Look inside, then assign it.</li></ol>
       <div class="st-row"><button type="button" class="btn small leaf" id="tcBrief">Copy the brief for Claude</button><label class="btn small soft tc-file">Choose a booklet file<input type="file" id="tcLfile" accept=".json,application/json,text/plain" hidden></label></div>
@@ -615,7 +616,7 @@
       if(!E.out.length){ T.pmsg = 'Nothing is planned for the children yet. Choose a main task or a flightpath for at least one day.'; T.plinks = []; snd('gentle'); redraw(); return; }
       if(E.mine.length > 1){ T.pmsg = 'One booklet you made yourself can travel in a week’s link. This week has ' + E.mine.length + ': set the others with Assign a task.'; T.plinks = []; snd('gentle'); redraw(); return; }
       const tail = E.mine.length ? FabBooklets.hashFor(E.mine[0]) : '';
-      T.plinks = c.codes.map(code => ({ c:code, l:B().linkFor(code, [], [], { cls:true, merge:true, week:true, extras:E.out }) + tail }));
+      T.plinks = c.codes.map(code => ({ c:code, l:B().linkFor(code, [], [], { cls:true, merge:true, week:true, extras:E.out, little:usualStage(c.n) === 'eyfs' }) + tail }));
       const days = new Set(E.out.map(x => x.d)).size, log = arr(ls.json(LK, [])); log.unshift({ t:Date.now(), c:c.n, w:'Week plan: ' + days + (days === 1 ? ' day' : ' days') + (p.unit ? ', ' + p.unit : ''), l:p.unit, n:c.codes.length, d:week(), k:'week plan', sub:'' }); ls.set(LK, log.slice(0, 60));
       T.pmsg = (T.plinks.length === 1 ? '1 link is ready' : T.plinks.length + ' links are ready, one per child') + ', for ' + days + (days === 1 ? ' day' : ' days') + ' of work.'; snd('ding'); redraw(); });
     on('#tpCopyAll', 'click', e => { try{ navigator.clipboard.writeText(T.plinks.map(x => x.c + '\t' + x.l).join('\n')); e.target.textContent = 'Copied ✓'; }catch(err){ e.target.textContent = 'Copy each link below'; } });
@@ -628,6 +629,7 @@
     all('[data-tclib]', b => { T.lib = T.lib === b.dataset.tclib ? '' : b.dataset.tclib; T.lrm = ''; snd('tick'); redraw(); });
     on('#tcLibLook', 'click', () => FabBooklets.open(T.lib, 1, { teach:true, back:'screen-teach' }));
     on('#tcLibAssign', 'click', () => choose('b:L:' + T.lib));
+    on('#tcLibUnitGo', 'click', () => { const i = $('#tcLibUnit'); if(!i) return; FabBooklets.setUnit(T.lib.replace(/^L:/, ''), i.value); const f = FabBooklets.folderOf(T.lib.replace(/^L:/, '')); T.lfold = f ? f.k : ''; snd('tick'); redraw(); });
     on('#tcLibRm', 'click', () => { if(T.lrm !== T.lib){ T.lrm = T.lib; redraw(); return; } FabBooklets.remove(T.lib); T.lib = ''; T.lrm = ''; snd('tick'); redraw(); });
     on('#tcBrief', 'click', e => { try{ navigator.clipboard.writeText(FabBooklets.brief); e.target.textContent = 'Copied ✓ Paste it into Claude'; }catch(err){ e.target.textContent = 'Copying is blocked here'; } });
     on('#tcLtext', 'input', e => { T.ltext = e.target.value; });

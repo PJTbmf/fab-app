@@ -95,6 +95,8 @@
   function fabHelp(on){
     const c = who(); if(on === undefined || on === null) on = !raised();
     if(on) ls.set(HKEY(c), String(Date.now())); else ls.del(HKEY(c));
+    /* feedback loop 2 (1 Dec): count the help hand in the soft impact log, with where in the app it was raised */
+    if(on){ try{ const sc = document.querySelector('.screen.active'); FabImpact.log('help', sc ? sc.id : ''); }catch(e){} }
     try{ on ? Sound.ding() : Sound.tick(); }catch(e){}
     paint(); return on;
   }
