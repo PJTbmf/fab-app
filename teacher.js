@@ -71,7 +71,7 @@
   const T = { view:'home', cls:0, one:'', kind:'', sub:'all', st:'auto', pick:'', step:'own', text:'', part:'', label:'', day:'', note:'', links:[], msg:'',
     edit:null, en:'', ec:'', emsg:'', rm:-1, open:'', own:'', badd:false, bt:'', bsub:'', bst:'', bmsg:'', brm:-1,
     iw:'', ik:'A booklet', isub:'', ist:'', iy:'', imsg:'', irm:-1, iclear:0, tv:'active', pw:'', pc:0, plinks:[], pmsg:'', td:-1, lib:'', ladd:false, ltext:'', lmsg:[], lok:'', lrm:'' };
-  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Assign a task', tasks:'Set tasks', library:'Booklet library', progress:'View task progress', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes' };
+  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Assign a task', tasks:'Set tasks', library:'Booklet library', progress:'View task progress', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
 
   /* ---------- assign: who, what kind, which one ---------- */
   function targets(){ const C = classes(); if(T.cls === 'one') return CODE_RE.test(T.one) ? [T.one] : []; if(T.cls === 'all') return [...new Set([].concat(...C.map(c => c.codes)))]; const c = C[Number(T.cls)]; return c ? c.codes : []; }
@@ -186,7 +186,8 @@
         + tile('tcGoToday', 'today', 'sun', '☀️', 'Today’s session', 'Connect, teach, you do, practise, goodbye: today’s plan for each class')
         + tile('tcGoAssign', 'assign', 'target', '📌', 'Assign a task', 'A booklet, flightpath, topic or activity, for a class, one child or everyone')
         + tile('tcGoTasks', 'tasks', 'pencil', '🗓️', 'Set tasks', 'What is coming up, active and past')
-        + tile('tcGoLibrary', 'library', 'books', '📚', 'Booklet library', nb + ' booklets. Look inside, assign one or add your own'))}
+        + tile('tcGoLibrary', 'library', 'books', '📚', 'Booklet library', nb + ' booklets. Look inside, assign one or add your own')
+        + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class: scores, places and a big board for the carpet'))}
       ${sec('tcSecData', 'Children’s work and data', tile('tcGoProgress', 'progress', 'map', '🗺️', 'View task progress', 'What is set, started and finished, and booklet marks')
         + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, with support or challenge to set next')
         + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort'))}
@@ -549,7 +550,7 @@
     const ttl = document.querySelector('#screen-teach .screen-title'); if(ttl) ttl.textContent = TITLES[T.view];
     const bk = document.querySelector('#screen-teach .btn-back'); if(bk) bk.textContent = T.view === 'home' ? '← Back' : '← Teachers’ area';
     box.dataset.view = T.view;
-    box.innerHTML = (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestHTML() : T.view === 'classes' ? classesHTML() : homeHTML();
+    box.innerHTML = T.view === 'tourney' ? (window.FabTourney ? FabTourney.html() : '') : (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestHTML() : T.view === 'classes' ? classesHTML() : homeHTML();
     wire(box);
   }
   function go(v){ T.view = TITLES[v] ? v : 'home'; T.lmsg = []; T.lok = ''; T.lrm = ''; if(v === 'library' && T.st === 'auto') T.st = 'all'; T.rm = -1; T.irm = -1; T.iclear = 0; T.brm = -1; if(v !== 'classes'){ T.edit = null; T.emsg = ''; } render(); try{ window.scrollTo(0, 0); }catch(e){} }
@@ -560,6 +561,7 @@
     T.view = 'assign'; T.kind = KINDS.some(x => x.k === k) ? k : ''; T.sub = 'all'; T.st = 'all'; T.pick = id; T.step = 'own'; T.piece = ''; T.text = ''; T.part = ''; T.links = []; T.msg = ''; render();
   }
   function wire(box){
+    if(T.view === 'tourney' && window.FabTourney){ FabTourney.wire(box, render); }
     const $ = s => box.querySelector(s), on = (s, ev, f) => { const el = $(s); if(el) el.addEventListener(ev, f); };
     const all = (s, f) => box.querySelectorAll(s).forEach(el => el.addEventListener('click', () => f(el)));
     on('#tcSeeMarks', 'click', () => { T.seeMarks = true; snd('tick'); render(); });
