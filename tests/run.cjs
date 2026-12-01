@@ -2297,7 +2297,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/Type a Fab code/.test(t.none) && t.clsView === 'classes' && /Not a Fab code: sam/.test(t.bad) && /Adventurers ?2 children: test-501, test-502 · usually Lower KS2/.test(t.cls) && !/sam/i.test(t.cls.split('|')[1]) && t.backHome === 'screen-teach|home', 'a class is a name and Fab codes; a name is refused; Back returns to the four cards: ' + JSON.stringify([t.none, t.bad, t.cls, t.backHome]));
     assert(t.usual === 'Lower KS2|14|true' && t.ks1 === 12 && t.phonics === 'Phonics flightpath' && t.nothing && t.all === '19|true', 'flightpaths are sorted by subject and key stage, with the class’s usual stage first and never forced: ' + JSON.stringify([t.usual, t.ks1, t.phonics, t.nothing, t.all]));
     assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
-    assert(/^7\|Folder,Folder,Folder,Folder,In the app,In the app,In the app$/.test(t.noBk) && /Choose a booklet first/.test(t.bkNone) && /title first/.test(t.bkBlank) && /^\[\{"t":"Place value: Year 1","sub":"Maths","st":"ks1"\}\]\|Place value: Year 1 ?Maths · KS1 ?My own list$/.test(t.bk) && t.booklet.length === 2, 'the class’s usual stage shows BMF’s booklets first; a teacher can add a title of their own, and its subject and stage are read from the title when left empty: ' + JSON.stringify([t.noBk, t.bkNone, t.bkBlank, t.bk]));
+    assert(/^8\|Folder,Folder,Folder,Folder,Folder,In the app,In the app,In the app$/.test(t.noBk) && /Choose a booklet first/.test(t.bkNone) && /title first/.test(t.bkBlank) && /^\[\{"t":"Place value: Year 1","sub":"Maths","st":"ks1"\}\]\|Place value: Year 1 ?Maths · KS1 ?My own list$/.test(t.bk) && t.booklet.length === 2, 'the class’s usual stage shows BMF’s booklets first; a teacher can add a title of their own, and its subject and stage are read from the title when left empty: ' + JSON.stringify([t.noBk, t.bkNone, t.bkBlank, t.bk]));
     assert(/what the well done is for/i.test(t.kNone) && t.praise.length === 2 && /^4\|/.test(t.log) && /Adventurers/.test(t.log) && /Booklet: Place value: Year 1: Pages 4 and 5/.test(t.log) && t.empty && t.staff === 'screen-staff' && t.staffBack === 'screen-teach|home', 'a well done needs words; what was set is listed; the older staff page comes back here: ' + JSON.stringify([t.kNone, t.log, t.empty, t.staff, t.staffBack]));
     assert(/what would help first/i.test(t.iNone) && t.idea === '[["=A Year 1 bplace value/b booklet","A booklet","Maths","KS1","After a long gap"]]|1|true' && /^mailto:teacher@bemorefab\.co\.uk\?subject=Fab App ideas bank: 1 idea&body=Ideas bank from the Fab App\n\n1\. =A Year 1/.test(t.mail) && t.clear1 === 1 && t.clear2 === 0, 'an idea is kept as plain words in this browser, the email is a draft the teacher sends, and emptying the bank takes two taps: ' + JSON.stringify([t.iNone, t.idea, t.mail, t.clear1, t.clear2]));
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
@@ -2378,8 +2378,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       return out; });
     await tp.close();
     assert(/^9[0-9]\|$/.test(t.sums) || /^[1-9]\d\|$/.test(t.sums), 'every sum in the check-ins has the right answer, and each hinge question has exactly one right letter: ' + t.sums);
-    assert(t.lib === 'four-ops-y34*,four-ops-y56*,christmas-carol-y34*,christmas-carol-2-y34*,christmas-carol-3-y34*,christmas-carol-4-y34*,christmas-carol-5-y34*,christmas-carol-6-y34*,victorian-schools-app*,victorian-work-app*,y4-challenge-maths*,y4-challenge-english*,rex-duck-reading*,rex-duck-counting*,number-toolkit*|true', 'the library lists BMF’s booklets; eleven are built into the app: ' + t.lib);
-    assert(t.about === 'true|9' && t.look === 'screen-booklet|Four Operations Check-In|true|true' && t.lookBack === 'screen-teach|assign|0' && t.care && t.parts === '4|true' && t.inFold === 'Victorian Schools: what was it like to go to school? (in the app)|Victorian Children at Work: what was life like? (in the app)', 'a teacher can look inside (nothing is kept), sees a note where care is needed, and picks a part of a booklet that is opened on the board: ' + JSON.stringify(t));
+    assert(t.lib === 'four-ops-y34*,four-ops-y56*,christmas-carol-y34*,christmas-carol-2-y34*,christmas-carol-3-y34*,christmas-carol-4-y34*,christmas-carol-5-y34*,christmas-carol-6-y34*,victorian-schools-app*,victorian-work-app*,y4-challenge-maths*,y4-challenge-english*,rex-duck-reading*,rex-duck-counting*,castle-defend*,victorian-toy-box*,bleak-midwinter*,number-toolkit*|true', 'the library lists BMF’s booklets; eleven are built into the app: ' + t.lib);
+    assert(t.about === 'true|9' && t.look === 'screen-booklet|Four Operations Check-In|true|true' && t.lookBack === 'screen-teach|assign|0' && t.care && t.parts === '5|true' && t.inFold === 'Victorian Schools: what was it like to go to school? (in the app)|Victorian Children at Work: what was life like? (in the app)', 'a teacher can look inside (nothing is kept), sees a note where care is needed, and picks a part of a booklet that is opened on the board: ' + JSON.stringify(t));
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('booklets child: ' + e.message));
     const home = () => c.waitForFunction(() => document.getElementById('screen-me') && document.getElementById('screen-me').classList.contains('active'));
@@ -2461,7 +2461,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await tp.close();
     assert(t.nt === '9|48 of 48|true|Counting,Number bonds to 10,Counting on,Counting back,Part-whole,Counting up,Adding,Subtracting' && t.aids === '3|4|Watch me,Let’s do it together,My turn', 'My Number Toolkit is nine pages of Watch me, together, my turn, with number lines; every box is marked: ' + JSON.stringify([t.nt, t.aids]));
     assert(/“6 \+ 6” is 12, not 13/.test(t.bad) && /“20 ÷ 4” is 5, but option B says 16/.test(t.bad) && /“video” is not one the app knows/.test(t.bad) && t.none === 'false|false' && /Paste the booklet first/.test(t.empty) && /^3\|0$/.test(t.refused), 'a booklet file is checked: wrong sums, a wrong hinge letter and unknown pages are refused with plain reasons: ' + JSON.stringify([t.bad, t.none, t.empty, t.refused]));
-    assert(/^Booklet library\|7$/.test(t.libTitle) && /^“Halves and quarters” is in your library.*\|t-halves-and-quarters:Halves and quarters:ks1\|Made by a teacher\|2$/.test(t.added), 'a good booklet joins the library on this browser as plain words: ' + JSON.stringify([t.libTitle, t.added]));
+    assert(/^Booklet library\|8$/.test(t.libTitle) && /^“Halves and quarters” is in your library.*\|t-halves-and-quarters:Halves and quarters:ks1\|Made by a teacher\|2$/.test(t.added), 'a good booklet joins the library on this browser as plain words: ' + JSON.stringify([t.libTitle, t.added]));
     assert(/^assign\|Halves/.test(t.assign) && t.all === 'Everyone (3)|true' && t.links === '3|true', 'Everyone sets a task for every child in every class once, and a teacher-made booklet travels after the # in each link: ' + JSON.stringify([t.assign, t.all, t.links]));
     assert(t.ideas === 'Solve a Fox Blocks puzzle|Code a dance for Fab|Make Fab do something when you tap' && t.idea === 'a|code:bush|Solve a Fox Blocks puzzle' && /^Future \(0\),Active \(2\),Past \(0\)\|Fox Blocks: To the bramble bush: Solve a Fox Blocks puzzle \[activity in the app,National Coding Week\] true ; Booklet: Halves.* \[booklet,Maths\] true$/.test(t.tasks), 'a theme week offers ideas, and Set tasks lists what was set with its tags: ' + JSON.stringify([t.ideas, t.idea, t.tasks]));
     assert(t.spot0 === 'true|true' && /^true\|translate\(.+\) scale\(1\.6\)\|true\|1\|2147483000$/.test(t.spot) && t.spotOff && t.spotBtn === 'true|true|true' && t.spotOn, 'Shift + L brings a cloud of light that follows the pointer and Esc puts it away; the button shows only when switched on: ' + JSON.stringify([t.spot0, t.spot, t.spotOff, t.spotBtn, t.spotOn]));
@@ -2814,9 +2814,9 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('[data-bkcarpet]').click(); await wait(150); out.carpet = document.getElementById('bookletBody').classList.contains('bk-carpet') + '|' + !document.querySelector('.bk-tnote') + '|' + parseFloat(getComputedStyle(document.querySelector('.bk-read p')).fontSize) + '|' + localStorage.getItem('fab-pointer');
       return out; });
     await ctx.close();
-    assert(r.folders === 'carol:6,victorians:2,year4:2,rexduck:2|' + r.folders.split('|')[1] + '|A Christmas Carol' && +r.folders.split('|')[1] > 40, 'four folders, and a word mat from the unit’s word banks: ' + r.folders);
-    assert(r.top === '🎄 A Christmas Carol|🎩 The Victorians|🏔️ Year 4 Challenge|🦆 Rex and the Duck|Four Operations Check-In: Year 3/4|Four Operations Check-In: Year 5/6|My Number Toolkit: tools to add and take away' && r.fold === 'true|12|true|true|Meet Scrooge (sessions 1 and 2)|Christmas Eve and Marley’s warning (sessions 3 and 4)' && r.card === 'true|true' && r.back === 'true|4', 'the library shows folders, and a folder holds its unit, notes and word mat once: ' + JSON.stringify([r.top, r.fold, r.card, r.back]));
-    assert(r.assign === '4|0' && r.assign2 === 'true|Sounds, words and the story|Counting' && r.groups === 'Booklets|📁 A Christmas Carol|📁 The Victorians|📁 Year 4 Challenge|📁 Rex and the Duck', 'Assign and Plan a week use the same folders: ' + JSON.stringify([r.assign, r.assign2, r.groups]));
+    assert(r.folders === 'carol:6,victorians:2,year4:2,week5:3,rexduck:2|' + r.folders.split('|')[1] + '|A Christmas Carol' && +r.folders.split('|')[1] > 40, 'four folders, and a word mat from the unit’s word banks: ' + r.folders);
+    assert(r.top === '🎄 A Christmas Carol|🎩 The Victorians|🏔️ Year 4 Challenge|🧪 Week 5 try-out: the new lesson shape|🦆 Rex and the Duck|Four Operations Check-In: Year 3/4|Four Operations Check-In: Year 5/6|My Number Toolkit: tools to add and take away' && r.fold === 'true|12|true|true|Meet Scrooge (sessions 1 and 2)|Christmas Eve and Marley’s warning (sessions 3 and 4)' && r.card === 'true|true' && r.back === 'true|5', 'the library shows folders, and a folder holds its unit, notes and word mat once: ' + JSON.stringify([r.top, r.fold, r.card, r.back]));
+    assert(r.assign === '5|0' && r.assign2 === 'true|Sounds, words and the story|Counting' && r.groups === 'Booklets|📁 A Christmas Carol|📁 The Victorians|📁 Year 4 Challenge|📁 Week 5 try-out: the new lesson shape|📁 Rex and the Duck', 'Assign and Plan a week use the same folders: ' + JSON.stringify([r.assign, r.assign2, r.groups]));
     assert(r.half === 'Mon: Session 1 · Thu: Session 2 / Mon: Session 3 · Thu: Session 4 / Mon: Session 5 · Thu: Session 6 / Mon: Session 7 · Thu: Session 8 / Mon: Session 9 · Thu: Session 10 / Mon: Session 11 · Thu: Session 12|Put 12 sessions into the next six weeks. Make each week’s links at the start of that week.', 'the half term is filled from the unit, two sessions a week: ' + r.half);
     assert(r.y4 === '4 of 4' && r.pad && r.y4e === 'conf,read,steps,write,write,exit', 'the Year 4 Challenge is marked kindly (975,310 and lxxvi are right) and has a working-out space: ' + JSON.stringify([r.y4, r.pad, r.y4e]));
     assert(r.big === 'true|18' && r.said === '0,4|true' && r.story === 'true|true' && r.count === '2 of 2|4' && r.wm > 10 && r.wmRex, 'Rex and the Duck: big sound cards ticked when said, story pages without read-aloud, give me and counting marked: ' + JSON.stringify([r.big, r.said, r.story, r.count, r.wm, r.wmRex]));
@@ -2951,6 +2951,58 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await fc.close();
     assert(fd === 'true|1|2|true|true', 'teacher-made booklets go into unit folders: ' + fd);
     assert(L.n === 2 && L.words === 'Sound it out (phonics sounds);Let’s draw together' && L.say === 3 && L.ticks === 2 && !L.flights && L.star, 'EYFS: Today is big picture tiles with Listen buttons and a big tick: ' + JSON.stringify(L));
+  });
+  await test('Round 47: the lesson shape (Watch me, Together, My turn, a canvas, success criteria) and label, sort and draw pages from the Week 5 resources', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1280, height:900 });
+    c.on('pageerror', e => errors.push('round 47: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabBooklets); await c.waitForTimeout(300);
+    const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+      localStorage.setItem('fab-bk-one', 'false');
+      out.folder = FabBooklets.folders().filter(f => f.k === 'week5').map(f => f.books.map(b => b.id).join(',')).join('');
+      /* label: tap a word, it goes in the next number */
+      FabBooklets.open('castle-defend', 1, { code:'test-998', back:'screen-hub' }); await wait(250);
+      out.shape = [!!q('.bk-part.w'), !!q('.bk-part.g'), /My turn/.test(q('.bk-mt').textContent), !!q('.bk-try canvas'), qa('.bk-scbox .bk-tickb').length, qa('.bk-pin').length].join('|');
+      for(const w of ['flag', 'tower', 'battlements', 'arrow slit', 'drawbridge', 'moat']){ q('[data-bklw="' + w + '"]').click(); await wait(40); }
+      q('[data-bklsel="1"]').click(); await wait(30); q('[data-bklw="moat"]').click(); await wait(30); out.swap = qa('.bk-lslot span').map(x => x.textContent).join(',');
+      q('[data-bklsel="1"]').click(); await wait(30); q('[data-bklw="tower"]').click(); q('[data-bklsel="5"]').click(); await wait(30); q('[data-bklw="moat"]').click(); await wait(30);
+      q('.bk-scbox [data-k="c0.0"]').click(); await wait(30);
+      /* the try canvas: draw a line; it is not kept */
+      const cv = q('.bk-try canvas'), R = cv.getBoundingClientRect(), ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:R.left + x, clientY:R.top + y, pointerId:1 }));
+      ev('pointerdown', 20, 20); ev('pointermove', 120, 80); ev('pointerup', 120, 80); out.tryKept = !!JSON.stringify(JSON.parse(localStorage.getItem('fab-booklet-castle-defend-test-998'))).includes('image/jpeg');
+      /* draw: canvas kept, Hot sentence with the bank */
+      q('.bk-nav [data-bkgo]:last-child').click(); await wait(200);
+      const dv = q('canvas[data-keep]'), D = dv.getBoundingClientRect(), dev = (t, x, y) => dv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:D.left + x, clientY:D.top + y, pointerId:2 }));
+      dev('pointerdown', 30, 30); dev('pointermove', 200, 150); dev('pointerup', 200, 150);
+      q('[data-v="Hot"]').click(); await wait(150); q('[data-bkgapw="enemies"]').click(); q('[data-bkgapw="cannot"]').click(); q('[data-bkgapw="swim"]').click(); await wait(50);
+      out.gap = q('input[data-gap]').value;
+      q('.bk-nav [data-bkgo]:last-child').click(); await wait(200);
+      const A = JSON.parse(localStorage.getItem('fab-booklet-castle-defend-test-998')).a, b = FabBooklets.byId('castle-defend'), m = FabBooklets.mark(b, A);
+      out.mark = m.got + '/' + m.tried + '|' + !!A.done + '|' + /^data:image\/jpeg/.test(A['d1.c0'] || '') + '|' + A['c0.0'];
+      /* sort: marked, the spinning top either way */
+      FabBooklets.open('victorian-toy-box', 1, { code:'test-998', back:'screen-hub' }); await wait(200);
+      [['0', 'Rich'], ['1', 'Rich'], ['2', 'Rich'], ['3', 'Poor'], ['4', 'Poor'], ['5', 'Poor']].forEach(([n, v]) => q('[data-k="o0.' + n + '"][data-v="' + v + '"]').click()); await wait(50);
+      const A2 = JSON.parse(localStorage.getItem('fab-booklet-victorian-toy-box-test-998')).a, m2 = FabBooklets.mark(FabBooklets.byId('victorian-toy-box'), A2); out.sort = m2.got + '/' + m2.tried + '|' + qa('.bk-scard svg').length + '|' + !!q('.bk-fact');
+      /* poem: lines kept, Mild marked; the verse frame */
+      FabBooklets.open('bleak-midwinter', 1, { code:'test-998', back:'screen-hub' }); await wait(200); out.poem = qa('.bk-poem span').length + '|' + qa('.bk-poem .ind').length;
+      q('[data-v="Mild"]').click(); await wait(100); const ins = qa('.bk-rq input'); ins[0].value = 'Iron'; ins[0].dispatchEvent(new Event('input')); ins[1].value = 'like a stone'; ins[1].dispatchEvent(new Event('input'));
+      q('.bk-nav [data-bkgo]:last-child').click(); await wait(200); q('[data-v="Mild"]').click(); await wait(100); out.gaps = qa('input[data-gap]').length; q('[data-bkgapw="frosty"]').click(); await wait(30);
+      const A3 = JSON.parse(localStorage.getItem('fab-booklet-bleak-midwinter-test-998')).a, m3 = FabBooklets.mark(FabBooklets.byId('bleak-midwinter'), A3), html = FabBooklets.teacherHTML ? '' : '';
+      out.midw = m3.got + '/' + m3.tried;
+      /* the teacher reads the drawings and gap-fills */
+      showScreen('screen-hub'); FabTeach.open(); FabTeach.go('progress'); await wait(300); const pb = [...document.querySelectorAll('button, [data-tcview], [data-tcprog]')].find(x => /test-998/.test(x.textContent)); if(pb){ pb.click(); await wait(300); } out.dimg = document.querySelectorAll('img.bk-dimg').length;
+      /* the maths Watch Me pages have the canvas and success criteria */
+      const y = FabBooklets.byId('four-ops-y56'), mp = y.pages.find(p => p.kind === 'model' && p.op === 'div'); out.model = mp.pad + '|' + mp.sc.length;
+      /* a teacher-made file with the new kinds */
+      const good = FabBooklets.check({ t:'Castles 2', pages:[{ kind:'label', t:'Label it', strap:'Label', img:'castle', bank:['moat', 'flag'], pins:[{ x:50, y:17, a:'flag' }, { x:20, y:90, a:'moat' }], watch:'I show you', sc:['I labelled it'], pad:true },
+        { kind:'sort', t:'Sort', strap:'Sort', bins:['Old', 'New'], items:[{ t:'slate', a:'Old' }, { t:'tablet' }] }, { kind:'draw', t:'Draw', strap:'Draw', canvases:['Mine'], lv:{ Mild:{ task:'Draw it', frame:['It has ___.'] } } }] });
+      const bad = FabBooklets.check({ t:'Bad', pages:[{ kind:'label', t:'L', strap:'s', img:'dragon', bank:['moat'], pins:[{ x:50, y:17, a:'flag' }] }] });
+      out.check = good.ok + '|' + bad.errors.length + '|' + /castle/.test(FabBooklets.brief) + '|' + /"watch"/.test(FabBooklets.brief);
+      return out; });
+    const open = await c.evaluate(() => { const b = FabBooklets.byId('castle-defend'), A = JSON.parse(localStorage.getItem('fab-booklet-castle-defend-test-998')).a; return FabBooklets.openItems ? '' : ''; });
+    await ctx.close();
+    assert(r.folder === 'castle-defend,victorian-toy-box,bleak-midwinter' && r.shape === 'true|true|true|true|3|6', 'the lesson shape on a page: Watch me, Together, My turn, a canvas and success criteria: ' + JSON.stringify([r.folder, r.shape]));
+    assert(r.swap === 'flag,moat,battlements,arrow slit,drawbridge,…' && !r.tryKept && r.gap === 'enemies cannot swim' && r.mark === '6/6|true|true|1', 'label marks itself, a word can move, the drawing is kept and the try canvas is not: ' + JSON.stringify([r.swap, r.tryKept, r.gap, r.mark]));
+    assert(r.sort === '6/6|6|true' && r.poem === '8|4' && r.midw === '2/2' && r.gaps === 18 && r.model === 'true|3' && r.check === 'true|2|true|true', 'sort, poem, verse frame, maths canvas and the checker: ' + JSON.stringify(r));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
