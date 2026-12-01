@@ -2961,18 +2961,19 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.folder = FabBooklets.folders().filter(f => f.k === 'week5').map(f => f.books.map(b => b.id).join(',')).join('');
       /* label: tap a word, it goes in the next number */
       FabBooklets.open('castle-defend', 1, { code:'test-998', back:'screen-hub' }); await wait(250);
-      out.shape = [!!q('.bk-part.w'), !!q('.bk-part.g'), /My turn/.test(q('.bk-mt').textContent), !!q('.bk-try canvas'), qa('.bk-scbox .bk-tickb').length, qa('.bk-pin').length].join('|');
+      out.shape = [!!q('.bk-part.w'), !!q('.bk-part.g'), /My turn/.test(q('.bk-mt').textContent), !!q('.bk-try .ap-c'), qa('.bk-scbox .bk-tickb').length, qa('.bk-pin').length].join('|');
       for(const w of ['flag', 'tower', 'battlements', 'arrow slit', 'drawbridge', 'moat']){ q('[data-bklw="' + w + '"]').click(); await wait(40); }
       q('[data-bklsel="1"]').click(); await wait(30); q('[data-bklw="moat"]').click(); await wait(30); out.swap = qa('.bk-lslot span').map(x => x.textContent).join(',');
       q('[data-bklsel="1"]').click(); await wait(30); q('[data-bklw="tower"]').click(); q('[data-bklsel="5"]').click(); await wait(30); q('[data-bklw="moat"]').click(); await wait(30);
       q('.bk-scbox [data-k="c0.0"]').click(); await wait(30);
       /* the try canvas: draw a line; it is not kept */
-      const cv = q('.bk-try canvas'), R = cv.getBoundingClientRect(), ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:R.left + x, clientY:R.top + y, pointerId:1 }));
-      ev('pointerdown', 20, 20); ev('pointermove', 120, 80); ev('pointerup', 120, 80); out.tryKept = !!JSON.stringify(JSON.parse(localStorage.getItem('fab-booklet-castle-defend-test-998'))).includes('image/jpeg');
+      const cv = q('.bk-try .ap-c'), R = cv.getBoundingClientRect(), ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:R.left + x, clientY:R.top + y, pointerId:1 }));
+      ev('pointerdown', 20, 20); ev('pointermove', 120, 80); ev('pointerup', 120, 80); await wait(1300); out.tryKept = !!JSON.stringify(JSON.parse(localStorage.getItem('fab-booklet-castle-defend-test-998'))).includes('image/jpeg');
       /* draw: canvas kept, Hot sentence with the bank */
       q('.bk-nav [data-bkgo]:last-child').click(); await wait(200);
-      const dv = q('canvas[data-keep]'), D = dv.getBoundingClientRect(), dev = (t, x, y) => dv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:D.left + x, clientY:D.top + y, pointerId:2 }));
-      dev('pointerdown', 30, 30); dev('pointermove', 200, 150); dev('pointerup', 200, 150);
+      const dv = q('[data-keep] .ap-c'), D = dv.getBoundingClientRect(), dev = (t, x, y) => dv.dispatchEvent(new PointerEvent(t, { bubbles:true, clientX:D.left + x, clientY:D.top + y, pointerId:2 }));
+      dev('pointerdown', 30, 30); dev('pointermove', 200, 150); dev('pointerup', 200, 150); await wait(1300);
+      out.pad = qa('.bk-ap [data-apt]').length + '|' + !!q('.bk-ap [data-apx="pic"]') + '|' + !!q('.bk-ap [data-apx="text"]');
       q('[data-v="Hot"]').click(); await wait(150); q('[data-bkgapw="enemies"]').click(); q('[data-bkgapw="cannot"]').click(); q('[data-bkgapw="swim"]').click(); await wait(50);
       out.gap = q('input[data-gap]').value;
       q('.bk-nav [data-bkgo]:last-child').click(); await wait(200);
@@ -3002,7 +3003,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await ctx.close();
     assert(r.folder === 'castle-defend,victorian-toy-box,bleak-midwinter' && r.shape === 'true|true|true|true|3|6', 'the lesson shape on a page: Watch me, Together, My turn, a canvas and success criteria: ' + JSON.stringify([r.folder, r.shape]));
     assert(r.swap === 'flag,moat,battlements,arrow slit,drawbridge,…' && !r.tryKept && r.gap === 'enemies cannot swim' && r.mark === '6/6|true|true|1', 'label marks itself, a word can move, the drawing is kept and the try canvas is not: ' + JSON.stringify([r.swap, r.tryKept, r.gap, r.mark]));
-    assert(r.sort === '6/6|6|true' && r.poem === '8|4' && r.midw === '2/2' && r.gaps === 18 && r.model === 'true|3' && r.check === 'true|2|true|true', 'sort, poem, verse frame, maths canvas and the checker: ' + JSON.stringify(r));
+    assert(r.pad === '7|true|true' && r.sort === '6/6|6|true' && r.poem === '8|4' && r.midw === '2/2' && r.gaps === 18 && r.model === 'true|3' && r.check === 'true|2|true|true', 'sort, poem, verse frame, maths canvas and the checker: ' + JSON.stringify(r));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
