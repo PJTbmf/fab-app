@@ -27,6 +27,8 @@
   /* what the child may see: comments and rewards only, never the assessment */
   function forChild(code){ const D = read()[code] || {}; return Object.keys(D).map(item => ({ item, comment:D[item].comment || '', rewards:D[item].rewards || [], t:D[item].t, seen:D[item].seen }))
       .filter(x => x.comment || x.rewards.length).sort((a, b) => b.t - a.t); }
+  /* every record for one child, for the teacher (assessment included) */
+  function list(code){ const D = read()[code] || {}; return Object.keys(D).map(item => Object.assign({ item }, D[item])); }
   function seen(code){ const D = read(); if(!D[code]) return; Object.keys(D[code]).forEach(k => { D[code][k].seen = Date.now(); }); write(D); }
   /* the shape of the data the Azure store will hold (for the online saving work; nothing here is sent anywhere yet) */
   const SCHEMA = {
@@ -36,5 +38,5 @@
     feedback:'{ code, item, comment (child sees), rewards (child sees), assess (teacher only: wt|wa|gd), by, t }',
     observations:'{ code, kind (spelling|punctuation|maths), what, example, count, firstSeen, lastSeen } (teacher only)'
   };
-  window.FabStore = { where:'device', get, set, forChild, seen, ASSESS, REWARDS, SCHEMA };
+  window.FabStore = { where:'device', get, set, list, forChild, seen, ASSESS, REWARDS, SCHEMA };
 })();

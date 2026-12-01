@@ -57,7 +57,7 @@
     ...((window.FabArt && window.FabArt.acts) || []),
     /* a booklet (Patrick, 27 Nov: "being able to assign booklet activities as opposed to relying on flightpaths alone"). The teacher
        opens the booklet on the board; the app lists the part to do and the child taps "I did it". Nothing opens in the app. */
-    { id:'booklet', n:'Booklet', ic:'books', e:'📚', show:'Your teacher will open this booklet with you.' }
+    { id:'booklet', n:'Lesson', ic:'books', e:'📚', show:'Your teacher will open this lesson with you.' }
   ];
   /* a booklet from the library travels as 'bk:<id>' or 'bk:<id>:<page>' (booklets.js): one rebuilt as pages opens in the app, the others are opened on the board */
   /* one piece of a World Explorers world, set by name (mk:<world>:<piece>), e.g. "make the papyrus poster". The names are here because a
@@ -111,7 +111,7 @@
       const s = r[1] == null || r[1] === '' ? null : Math.max(0, Math.min(po.s.steps.length - 1, Number(r[1]) || 0));
       return { p:p.id, s, d:/^\d{4}-\d\d-\d\d$/.test(String(r[2] || '')) ? String(r[2]) : '', n:String(r[3] || '').replace(/[<>]/g, '').slice(0, 80), th:clean(r[4], 30) }; }).filter(Boolean);
     const free = arr(o.f).slice(0, 8).map(String).filter(id => pathOf(packById(id)));
-    const extras = arr(o.x).slice(0, o.w ? 30 : 4).map(r => { r = arr(r); const a = String(r[0] || ''); return { r:['m', 'p', 'f'].includes(r[5]) ? r[5] : '', a:actOf(a) ? a : '', t:clean(r[1], a === 'booklet' || a.indexOf('bk:') === 0 ? 80 : 60), n:clean(r[2], 80), th:clean(r[3], 30), d:/^\d{4}-\d\d-\d\d$/.test(String(r[4] || '')) ? String(r[4]) : '' }; }).filter(extraOK);
+    const extras = arr(o.x).slice(0, o.w ? 30 : 4).map(r => { r = arr(r); const a = String(r[0] || ''); return { r:['m', 'p', 'f'].includes(r[5]) ? r[5] : '', a:actOf(a) ? a : '', t:clean(r[1], a === 'booklet' || a.indexOf('bk:') === 0 ? 80 : 60), n:clean(r[2], 80), th:clean(r[3], 30), d:/^\d{4}-\d\d-\d\d$/.test(String(r[4] || '')) ? String(r[4]) : '', e:/^\d{4}-\d\d-\d\d$/.test(String(r[6] || '')) ? String(r[6]) : '' }; }).filter(extraOK);
     /* a well done from the teacher, in their own words (the Teachers' area) */
     const praise = arr(cur0(code).praise).concat(arr(o.k).slice(0, 3).map(r => ({ t:clean(arr(r)[0], 60), d:today() })).filter(x => x.t));
     const t = Number(o.t) || 0, cur = read(code);
@@ -145,9 +145,11 @@
     const d = today(), all = read(code).extras.map((x, i) => Object.assign({ i }, x)), t0 = new Date(); t0.setDate(t0.getDate() - 6);
     const since = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
     const mains = all.filter(x => x.r === 'm' && x.d === d), mainsDone = mains.length > 0 && mains.every(x => x.dn);
-    return all.filter(x => !x.r ? (!x.d || x.d <= d) : x.d === d ? (x.r !== 'f' || mainsDone || x.dn) : (x.r === 'm' && !x.dn && x.d < d && x.d >= since))
+    return all.filter(x => !x.r ? ((!x.d || x.d <= d) && (!x.e || x.e >= d || x.dn)) : x.d === d ? (x.r !== 'f' || mainsDone || x.dn) : (x.r === 'm' && !x.dn && x.d < d && x.d >= since))
       .map(x => Object.assign(x, { late:!!x.r && x.d < d })).sort((a, b) => (a.late ? 1 : 0) - (b.late ? 1 : 0) || 'mpf'.indexOf(a.r || 'm') - 'mpf'.indexOf(b.r || 'm'));
   }
+  /* tasks that start on a later day: shown under My tasks as "Coming up", not to start yet */
+  function comingUp(code){ const d = today(); return read(code).extras.filter(x => !x.r && x.d && x.d > d).slice(0, 4); }
   const dayName = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? new Date(m[1], m[2] - 1, m[3]).toLocaleDateString('en-GB', { weekday:'long' }) : ''; };
   function extraDone(code, idx){
     const b = read(code), x = b.extras[idx]; if(!x || x.dn) return;
@@ -201,7 +203,12 @@
         if(!wrote && !drew && !posters && !chart) return;
         const bits = []; if(drew) bits.push(String((w.make.art && w.make.art.noun) || 'My design')); if(posters) bits.push(posters === 1 ? 'an explanation poster' : posters + ' explanation posters'); if(chart) bits.push('a same-but-different chart'); if(wrote) bits.push('my report');
         out.push({ k:'explore', id, pic:m.png || '', ic:ic('compass', '🧭'), t:w.n, s:bits.join(' and ').replace(/^./, c => c.toUpperCase()), b:'Open' }); }); }catch(e){}
-    try{ if(window.FabBooklets) FabBooklets.writing(code).forEach(w => out.push({ k:'writing', id:w.id, ic:ic('pencil', '✏️'), t:'My writing: ' + w.t, s:w.n === 1 ? '1 piece of writing' : w.n + ' pieces of writing', b:'Read it' })); }catch(e){}
+    /* lessons: each one the child has opened, with its drawing, its star and the teacher's stickers */
+    try{ if(window.FabBooklets) FabBooklets.known(code).forEach(x => { const A = x.d.a || {}, pic = Object.keys(A).filter(k => /^d\d+\.c\d+$/.test(k) && /^data:image/.test(A[k])).map(k => A[k])[0] || '';
+      let fb = null; try{ fb = window.FabStore ? FabStore.get(code, 'bk:' + x.b.id) : null; }catch(e){}
+      out.push({ k:'lesson', id:x.b.id, sub:[].concat(x.b.sub || '')[0] || '', area:(FabBooklets.folderOf(x.b.id) || {}).area || '', pic, ic:ic('books', '📚'), t:x.b.short || x.b.t,
+        s:(A.done ? '⭐ Handed in' : 'Started') + (fb && fb.rewards && fb.rewards.length ? ' · ' + fb.rewards.join(' ') : ''), b:A.done ? 'Look again' : 'Carry on' }); }); }catch(e){}
+    try{ if(window.FabBooklets) FabBooklets.writing(code).forEach(w => { const b0 = FabBooklets.byId(w.id); out.push({ k:'writing', id:w.id, sub:b0 ? [].concat(b0.sub || '')[0] : 'English', area:b0 ? (FabBooklets.folderOf(w.id) || {}).area || '' : '', ic:ic('pencil', '✏️'), t:'My writing: ' + w.t, s:w.n === 1 ? '1 piece of writing' : w.n + ' pieces of writing', b:'Read it' }); }); }catch(e){}
     try{ if(window.FabArt) FabArt.made(code).forEach(a => out.push({ k:'art', id:a.id, pic:a.pic, ic:ic('canvas', '🎨'), t:a.t, s:a.s, b:'See my card' })); }catch(e){}
     arr(raw.json('fabcode-makes-' + code, [])).filter(d => d && d.k === 'dance').slice(0, 3).forEach(d =>
       out.push({ k:'dance', id:String(d.t), pic:d.pic || '', ic:ic('code', '💃'), t:'My dance', s:(Number(d.n) || 0) + ' blocks in Fox Blocks', b:'Watch it' }));
@@ -213,12 +220,18 @@
       out.push({ k:'sanct', id:'', ic:ic('hedgehog', '🦔'), t:'Fab’s Sanctuary', s:(n === 1 ? '1 animal has a home' : n + ' animals have a home') + (Number(sn.day) ? ' · day ' + Number(sn.day) : ''), b:'Open' }); }
     return out;
   }
+  /* My work (1 Dec, Patrick: "a mini SharePoint where children can access work"): folders by subject, then the things they made */
+  const FOLDER_OF = m => { const a = m.area || m.sub || ''; return /history/i.test(a) ? 'History' : /english|poem/i.test(a) ? 'English' : /maths/i.test(a) ? 'Maths' : /phonics|early/i.test(a) ? 'Reading and sounds' : a === 'Topic' ? 'Topics' : a || 'Things I made'; };
+  const FOLDER_PIC = { English:'📖', Maths:'🔢', History:'🏰', 'Reading and sounds':'🔤', Topics:'🧭', 'Things I made':'🎨' };
   function madeHTML(code){
-    const list = made(code);
-    return `<div class="me-card bw-shelf" id="bwMade"><h3 class="bw-h">${ic('picture', '🖼️')} Things I made</h3>
-      ${list.length ? `<div class="bw-made">${list.map(m => `<button type="button" class="bw-mcard" data-bwmade="${h(m.k)}" data-id="${h(m.id)}">
-        ${m.pic ? `<img src="${h(m.pic)}" alt="">` : `<span class="bw-mic">${m.ic}</span>`}<b>${h(m.t)}</b><small>${h(m.s)}</small><span class="bw-cta">${h(m.b)}</span></button>`).join('')}</div>`
-        : '<p class="bw-none">Nothing here yet. Posters, dances, pictures and builds you make will wait for you here.</p>'}</div>`;
+    const list = made(code), g = {};
+    list.forEach(m => { const f = m.k === 'lesson' || m.k === 'writing' ? FOLDER_OF(m) : 'Things I made'; (g[f] = g[f] || []).push(m); });
+    const order = Object.keys(g).sort((a, b) => (a === 'Things I made') - (b === 'Things I made') || a.localeCompare(b));
+    const card = m => `<button type="button" class="bw-mcard" data-bwmade="${h(m.k)}" data-id="${h(m.id)}">
+        ${m.pic ? `<img src="${h(m.pic)}" alt="">` : `<span class="bw-mic">${m.ic}</span>`}<b>${h(m.t)}</b><small>${h(m.s)}</small><span class="bw-cta">${h(m.b)}</span></button>`;
+    return `<div class="me-card bw-shelf" id="bwMade"><h3 class="bw-h">${ic('picture', '🗂️')} My work</h3>
+      ${list.length ? order.map(f => `<details class="bw-folder" ${order.length < 3 || f === order[0] ? 'open' : ''}><summary><span aria-hidden="true">📁</span> ${FOLDER_PIC[f] || '📁'} ${h(f)} <small>(${g[f].length})</small></summary><div class="bw-made">${g[f].map(card).join('')}</div></details>`).join('')
+        : '<p class="bw-none">Nothing here yet. Your lessons, writing, pictures and builds will wait for you here.</p>'}</div>`;
   }
   function openMade(code, k, id){
     if(k === 'poster'){ const p = packById(id), po = pathOf(p), pr = progress(code, p); if(!po || !pr) return;
@@ -226,6 +239,7 @@
     else if(k === 'explore'){ try{ FabExplore.open('screen-me', id); }catch(e){} }
     else if(k === 'art'){ try{ FabArt.open('screen-me', id, 3); }catch(e){} }
     else if(k === 'writing'){ try{ FabBooklets.showWriting(id, code, 'screen-me'); }catch(e){} }
+    else if(k === 'lesson'){ try{ const d = FabBooklets.read(id, code); FabBooklets.open(id, d.a && d.a.done ? 1 : Math.max(1, (d.p || 0) + 1), { code, back:'screen-me' }); }catch(e){} }
     else if(k === 'dance'){ window.fabCodeFrom = 'screen-me'; showScreen('screen-code');
       document.getElementById('codeFrame').src = 'code.html?embed=1&back=app&learner=' + encodeURIComponent(code) + '&project=dance&play=' + encodeURIComponent(id); }
     else if(k === 'studio'){ window.fabWorldOpen = 'studio'; showScreen('screen-world'); }
@@ -288,7 +302,8 @@
     const fbName = it => { const m = /^bk:(.+)$/.exec(it), b0 = m && window.FabBooklets ? FabBooklets.byId(m[1]) : null; return b0 ? (b0.short || b0.t) : 'Your work'; };
     const fbHTML = fb.length ? `<div class="me-card bw-shelf bw-praise" id="bwFeedback"><h3 class="bw-h">${ic('star', '⭐')} From my teacher</h3><ul class="bw-fb">${fb.map(x => `<li><b>${h(fbName(x.item))}</b>${x.seen ? '' : ' <i class="bw-new">New</i>'}${x.rewards.length ? `<span class="bw-rw" aria-label="Rewards">${x.rewards.map(h).join(' ')}</span>` : ''}${x.comment ? `<span>${h(x.comment)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
     if(fb.some(x => !x.seen)) setTimeout(() => { try{ FabStore.seen(code); }catch(e){} }, 4000);
-    return `${praiseHTML}${fbHTML}<div class="me-card bw-shelf" id="bwToday"><h3>📌 My tasks</h3>${say}${rows || xrows ? `<ol class="bw-list">${rows}${xrows}</ol>` : ''}</div>
+    const soon = comingUp(code), soonHTML = soon.length ? `<div class="bw-soon" id="bwSoon"><b>Coming up</b><ul>${soon.map(x => { const a = actOf(x.a); return `<li>${h(extraTitle(x).replace(/^EYFS:\s*/, ''))}<small> · from ${h(dayName(x.d))}</small></li>`; }).join('')}</ul></div>` : '';
+    return `${praiseHTML}${fbHTML}<div class="me-card bw-shelf" id="bwToday"><h3>📌 My tasks</h3>${say}${rows || xrows ? `<ol class="bw-list">${rows}${xrows}</ol>` : ''}${soonHTML}</div>
       ${inProg.length ? `<div class="me-card bw-shelf" id="bwPaths"><h3>🗺️ My flightpaths</h3><div class="bw-cards">${inProg.map(x => card(x.p,
         `<span class="bw-bar" role="img" aria-label="${x.pr.secured.length} of ${x.pr.n} steps secure"><i style="width:${Math.round(100 * x.pr.secured.length / x.pr.n)}%"></i></span><small>On step ${x.pr.step + 1} · ${x.pr.secured.length} of ${x.pr.n} secure</small>`, 'Carry on ➡️')).join('')}</div></div>` : ''}
       ${free.length ? `<div class="me-card bw-shelf" id="bwFree"><h3>🎈 Free choice</h3><p class="hint">Your teacher has opened these for any time you like.</p><div class="bw-cards">${free.map(p => card(p, `<small>${h(p.subject || '')} · ${h(p.years || '')}</small>`, 'Open ➡️')).join('')}</div></div>` : ''}
@@ -317,7 +332,7 @@
   function linkFor(code, rows, free, opt){
     const a = rows.filter(r => r.p).map(r => { const row = [r.p, r.s == null ? null : Number(r.s), r.d || '', (r.n || '').trim().slice(0, 80)]; if(r.th) row.push(clean(r.th, 30)); return row; });
     opt = opt || {};
-    const x = arr(opt.extras).map(e => ({ a:actOf(e.a) ? e.a : '', t:clean(e.t, e.a === 'booklet' || String(e.a).indexOf('bk:') === 0 ? 80 : 60), n:clean(e.n, 80), th:clean(e.th, 30), d:e.d || '', r:['m', 'p', 'f'].includes(e.r) ? e.r : '' })).filter(extraOK).slice(0, opt.week ? 30 : 4).map(e => e.r ? [e.a, e.t, e.n, e.th, e.d, e.r] : [e.a, e.t, e.n, e.th, e.d]);
+    const x = arr(opt.extras).map(e => ({ a:actOf(e.a) ? e.a : '', t:clean(e.t, e.a === 'booklet' || String(e.a).indexOf('bk:') === 0 ? 80 : 60), n:clean(e.n, 80), th:clean(e.th, 30), d:e.d || '', e:/^\d{4}-\d\d-\d\d$/.test(String(e.e || '')) ? e.e : '', r:['m', 'p', 'f'].includes(e.r) ? e.r : '' })).filter(extraOK).slice(0, opt.week ? 30 : 4).map(e => e.e ? [e.a, e.t, e.n, e.th, e.d, e.r, e.e] : e.r ? [e.a, e.t, e.n, e.th, e.d, e.r] : [e.a, e.t, e.n, e.th, e.d]);
     const o = { t:Date.now(), a, f:free }; if(x.length) o.x = x;
     const k = clean(opt.praise, 60); if(k) o.k = [[k]];
     if(opt.merge || k) o.m = 1;
@@ -430,6 +445,8 @@
 .bw-sub{margin:14px 0 2px}.bw-xrow{border:2px dashed #e6d8b8}
 .bw-ideas{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:.95rem}
 .bw-xic{display:grid;place-items:center;width:52px;height:52px;flex:none;background:#FFD483;border:2.5px solid #2B1A12;border-radius:12px;font-size:1.6rem}.bw-xic svg{width:38px;height:38px}
+.bw-soon{margin-top:10px;background:#FFF6E6;border:2px dashed #E3C9A0;border-radius:12px;padding:8px 12px;text-align:left}.bw-soon ul{margin:4px 0 0;padding-left:1.2em}.bw-soon small{opacity:.75}
+.bw-folder{margin:8px 0;border:2px solid #E3C9A0;border-radius:14px;background:#FFFDF6;padding:6px 10px}.bw-folder summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:4px 0}.bw-folder small{font-weight:400;opacity:.7}
 .bw-fb{list-style:none;padding:0!important}.bw-fb li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border:2px solid #2B1A12;border-radius:12px;padding:8px 12px;margin:6px 0!important}.bw-fb li>span{font-weight:400;flex-basis:100%}.bw-fb .bw-rw{font-size:1.6rem;flex-basis:auto}.bw-new{font-style:normal;background:#E84432;color:#fff;border-radius:999px;padding:0 8px;font-size:.8rem}
 .bw-praise ul{margin:6px 0 0;padding-left:1.3em;text-align:left}.bw-praise li{font-weight:700;margin:3px 0}
 .bw-show{font-style:italic;opacity:.85}

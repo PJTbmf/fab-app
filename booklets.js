@@ -436,7 +436,7 @@
         { h:M, items:[ { q:'How would you like to share your piece?', opts:['I will read it aloud', 'Please read it for me', 'I will keep it for another day'] }, { q:'What is your favourite part of your piece?' } ] } ] },
       { kind:'exit', k:'c8', t:'How do you feel now?', strap:'You finished A Christmas Carol! Tap a number for each line, then tell me two things.', rows:['Reading an old story', 'Writing as a character', 'Checking and improving my writing'] }
     ] };
-  CAROL.unit.note = 'Twelve sessions is about two a week for a half term. A child who misses sessions still has a finished piece from every session they attend, and sessions 1, 2, 7 and 10 on their own tell the whole story. All twelve sessions are built as pages, in six booklets of two sessions each.';
+  CAROL.unit.note = 'Twelve sessions is about two a week for a half term. A child who misses sessions still has a finished piece from every session they attend, and sessions 1, 2, 7 and 10 on their own tell the whole story. All twelve sessions are built as pages: twelve lessons, one per session.';
   CAROL.unitId = 'carol'; CAROL.sessions = [['Session 1', 1], ['Session 2', 6]]; CAROL2.unitId = 'carol'; CAROL2.sessions = [['Session 3', 1], ['Session 4', 6]];
   [CAROL3, CAROL4, CAROL5, CAROL6].forEach(b => { b.unitId = 'carol'; b.unit = CAROL.unit; b.catchup = CAROL.catchup; b.school = CAROL.school; });
   CAROL.catchup.push(
@@ -614,7 +614,7 @@
     ] };
   /* ---------- folders: a unit or a set of booklets that belong together, so they sit in one place in the library ---------- */
   const FOLDERS = {
-    carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', area:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in six booklets of two sessions each. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
+    carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', area:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in twelve lessons, one per session. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
     victorians:{ n:'The Victorians', e:'🎩', sub:'Topic', area:'History', about:'History lessons for the Victorians theme: Victorian Schools (Adventurers), the Victorian Toy Box (Adventurers) and Victorian Children at Work (Pioneers). They go with A Christmas Carol and the Victorians Explorer World.',
       school:'This half term our group has been learning about the Victorians in history: what school was like for Victorian children and how it compares with school today, the hard jobs many poor children did, and the laws that changed things (the Factory Act 1833, the Mines Act 1842 and the Education Act 1880). Children have compared then and now, and explained their ideas using facts.' },
     year4:{ n:'Year 4 Challenge', e:'🏔️', sub:['Maths', 'English'], area:'Maths and English', about:'A challenge booklet for Year 4 in two parts: maths (place value, Roman numerals, factors, fractions and decimals, area and perimeter, logic) and English (Dickens’s foggy street, grammar and a writer’s challenge). Every page has a Quick start, a Challenge and a Stretch.' },
@@ -626,20 +626,28 @@
   const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, TOYBOX, VWORK, Y4M, Y4E, REXR, REXC, CASTLE, MIDWINTER,
     TOOLKIT,
   ];
+  /* 1 Dec (Patrick): a lesson is one session. A two-session lesson is kept (hidden) so links already sent and work already saved
+     still open; the library, Set a task and Plan a week show each session as its own lesson. */
+  const sesTitle = (b, label) => { const n = String(label).replace(/\D/g, ''), c = (b.catchup || []).find(x => String(x[0]).indexOf('Session ' + n + ':') === 0); return c ? c[0].replace(/^Session \d+:\s*/, '') : label; };
+  LIB.slice().forEach(b => { if(!b.unitId || !Array.isArray(b.sessions) || b.sessions.length < 2) return; b.hide = true;
+    const un = (FOLDERS[b.folder] || {}).n || '', kids = b.sessions.map((x, k) => { const from = Number(x[1]) - 1, to = k + 1 < b.sessions.length ? Number(b.sessions[k + 1][1]) - 1 : b.pages.length, n = String(x[0]).replace(/\D/g, ''), nm = sesTitle(b, x[0]);
+      return Object.assign({}, b, { id:b.id + '-s' + n, t:(un ? un + ' ' : 'Lesson ') + n + ': ' + nm, short:(un ? un + ' ' : 'Lesson ') + n + ': ' + nm, time:'About 25 minutes', pages:b.pages.slice(from, to), sessions:[[x[0], 1]], hide:false, parent:b.id,
+        notes:(b.notes || []).filter(t => !/pages? \d/.test(t)) }); });
+    LIB.splice(LIB.indexOf(b) + 1, 0, ...kids); });
   /* booklets a teacher has added in this browser, or that arrived in a child's link (made with Claude from the booklet brief) */
   const DK = 'fab-booklet-defs';
   const mine = () => { const v = ls.json(DK, []); return Array.isArray(v) ? v.filter(d => d && d.id && Array.isArray(d.pages)) : []; };
-  const all = () => LIB.concat(mine());
-  const byId = id => all().find(b => b.id === id) || null;
+  const every = () => LIB.concat(mine()), all = () => every().filter(b => !b.hide);
+  const byId = id => every().find(b => b.id === id) || null;
   /* how the Burrow sees a booklet task: 'bk:<id>' or 'bk:<id>:<page number>' */
-  function act(actId){ const b = byId(String(actId || '').split(':')[1]); return b ? { id:'bk:' + b.id, n:'Booklet: ' + (b.short || b.t), ic:'books', e:'📚', show:b.app ? '' : 'Your teacher will open this booklet with you.' } : null; }
+  function act(actId){ const b = byId(String(actId || '').split(':')[1]); return b ? { id:'bk:' + b.id, n:(b.short || b.t), ic:'books', e:'📚', show:b.app ? '' : 'Your teacher will open this lesson with you.' } : null; }
 
   /* ---------- answers: kept in the child's own viewer, under their Fab code ---------- */
   const KEY = (id, code) => 'fab-booklet-' + id + '-' + code;
   const read = (id, code) => { const v = CODE_RE.test(code) ? ls.json(KEY(id, code), null) : null; return v && typeof v === 'object' && v.a ? v : { a:{}, p:0, t:0 }; };
   const S = { b:null, i:0, code:'', back:'screen-hub', teach:false, A:{}, lv:'', pad:{}, padOpen:false, part:0, lsel:{}, pen:null, gap:'' };
   function save(){ if(S.b && CODE_RE.test(S.code)) ls.set(KEY(S.b.id, S.code), { a:S.A, p:S.i, t:Date.now(), n:S.b.pages.length }); }
-  function known(code){ return all().filter(b => b.app).map(b => ({ b, d:read(b.id, code) })).filter(x => x.d.t); }
+  function known(code){ return every().filter(b => b.app).map(b => ({ b, d:read(b.id, code) })).filter(x => x.d.t); }
   function codes(){ const out = new Set(); try{ for(let i = 0; i < localStorage.length; i++){ const m = /^fab-booklet-.+-([a-z]{2,12}-\d{3})$/.exec(localStorage.key(i) || ''); if(m) out.add(m[1]); } }catch(e){} return [...out]; }
   const num = v => { const s = String(v == null ? '' : v).replace(/[\s,]/g, ''); return s === '' || isNaN(Number(s)) ? null : Number(s); };
   const right = (v, a) => { const n = num(v); return n == null ? null : Math.abs(n - a) < 1e-9; };
@@ -658,7 +666,7 @@
     if(Array.isArray(p.rows) && p.rows.length) return p.rows.slice(0, 6).map((t, n) => ({ k:p.k + '.r' + n, n:String(t), dot:'' }));
     const sub = [].concat(b.sub || '')[0] || '';
     if(b.afl || sub === 'Maths') return OPK.map(o => ({ k:p.k + '.' + o, n:OPS[o].n, dot:opDot(o) }));
-    return (sub === 'English' ? ENG_ROWS : ['The work in this booklet']).map((t, n) => ({ k:p.k + '.r' + n, n:t, dot:'' }));
+    return (sub === 'English' ? ENG_ROWS : ['The work in this lesson']).map((t, n) => ({ k:p.k + '.r' + n, n:t, dot:'' }));
   }
   function confHTML(p){
     return `<div class="bk-card"><table class="bk-conf"><thead><tr><th></th>${SCALE.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${confRows(p).map(r => `<tr><th>${r.dot} ${h(r.n)}</th>${SCALE.map((s, i) => { const k = r.k, on = String(S.A[k]) === String(i + 1);
@@ -721,7 +729,7 @@
      booklet is open; it is not kept afterwards. ---------- */
   const wantsPad = p => ['quick', 'hinge', 'levels', 'model', 'steps', 'mistake'].includes(p.kind) && [].concat((S.b && S.b.sub) || '')[0] === 'Maths';
   const padHTML = () => `<details class="bk-pad" id="bkPadBox" ${S.padOpen ? 'open' : ''}><summary>✏️ Working out</summary><canvas id="bkPad" width="1000" height="320" aria-label="A space to work things out. Draw with a finger, a pen or the mouse."></canvas>
-    <div class="st-row"><button type="button" class="btn small soft" id="bkPadClear">Rub it all out</button><span class="bk-soft">For you and your teacher to see. It is not kept when you close the booklet.</span></div></details>`;
+    <div class="st-row"><button type="button" class="btn small soft" id="bkPadClear">Rub it all out</button><span class="bk-soft">For you and your teacher to see. It is not kept when you close the lesson.</span></div></details>`;
   function padWire(box){
     const dt = box.querySelector('#bkPadBox'), cv = box.querySelector('#bkPad'); if(!dt || !cv) return;
     dt.addEventListener('toggle', () => { S.padOpen = dt.open; });
@@ -782,7 +790,7 @@
     (root || document).querySelectorAll('[data-bkcopy]').forEach(b => { if(b._bk) return; b._bk = 1; b.addEventListener('click', () => { const ok = () => { b.textContent = 'Copied'; }; try{ navigator.clipboard.writeText(b.dataset.bkcopy).then(ok, ok); }catch(e){ ok(); } }); });
   }
   /* a well done for this booklet, from the marks (Patrick's stress test: "nothing comes back to the child after handing in") */
-  const praiseBtn = (code, b) => `<div class="st-row"><button type="button" class="btn small leaf" data-bkpraise="${h(code)}|${h(b.short || b.t)}">⭐ Send a well done for this booklet</button></div>`;
+  const praiseBtn = (code, b) => `<div class="st-row"><button type="button" class="btn small leaf" data-bkpraise="${h(code)}|${h(b.short || b.t)}">⭐ Send a well done for this lesson</button></div>`;
   /* the unit a booklet belongs to, session by session, for the teacher */
   const unitHTML = b => b && b.unit ? `<details class="bk-run bk-unit"><summary>The whole unit: ${b.unit.rows.length} sessions</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.unit.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.unit.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${b.unit.note ? `<p>${h(b.unit.note)}</p>` : ''}<p class="hint">A draft for a teacher to check and adapt. The curriculum wording needs checking against the National Curriculum programme of study.</p></details>` : '';
   const EXTRA_CSS = `
@@ -887,7 +895,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   }
   function tryHTML(p, i){
     return `<div class="bk-card bk-try bk-seg"><div class="bk-trygrid ${p.sc ? '' : 'one'}"><div><h3>✏️ ${h(p.padT || 'Show me, then try it')}</h3>${canvasHTML('t' + i, p.padT || 'A space to show and try', false)}
-      <p class="bk-soft">For you and your teacher to see. It is not kept when you close the booklet.</p></div>${p.sc ? scList(p, i) : ''}</div></div>`;
+      <p class="bk-soft">For you and your teacher to see. It is not kept when you close the lesson.</p></div>${p.sc ? scList(p, i) : ''}</div></div>`;
   }
   /* label: tap a number, then its word */
   function labelSel(p, i){ const v = S.lsel[i]; if(v != null) return v; const n = p.pins.findIndex((x, m) => !S.A['l' + i + '.' + m]); return n < 0 ? 0 : n; }
@@ -989,7 +997,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     const box = document.getElementById('bookletBody'); if(!box || !S.b) return;
     const N = S.b.pages.length; S.i = Math.max(0, Math.min(N, S.i));
     document.querySelector('#screen-booklet .screen-title').textContent = S.b.short;
-    if(S.i === N){ box.innerHTML = `<div class="bk-page"><div class="bk-band"><h2>All done!</h2></div><div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Handed in. Brilliant thinking!</b>That is the whole booklet. Your teacher will look at it with you.</div></div>${S.b.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(S.b.fin)}</div>` : ''}
+    if(S.i === N){ box.innerHTML = `<div class="bk-page"><div class="bk-band"><h2>All done!</h2></div><div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Handed in. Brilliant thinking!</b>That is the whole lesson. Your teacher will look at it with you.</div></div>${S.b.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(S.b.fin)}</div>` : ''}
       <div class="st-row bk-nav"><button type="button" class="btn soft" data-bkgo="${N - 1}">◀ Look back</button><button type="button" class="btn leaf" data-bkstop>${S.teach ? 'Back to the Teachers’ area' : 'Back to my Burrow'}</button></div></div>`; wire(box); return; }
     const p = S.b.pages[S.i], wm = wordsOf(S.b.folder);
     box.classList.toggle('bk-big', !!S.b.big); box.classList.toggle('bk-carpet', !!(S.teach && S.carpet));
@@ -1080,7 +1088,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
         <b>Always, Sometimes, Never</b>${R.an.map(q => `<p>${h(q.q)} ${q.v ? `<b>${q.v}</b> ${q.v === q.a ? '✓' : '(it is ' + q.a + ')'}` : '<span class="bk-na">–</span>'}${q.why ? '<br><small>“' + h(q.why) + '”</small>' : ''}</p>`).join('')}</div></div>
       <p><b>One thing I can do now:</b> ${R.can ? '“' + h(R.can) + '”' : '<span class="bk-na">–</span>'} &nbsp; <b>One thing I’d like help with:</b> ${R.help ? '“' + h(R.help) + '”' : '<span class="bk-na">–</span>'}</p>
       <div class="bk-next"><b>Turning it into next steps</b> (drafts: you know the child)${R.steps.length ? `<ul>${R.steps.map(s => `<li><i>${h(s[1])}.</i> ${h(s[2])}</li>`).join('')}</ul>` : '<p class="bk-na">Nothing flagged yet. More answers will give a clearer picture.</p>'}</div>
-      <details class="bk-run"><summary>How to run this booklet</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.run.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.run.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <details class="bk-run"><summary>How to run this lesson</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.run.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.run.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         ${b.run.say ? `<p><b>Modelling for a child with low confidence</b></p><ul>${b.run.say.map(r => `<li>${h(r[0])}: ${h(r[1])}</li>`).join('')}</ul>` : ''}</details>
       ${praiseBtn(code, b)}<p class="hint">The traffic light and next steps are worked out from the answers on this device only, as a starting point for your own judgement. Nothing here is shown to the child.</p></div>`;
   }
@@ -1164,7 +1172,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       <div style="overflow-x:auto"><table class="st-table bk-atable"><thead><tr><th>Page</th><th>Marks</th><th>Answers (the child’s answer, then the right one where it differs)</th></tr></thead><tbody>
       ${b.pages.map((p, i) => { const P = m.pages[i], its = m.items.filter(x => x.i === i); return P ? `<tr><td>${i + 1}. ${h(p.t)}</td><td>${P.got} of ${P.tried}${P.tried < P.of ? ' <small>(' + (P.of - P.tried) + ' left)</small>' : ''}</td><td>${its.filter(x => x.ok != null).map(x => `<span class="bk-ans">${x.label === 'gap' ? '' : h(x.label) + ': '}<b>${h(x.v)}</b> ${x.ok ? '<b class="bk-yes">✓</b>' : '<b class="bk-no">✗</b> <small>(' + h([].concat(x.a).join(' or ')) + ')</small>'}</span>`).join(' ') || '<span class="bk-na">–</span>'}</td></tr>` : ''; }).join('')}</tbody></table></div>
       ${open.length ? `<div class="bk-next"><b>In the child’s own words and choices</b> (for you to read)<ul>${open.map(o => `<li>${h(o.label)} ${o.img ? `<img class="bk-dimg" src="${h(o.img)}" alt="${h(o.label)}">` : `<b>${h(o.v)}</b>`}</li>`).join('')}</ul></div>` : ''}
-      ${b.run ? `<details class="bk-run"><summary>How to run this booklet</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.run.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.run.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}${unitHTML(b)}${notesHTML(b)}${praiseBtn(code, b)}
+      ${b.run ? `<details class="bk-run"><summary>How to run this lesson</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.run.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.run.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}${unitHTML(b)}${notesHTML(b)}${praiseBtn(code, b)}
       <p class="hint">Marks are worked out on this device from the answers kept in this viewer. Writing and open answers are never marked by the app.</p></div>`;
   }
   /* an assessment profile for one Fab code: every booklet on this device, strand by strand, with a draft next step */
@@ -1216,16 +1224,35 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
         if(nW >= 6 && !/\?$/.test(x) && (OPEN_SUB.has(fw) || (/ly$/.test(fw) && fw.length >= 6 && fw !== 'only' && fw !== 'family')) && head.indexOf(',') < 0) addP('fa', 'A fronted adverbial with no comma after it', x, from); });
       if(W.length >= 25 && !/[.!?]/.test(t)) addP('stop', 'A long piece with no full stops', t, from);
     });
+    /* 5. grammar slips that are reliable to spot */
+    T.forEach(({ t, from }) => { const L = t.replace(/\s+/g, ' ');
+      (L.match(/[^.!?]*\b(could|should|would|must|might) of\b[^.!?]*/gi) || []).forEach(x => addP('of', 'Writes “could of” for “could have”', x.trim(), from));
+      (L.match(/[^.!?]*\btheir (is|are|was|were)\b[^.!?]*/gi) || []).forEach(x => addP('their', 'Writes “their is” for “there is”', x.trim(), from));
+      (L.match(/[^.!?]*\bthere (own|house|home|mum|dad|friends?|teacher|family|toys?)\b[^.!?]*/gi) || []).forEach(x => addP('there', 'Writes “there” for “their” (belonging)', x.trim(), from)); });
+    /* 4. maths: wrong answers that match a known slip in a written method */
+    const ma = {}, addM = (k, what, q, v, a, from) => { const r = ma[k] = ma[k] || { k, what, n:0, ex:[] }; r.n++; if(r.ex.length < 3) r.ex.push({ t:q + ' = ' + v + ' (not ' + a + ')', from }); };
+    known(code).forEach(x => { const from = x.b.short || x.b.t; mark(x.b, x.d.a).items.forEach(it => { if(it.ok !== false) return;
+      const m = /^([\d,]+) ([+−×÷]) ([\d,]+)$/.exec(String(it.label || '').trim()), v = Number(String(it.v).replace(/[,\s]/g, '')), a = Number(String(it.a).replace(/[,\s]/g, '')); if(!m || !isFinite(v) || !isFinite(a)) return;
+      const A = m[1].replace(/,/g, ''), B = m[3].replace(/,/g, ''), op = m[2], q = m[1] + ' ' + op + ' ' + m[3], w = Math.max(A.length, B.length), pa = A.padStart(w, '0'), pb = B.padStart(w, '0');
+      const digits = f => Number([...pa].map((d, i) => f(Number(d), Number(pb[i]))).join(''));
+      if(op === '−' && v === digits((x0, y0) => Math.abs(x0 - y0))) addM('ms', 'Subtraction: takes the smaller digit from the larger instead of exchanging', q, it.v, it.a, from);
+      else if(op === '+' && v === digits((x0, y0) => (x0 + y0) % 10)) addM('mc', 'Addition: forgets to carry into the next column', q, it.v, it.a, from);
+      else if(op === '×' && B.length === 2 && v === Number(A) * Number(B[1]) + Number(A) * Number(B[0])) addM('mz', 'Long multiplication: forgets the place-holder zero', q, it.v, it.a, from);
+      else if(/0/.test(String(a)) && v === Number(String(a).replace(/0/g, '')) && v !== a) addM('m0', 'Leaves a zero out of the answer', q, it.v, it.a, from);
+      else if(a && [10, 100, 1000].some(t => v === a * t || v * t === a)) addM('mp', 'Answer out by a power of ten (place value)', q, it.v, it.a, from);
+      else if(String(v).length === String(a).length && String(v).split('').sort().join('') === String(a).split('').sort().join('')) addM('mr', 'The right digits in the wrong order', q, it.v, it.a, from); }); });
+    const maths = Object.keys(ma).map(k => ma[k]).sort((x0, y0) => y0.n - x0.n);
     const spelling = Object.keys(sp).map(k => ({ right:k, n:sp[k].n, wrote:Object.keys(sp[k].wrote), from:[...sp[k].from] })).sort((a, b) => b.n - a.n);
     const punct = Object.keys(pu).map(k => Object.assign({ k }, pu[k])).sort((a, b) => b.n - a.n);
-    return { code, words, pieces, spelling, punct, thin:words < 80 };
+    return { code, words, pieces, spelling, punct, maths, thin:words < 80 };
   }
   /* a short note for the school and family, in plain words: the teacher reads and edits it before sending */
   function signsNote(sg){
     const L = [];
     if(sg.spelling.length) L.push('Spelling to practise: ' + sg.spelling.slice(0, 8).map(x => x.right + (x.n > 1 ? ' (seen ' + x.n + ' times)' : '')).join(', ') + '.');
     sg.punct.slice(0, 4).forEach(x => L.push(x.what + (x.n > 1 ? ' (seen ' + x.n + ' times)' : '') + '.'));
-    return L.length ? 'From the work in BMF’s Virtual School so far (' + sg.words + ' words of writing):\n' + L.map(x => '• ' + x).join('\n') + '\nThese are things to practise next, noticed in the child’s own writing.' : '';
+    (sg.maths || []).slice(0, 4).forEach(x => L.push(x.what + (x.n > 1 ? ' (seen ' + x.n + ' times)' : '') + '.'));
+    return L.length ? 'From the work in BMF’s Virtual School so far (' + sg.words + ' words of writing, and the maths answered):\n' + L.map(x => '• ' + x).join('\n') + '\nThese are things to practise next, noticed in the child’s own work.' : '';
   }
   function profile(code){
     const rows = {}, books = [];
@@ -1251,10 +1278,10 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   const calc = q => { const m = /^([\d.,]+) ([+−×÷]) ([\d.,]+)$/.exec(String(q || '')); if(!m) return null; const a = Number(m[1].replace(/,/g, '')), b = Number(m[3].replace(/,/g, '')); return Math.round((m[2] === '+' ? a + b : m[2] === '−' ? a - b : m[2] === '×' ? a * b : a / b) * 1000) / 1000; };
   function check(d){
     const E = [], str = (v, n) => typeof v === 'string' && v.trim().length > 0 && v.length <= n, arr = v => Array.isArray(v) ? v : [];
-    if(!d || typeof d !== 'object' || Array.isArray(d)) return { ok:false, errors:['This is not a booklet file. It should start with { and have a title and pages.'] };
-    if(!str(d.t, 80)) E.push('The booklet needs a title ("t"), up to 80 letters.');
-    if(!Array.isArray(d.pages) || !d.pages.length || d.pages.length > 24) E.push('The booklet needs between 1 and 24 pages.');
-    let big = 0; try{ big = JSON.stringify(d).length; }catch(e){ big = 1e9; } if(big > 40000) E.push('The booklet is too big to keep. Split it into two shorter booklets.');
+    if(!d || typeof d !== 'object' || Array.isArray(d)) return { ok:false, errors:['This is not a lesson file. It should start with { and have a title and pages.'] };
+    if(!str(d.t, 80)) E.push('The lesson needs a title ("t"), up to 80 letters.');
+    if(!Array.isArray(d.pages) || !d.pages.length || d.pages.length > 24) E.push('The lesson needs between 1 and 24 pages.');
+    let big = 0; try{ big = JSON.stringify(d).length; }catch(e){ big = 1e9; } if(big > 40000) E.push('The lesson is too big to keep. Split it into two shorter lessons.');
     const sum = (q, a, where) => { const c = calc(q); if(c != null && num(a) != null && Math.abs(c - num(a)) > 1e-9) E.push(`${where}: “${q}” is ${c}, not ${a}.`); };
     arr(d.pages).forEach((p, i) => { const at = 'Page ' + (i + 1);
       if(!p || typeof p !== 'object'){ E.push(at + ' is empty.'); return; }
@@ -1304,8 +1331,8 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     let v; try{ v = JSON.parse(JSON.stringify(d)); }catch(e){ return { ok:false, errors:['This file could not be read.'] }; }
     const c = check(v); if(!c.ok) return c;
     const t = String(v.t).replace(/[<>]/g, '').trim(), id = 't-' + (t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'booklet');
-    if(LIB.some(b => b.id === id)) return { ok:false, errors:['A booklet with that name is already built into the app.'] };
-    const def = { id, t, short:t.slice(0, 42), sub:SUBS.includes(v.sub) ? v.sub : '', st:(Array.isArray(v.st) ? v.st : []).filter(x => STK.includes(x)), app:true, mine:true, time:String(v.time || '').slice(0, 40), about:String(v.about || 'A booklet made by a BMF teacher.').slice(0, 400), care:String(v.care || '').slice(0, 200), notes:(Array.isArray(v.notes) ? v.notes : []).filter(x => typeof x === 'string').map(x => x.slice(0, 400)).slice(0, 8), pages:v.pages };
+    if(LIB.some(b => b.id === id)) return { ok:false, errors:['A lesson with that name is already built into the app.'] };
+    const def = { id, t, short:t.slice(0, 42), sub:SUBS.includes(v.sub) ? v.sub : '', st:(Array.isArray(v.st) ? v.st : []).filter(x => STK.includes(x)), app:true, mine:true, time:String(v.time || '').slice(0, 40), about:String(v.about || 'A lesson made by a BMF teacher.').slice(0, 400), care:String(v.care || '').slice(0, 200), notes:(Array.isArray(v.notes) ? v.notes : []).filter(x => typeof x === 'string').map(x => x.slice(0, 400)).slice(0, 8), pages:v.pages };
     const un = String(v.unit || '').replace(/[<>]/g, '').trim().slice(0, 40); if(un){ def.folder = unitKey(un); def.unitName = un; }
     const L = mine().filter(b => b.id !== id); L.push(def); ls.set(DK, L.slice(-20)); return { ok:true, id, def };
   }
@@ -1319,14 +1346,14 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   function hashFor(id){ const b = mine().find(x => x.id === id); return b ? '#bk=' + enc({ t:b.t, sub:b.sub, st:b.st, time:b.time, about:b.about, care:b.care, notes:b.notes, pages:b.pages, unit:b.unitName || undefined }) : ''; }
   function fromHash(){ try{ const m = /[#&]bk=([A-Za-z0-9_-]+)/.exec(location.hash || ''); if(!m) return; const d = dec(m[1]); if(d) add(d); history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
   /* what a teacher gives Claude (in the Teaching Studio) to get a booklet file back */
-  const BRIEF = `Please write a BMF booklet as a JSON file for the Fab App.
+  const BRIEF = `Please write a BMF lesson as a JSON file for the Fab App.
 
 Who it is for: [year group or class], [subject], [the gap or goal]. Describe the group only, never a child.
 
 BMF rules: wellbeing first; short pages a tired child can finish; British English; no timers or scores in the wording; start with early success; every sum checked.
 
 The file is one JSON object:
-{ "t": "Title", "unit": "Castles (optional: booklets with the same unit share a folder)", "sub": "Maths | English | Phonics | Science | Topic", "st": ["eyfs" | "ks1" | "lks2" | "uks2"], "time": "About 20 minutes", "about": "One or two sentences for the teacher", "notes": ["How to run it", "What to look for"], "pages": [ ... up to 12 pages ... ] }
+{ "t": "Title", "unit": "Castles (optional: lessons with the same unit share a folder)", "sub": "Maths | English | Phonics | Science | Topic", "st": ["eyfs" | "ks1" | "lks2" | "uks2"], "time": "About 20 minutes", "about": "One or two sentences for the teacher", "notes": ["How to run it", "What to look for"], "pages": [ ... up to 12 pages ... ] }
 
 Page kinds (each page has "kind", "t" (title) and "strap" (one line for the child)):
 - "conf": How confident do you feel? (first page). Give "rows": ["Reading the text", "Finding answers in it"] to say what the child rates (up to 6 lines). "exit": the same again plus two sentences (last page).
@@ -1402,6 +1429,6 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
     document.head.appendChild(st); return true;
   }
   fromHash();
-  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, signs, signsNote, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
+  window.FabBooklets = { all, every, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, signs, signsNote, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
