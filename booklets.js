@@ -31,7 +31,10 @@
   const hinge = (n, rows) => ({ kind:'hinge', t:'Which Is Right? (' + n + ')', strap:'Choose A, B, C or D. Be ready to explain why!', items:rows.map(r => ({ op:r[0], q:r[1], opts:r[2], ok:r[3], why:r[4] })) });
   const levels = (M, S, H) => ({ kind:'levels', t:'Choose Your Challenge', strap:'Pick the level that feels right. You can move up or down!', lv:{ Mild:M, Spicy:S, Hot:H } });
   const asn = rows => ({ kind:'asn', t:'Always, Sometimes or Never?', strap:'Decide, then prove it with an example.', items:rows.map(r => ({ q:r[0], a:r[1], why:r[2] })) });
-  const model = (op, t, ido, col, steps, you, a) => ({ kind:'model', t:'Watch Me: ' + t, strap:'Follow the steps. Then try the one on the right.', op, ido, col, steps, you, a });
+  /* 1 Dec (Patrick): the modelling canvas is on the page, with success criteria the child can follow while they work */
+  const MODEL_SC = { add:['I line up the digits by place value', 'I add the ones first, then tens, then hundreds', 'I carry 10 into the next column'], sub:['I line up the digits by place value', 'I subtract the ones first', 'I exchange when the top digit is smaller'],
+    mul:['I estimate first', 'I multiply the ones, then the tens', 'I carry when the answer is 10 or more'], div:['I divide each digit, starting from the left', 'I carry the remainder to the next digit', 'I check by multiplying'] };
+  const model = (op, t, ido, col, steps, you, a) => ({ kind:'model', t:'Watch Me: ' + t, strap:'Follow the steps. Then try the one on the right.', op, ido, col, steps, you, a, pad:true, padT:'Show me, then try it', sc:MODEL_SC[op] });
   const NEXT = [
     ['over', 'Confident at the start but not yet right', 'Over-confident: check understanding before speed; ask “prove it”.'],
     ['under', 'Right answers but low confidence', 'Under-confident: praise specifically; nudge up a challenge level.'],
@@ -547,16 +550,79 @@
         { items:[ { q:'Rex says: “There are 6!”', pic:'🦆🦆🦆🦆🦆🦆', opts:['right', 'wrong'], a:'right' }, { q:'Rex says: “There are 7!”', pic:'🍎🍎🍎🍎🍎🍎🍎🍎', opts:['right', 'wrong'], a:'wrong' }, { q:'How many apples are there really?', pic:'🍎🍎🍎🍎🍎🍎🍎🍎', opts:['6', '7', '8'], a:'8' } ] } ], fin:'If you finish: count the toys near you, touching each one.' }
     ] };
 
+
+  /* ---------- Week 5 try-out (1 Dec): three resources Patrick made with Claude, rebuilt as app pages with the lesson shape.
+     Drafts for a teacher to check: the label answers and the rich/poor answers are BMF's reading of the sheets. ---------- */
+  const CASTLE = { id:'castle-defend', folder:'week5', t:'Defend the Castle! (Voyagers, castles, week 5)', short:'Defend the Castle!', sub:'Topic', st:['ks1'], app:true, time:'About 20 minutes',
+    about:'History (castles), two pages for Voyagers. Label the parts of a castle from a word bank, then design a castle that keeps everyone safe, at Mild, Spicy or Hot.',
+    notes:['Model on the canvas: draw a simple castle and say each part as you add it.', 'The labels are marked by the app; the design and the sentence are for you to read.'],
+    pages:[
+      { kind:'label', t:'Defend the Castle!', strap:'How did a castle keep the people inside safe? Label the parts.', img:'castle', s:'Castles',
+        watch:'Watch me. I look at the very top of the castle. Something is flying there, so number 1 is the flag. I tap 1, then I tap the word flag.',
+        together:'Let’s do it together. Which part is full of water, all the way round the castle? Point to it on the picture.',
+        bank:['moat', 'drawbridge', 'tower', 'battlements', 'arrow slit', 'flag'],
+        pins:[{ x:55, y:17, a:'flag' }, { x:19, y:52, a:'tower' }, { x:36, y:55, a:'battlements' }, { x:78, y:47, a:'arrow slit' }, { x:50, y:90, a:'drawbridge' }, { x:22, y:92, a:'moat' }],
+        pad:true, padT:'Show me, then try it', sc:['I read each word', 'I matched each word to a part of the castle', 'I can say how one part kept people safe'],
+        fin:'If you finish: choose one part and tell your teacher how it kept the people inside safe.' },
+      { kind:'draw', t:'Design Your Castle Defence', strap:'Draw a castle that would keep everyone inside safe.',
+        watch:'Watch me. I draw the walls first, then a tower at each end. Next I draw a moat all the way round, and a drawbridge that can go up.',
+        canvases:['My castle'], low:'Tired? Draw just the moat and the drawbridge. That is plenty.',
+        lv:{ Mild:{ task:'Draw a castle with a moat and a drawbridge.' },
+          Spicy:{ task:'Add three defences to your castle and label them.', bank:['moat', 'drawbridge', 'tower', 'battlements', 'arrow slit', 'flag'] },
+          Hot:{ task:'Finish the sentence.', frame:['The moat keeps the castle safe because ___.'], bank:['enemies', 'water', 'cannot', 'swim', 'across', 'walls'] } },
+        sc:['My castle has a moat and a drawbridge', 'I added labels', 'I can explain how one defence works'] }
+    ] };
+  const TOYBOX = { id:'victorian-toy-box', folder:'week5', t:'Victorian Toy Box (Adventurers, Victorians lesson 4)', short:'Victorian Toy Box', sub:'Topic', st:['lks2'], app:true, time:'About 25 minutes',
+    about:'History (Victorians), two pages for Adventurers. Sort six Victorian toys: rich child or poor child? Then draw and write about a rich child and a poor child, at Mild, Spicy or Hot.',
+    notes:['Some toys were played with by both: the spinning top is accepted as either. Ask “What is it made of? Who could make one at home?”', 'Keep talk about poverty matter-of-fact and kind: both groups of children played, had families and enjoyed Christmas.'],
+    pages:[
+      { kind:'sort', t:'Rich Child or Poor Child?', strap:'Look at each Victorian toy. Did it belong to a rich child or a poor child?', s:'Victorians', bins:['Rich', 'Poor'],
+        watch:'Watch me. A rocking horse is big, carved and painted. It needs lots of space in a nursery, and it cost a lot of money. So I think it belonged to a rich child.',
+        together:'Let’s do it together. A peg doll was made from a wooden clothes peg and a scrap of cloth. Who could make one from things at home?',
+        items:[{ t:'rocking horse', img:'rocking-horse', a:'Rich' }, { t:'dolls’ house', img:'dolls-house', a:'Rich' }, { t:'tin soldier', img:'tin-soldier', a:'Rich' },
+          { t:'spinning top', img:'spinning-top', a:['Rich', 'Poor'] }, { t:'peg doll', img:'peg-doll', a:'Poor' }, { t:'hoop and stick', img:'hoop', a:'Poor' }],
+        note:'Rich families had big houses, servants and a nursery full of toys. Poor families often lived in one or two rooms; children helped at home and made toys from what they could find. Both played games, had families and enjoyed Christmas.',
+        sc:['I looked at what each toy was made of', 'I chose Rich or Poor for every toy', 'I can give a reason for one choice'] },
+      { kind:'draw', t:'A Rich Child and a Poor Child', strap:'Draw their homes and favourite toys, then choose your challenge.',
+        watch:'Watch me. On the rich side I draw a big house with lots of windows and a rocking horse. On the poor side I draw one small room and a peg doll. I add a label to each.',
+        canvases:['Rich child: home and favourite toy', 'Poor child: home and favourite toy'], low:'Tired? Draw one child’s toy. That is plenty.',
+        lv:{ Mild:{ task:'Draw both children’s homes and toys. Add one label to each.', bank:['nursery', 'servant', 'one room', 'peg doll', 'rocking horse'] },
+          Spicy:{ task:'Write two sentences.', frame:['A rich child had ___.', 'A poor child had ___.'], bank:['a nursery', 'servants', 'a rocking horse', 'one room', 'a peg doll', 'jobs at home'] },
+          Hot:{ task:'What was the same for both children? Use both or because.', stems:['Both children', 'They were the same because'], box:true } },
+        sc:['I drew both homes', 'I added labels', 'I used a fact from today'] }
+    ] };
+  const MIDWINTER = { id:'bleak-midwinter', folder:'week5', t:'In the Bleak Midwinter (Adventurers and Pioneers, weekly text, week 5)', short:'In the Bleak Midwinter', sub:'English', st:['lks2', 'uks2'], app:true, time:'About 25 minutes',
+    about:'The weekly text: verse 1 of Christina Rossetti’s poem (1872, public domain). Read it, find the cold words, questions at Mild, Spicy and Hot, then draw the scene or write a winter verse in the same pattern.',
+    notes:['Adventurers mostly draw; Pioneers write the verse. Both are offered on the same page.', 'Mild questions are marked (iron; a stone). Spicy and Hot are for you to read.'],
+    pages:[
+      { kind:'read', t:'In the Bleak Midwinter', strap:'Read it aloud slowly. Which words make you feel the cold?', s:'Poetry', poem:true,
+        watch:'Watch me. I read it slowly, one line at a time. When I read “Earth stood hard as iron”, I imagine the ground frozen so hard you could not dig it.',
+        together:'Let’s do it together. Read it again with me. Which words make you feel the cold? Say one each.',
+        body:['In the bleak mid-winter', '  Frosty wind made moan,', 'Earth stood hard as iron,', '  Water like a stone;', 'Snow had fallen, snow on snow,', '  Snow on snow,', 'In the bleak mid-winter', '  Long ago.'],
+        src:'Christina Rossetti, first published in 1872 (verse 1)', words:[['bleak', 'cold, bare, gloomy'], ['mid-winter', 'the middle of winter'], ['moan', 'a long, low sound'], ['iron', 'a very hard metal']],
+        lv:{ 'Mild':[{ q:'What was the earth as hard as?', a:['iron', 'as hard as iron', 'hard as iron'] }, { q:'What was the water like?', a:['a stone', 'stone', 'like a stone'] }],
+          'Spicy':[{ q:'Why does the wind “moan”?' }, { q:'Why do you think the poet repeats “snow on snow”?' }],
+          'Hot':[{ q:'Find two similes in the verse.' }, { q:'What do the similes tell you about the cold?' }] },
+        sc:['I read the verse aloud', 'I found words that make me feel cold', 'I answered my level of questions'] },
+      { kind:'draw', t:'Your Winter Verse', strap:'Adventurers: draw it. Pioneers: write a verse in the same pattern.',
+        watch:'Watch me. I keep the poem’s pattern and change the words: “In the frosty morning, icy wind did blow…”. I count that each line still fits.',
+        canvases:['The scene the poem describes'], low:'Tired? Draw the snow, or fill in just one line.',
+        lv:{ Mild:{ task:'Fill in some of the gaps with winter words.', frame:['In the ___ ___,', '___ wind ___,', '___ stood ___ as ___,', '___ like a ___;', '___ had fallen, ___ on ___,', '___ on ___,', 'In the ___ ___', '___ ___.'], bank:['frosty', 'icy', 'bitter', 'silver', 'frozen', 'still', 'glass', 'snow', 'frost', 'whistled'] },
+          Spicy:{ task:'Fill every gap with your own winter words.', frame:['In the ___ ___,', '___ wind ___,', '___ stood ___ as ___,', '___ like a ___;', '___ had fallen, ___ on ___,', '___ on ___,', 'In the ___ ___', '___ ___.'] },
+          Hot:{ task:'Write your own verse with a simile and a repeated line.', stems:['In the', 'as hard as', 'like a'], box:true } },
+        sc:['I used winter words', 'I kept the pattern of the poem', 'Hot: I wrote a simile and a repeated line'] }
+    ] };
   /* ---------- folders: a unit or a set of booklets that belong together, so they sit in one place in the library ---------- */
   const FOLDERS = {
     carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in six booklets of two sessions each. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
     victorians:{ n:'The Victorians', e:'🎩', sub:'Topic', about:'History pages for the Victorians theme: Victorian Schools (Adventurers) and Victorian Children at Work (Pioneers). They go with A Christmas Carol and the Victorians Explorer World.',
       school:'This half term our group has been learning about the Victorians in history: what school was like for Victorian children and how it compares with school today, the hard jobs many poor children did, and the laws that changed things (the Factory Act 1833, the Mines Act 1842 and the Education Act 1880). Children have compared then and now, and explained their ideas using facts.' },
     year4:{ n:'Year 4 Challenge', e:'🏔️', sub:['Maths', 'English'], about:'A challenge booklet for Year 4 in two parts: maths (place value, Roman numerals, factors, fractions and decimals, area and perimeter, logic) and English (Dickens’s foggy street, grammar and a writer’s challenge). Every page has a Quick start, a Challenge and a Stretch.' },
+    week5:{ n:'Week 5 try-out: the new lesson shape', e:'🧪', sub:['Topic', 'English'], about:'Three of this week’s resources made with Claude, rebuilt as app pages to try the booklet model: Watch me, Let’s do it together and My turn, a canvas on the page to model and try on, and success criteria to tick. New page types: label a picture, sort cards, draw with Mild, Spicy and Hot. Drafts for a teacher to check.' },
     rexduck:{ n:'Rex and the Duck', e:'🦆', sub:['Phonics', 'Maths'], about:'For EYFS and Year 1: warm-up cards, Weekly Reader 2 and maths cards, with Rex the dog and a duck. Big, picture-led pages.' }
   };
   [CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6].forEach(b => { b.folder = 'carol'; }); VSCHOOL.folder = 'victorians'; VWORK.folder = 'victorians';
-  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, VWORK, Y4M, Y4E, REXR, REXC,
+  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, VWORK, Y4M, Y4E, REXR, REXC, CASTLE, TOYBOX, MIDWINTER,
     TOOLKIT,
   ];
   /* booklets a teacher has added in this browser, or that arrived in a child's link (made with Claude from the booklet brief) */
@@ -570,7 +636,7 @@
   /* ---------- answers: kept in the child's own viewer, under their Fab code ---------- */
   const KEY = (id, code) => 'fab-booklet-' + id + '-' + code;
   const read = (id, code) => { const v = CODE_RE.test(code) ? ls.json(KEY(id, code), null) : null; return v && typeof v === 'object' && v.a ? v : { a:{}, p:0, t:0 }; };
-  const S = { b:null, i:0, code:'', back:'screen-hub', teach:false, A:{}, lv:'', pad:{}, padOpen:false, part:0 };
+  const S = { b:null, i:0, code:'', back:'screen-hub', teach:false, A:{}, lv:'', pad:{}, padOpen:false, part:0, lsel:{}, pen:null, gap:'' };
   function save(){ if(S.b && CODE_RE.test(S.code)) ls.set(KEY(S.b.id, S.code), { a:S.A, p:S.i, t:Date.now(), n:S.b.pages.length }); }
   function known(code){ return all().filter(b => b.app).map(b => ({ b, d:read(b.id, code) })).filter(x => x.d.t); }
   function codes(){ const out = new Set(); try{ for(let i = 0; i < localStorage.length; i++){ const m = /^fab-booklet-.+-([a-z]{2,12}-\d{3})$/.exec(localStorage.key(i) || ''); if(m) out.add(m[1]); } }catch(e){} return [...out]; }
@@ -618,7 +684,7 @@
   /* ---------- a reading page: a short text, a word bank, then questions at up to three levels. The child chooses the level. ---------- */
   function readHTML(p, i){
     const L = Object.keys(p.lv || {}), lk = 'r' + i + '.lv', cur = S.A[lk] || '';
-    return `<div class="bk-card bk-text bk-read bk-seg">${sayBtn((p.body || []).join(' '))}${(p.body || []).map(x => `<p>${h(x)}</p>`).join('')}${p.src ? `<p class="bk-src">${h(p.src)}</p>` : ''}${wordsHTML(p)}</div>
+    return `<div class="bk-card bk-text bk-read bk-seg">${mt(p)}${sayBtn((p.body || []).join(' '))}${p.poem ? `<div class="bk-poem">${(p.body || []).map(x => `<span class="${/^\s/.test(x) ? 'ind' : ''}">${h(x.trim())}</span>`).join('')}</div>` : (p.body || []).map(x => `<p>${h(x)}</p>`).join('')}${p.src ? `<p class="bk-src">${h(p.src)}</p>` : ''}${wordsHTML(p)}</div>
       ${L.length ? `<div class="bk-seg"><p class="bk-soft bk-pick">Now choose your questions. Every level is a good choice.</p><div class="bk-levels">${L.map((k, n) => `<button type="button" class="bk-lv ${['mild', 'spicy', 'hot'][n] || ''} ${cur === k ? 'on' : ''}" data-k="${h(lk)}" data-v="${h(k)}" aria-pressed="${cur === k}">${h(k)}</button>`).join('')}</div>
         ${cur && p.lv[cur] ? `<div class="bk-card bk-lvq bk-rq">${p.lv[cur].map((q, n) => itemHTML(q, 'r' + i + '.' + cur + '.' + n)).join('')}</div><p class="bk-soft">Want a change? Tap another level at any time.</p>` : ''}</div>` : ''}`;
   }
@@ -719,6 +785,29 @@
   /* the unit a booklet belongs to, session by session, for the teacher */
   const unitHTML = b => b && b.unit ? `<details class="bk-run bk-unit"><summary>The whole unit: ${b.unit.rows.length} sessions</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.unit.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.unit.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${b.unit.note ? `<p>${h(b.unit.note)}</p>` : ''}<p class="hint">A draft for a teacher to check and adapt. The curriculum wording needs checking against the National Curriculum programme of study.</p></details>` : '';
   const EXTRA_CSS = `
+.bk-mt{display:inline-block;background:#FFD483;border:2px solid #2B1A12;border-radius:999px;padding:2px 14px;font-weight:700;margin:0 0 8px}
+.bk-try .bk-trygrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}.bk-try .bk-trygrid.one{grid-template-columns:1fr}
+@media (max-width:760px){.bk-try .bk-trygrid{grid-template-columns:1fr}}
+.bk-cvwrap{display:flex;flex-direction:column;gap:6px}.bk-cv{width:100%;height:auto;aspect-ratio:900/520;background:#fff;border:3px solid #2B1A12;border-radius:14px;touch-action:none;cursor:crosshair}
+.bk-pens{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bk-pen{width:40px;height:40px;border:2px solid #2B1A12;border-radius:50%;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:1rem}
+.bk-pen span{display:block;width:22px;height:22px;border-radius:50%;border:1px solid #999}.bk-pen.on{outline:4px solid #F3BB17;outline-offset:1px}.bk-pen[aria-label="Rubber"] span{display:none}
+.bk-scbox{background:#F1F8EA;border:2px dashed #437039;border-radius:14px;padding:10px}.bk-scbox h3{margin:0 0 4px}.bk-scbox .bk-tickb{display:block;width:100%;text-align:left;margin:6px 0}
+.bk-lgrid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}@media (max-width:760px){.bk-lgrid{grid-template-columns:1fr}}
+.bk-lpic{position:relative;background:#FFF6E6;border:2px solid #2B1A12;border-radius:14px;padding:6px}.bk-lpic svg{display:block;width:100%;height:auto}
+.bk-pin{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;border:3px solid #2B1A12;background:#F3BB17;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}
+.bk-pin.set{background:#DDF0CF}.bk-pin.on{outline:4px solid #E84432;outline-offset:2px}
+.bk-lslots{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.bk-lslot{display:flex;gap:10px;align-items:center;width:100%;font:inherit;font-size:1.1rem;border:2px solid #2B1A12;border-radius:12px;background:#fff;padding:6px 10px;cursor:pointer;text-align:left}
+.bk-lslot b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F3BB17;border:2px solid #2B1A12}.bk-lslot.on{outline:4px solid #E84432}
+.bk-chip.used{opacity:.55;text-decoration:line-through}
+.bk-sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.bk-scard{background:#fff;border:2px solid #2B1A12;border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.bk-spic svg{width:110px;height:88px}.bk-emoji{font-size:3.2rem}.bk-sbins{display:flex;gap:8px;justify-content:center}.bk-bin{min-width:76px}.bk-bin.b0.on{background:#FFD483}.bk-bin.b1.on{background:#CFE8C3}
+.bk-fact{background:#FFF1C9;border-color:#F3BB17}
+.bk-dgrid{display:grid;gap:12px}.bk-dgrid.two{grid-template-columns:1fr 1fr}@media (max-width:760px){.bk-dgrid.two{grid-template-columns:1fr}}.bk-dgrid h3{margin:4px 0}
+.bk-frames{display:grid;gap:4px;margin:8px 0}.bk-frame{margin:0;font-size:1.15rem;line-height:2.4}.bk-frame .bk-in.bk-gapw{display:inline-block;width:8.5em;margin:0 4px;padding:4px 8px;font-size:1.05rem;vertical-align:baseline}.bk-frame .bk-in.bk-gapw.long{width:min(24em,90%)}
+.bk-poem{display:flex;flex-direction:column;font-size:1.3rem;line-height:1.55;margin:8px 0 8px 10px}.bk-poem .ind{padding-left:2em}
+.bk-dimg{display:block;max-width:320px;width:100%;border:2px solid #2B1A12;border-radius:10px;margin:4px 0}
+.bk-carpet .bk-cv{border-width:4px}
+
 .bk-sayb{float:right;margin:0 0 6px 10px}.bk-src{font-size:.95rem;font-style:italic;opacity:.85}.bk-read p{font-size:1.25rem;line-height:1.6}.bk-pick{margin:12px 0 6px}
 .bk-rq .bk-item p{font-size:1.15rem;margin:0 0 4px}.bk-opts.many{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .bk-model{font-size:1.2rem;line-height:1.55;background:#fff;border-left:6px solid #3F8FC4;border-radius:8px;padding:8px 12px;margin:6px 0}
@@ -750,6 +839,116 @@
 .bk-carpetbar{margin:0 0 8px}.bk-carpet .bk-band h2{font-size:2.4rem}.bk-carpet .bk-strap,.bk-carpet .bk-say,.bk-carpet .bk-read p,.bk-carpet .bk-model,.bk-carpet .bk-item p,.bk-carpet .bk-sum{font-size:1.7rem!important;line-height:1.5}.bk-carpet .bk-opt{font-size:1.4rem}.bk-carpet .bk-rest{display:none}.bk-fin b{margin-right:4px}
 .bk-cnote{border-top:2px dashed #cbbfa8;padding-top:8px;margin-top:8px}.bk-cnote p{margin:4px 0}.bk-schooltxt{background:#fff;border-radius:10px;padding:10px 12px;line-height:1.5}
 body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,body.bk-printing .bk-print-on *{visibility:visible!important}body.bk-printing .bk-print-on{position:absolute;left:0;top:0;width:100%}`;
+
+  /* =====================================================================================================================
+     1 Dec (Patrick): booklets lead the curriculum, with a true I do, we do, you do. Any page can now have:
+       "watch"    Watch me: what the teacher models first (read aloud on a tap)
+       "together" Let's do it together: one shared question for the carpet
+       "pad"      a canvas on the page (not tucked away) to model on, then to try on
+       "sc"       success criteria the child ticks for themselves, beside the canvas
+     and three new page kinds, from the Week 5 resources made with Claude:
+       "label"  a picture with numbered pins and a word bank (marked by the app)
+       "sort"   cards to sort, e.g. Rich or Poor (marked when there is an answer, otherwise for talk)
+       "draw"   one or two canvases to draw on, then Mild, Spicy or Hot: a task, a gap-fill frame, sentence starters, a word bank
+     ===================================================================================================================== */
+  const arr = v => Array.isArray(v) ? v : [];
+  const PICS = {
+    castle:`<svg viewBox="0 0 400 262" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="20" y="214" width="360" height="10" fill="#8BC34A"/><rect x="40" y="222" width="320" height="34" rx="4" fill="#5DA9E9"/>
+      <path d="M60 238q10-6 20 0M120 242q10-6 20 0M250 242q10-6 20 0M310 238q10-6 20 0" stroke="#fff" stroke-width="3" fill="none"/>
+      <rect x="115" y="148" width="170" height="74" fill="#A8A29A" stroke="#2B1A12" stroke-width="2"/>${[120, 143, 166, 189, 212, 235, 258].map(x => `<rect x="${x}" y="136" width="14" height="13" fill="#A8A29A" stroke="#2B1A12" stroke-width="2"/>`).join('')}
+      <rect x="152" y="92" width="96" height="57" fill="#B9B3AB" stroke="#2B1A12" stroke-width="2"/>${[156, 178, 200, 222].map(x => `<rect x="${x}" y="80" width="14" height="13" fill="#B9B3AB" stroke="#2B1A12" stroke-width="2"/>`).join('')}
+      <rect x="196" y="104" width="6" height="18" fill="#2B1A12"/>
+      ${[[58, 'L'], [287, 'R']].map(([x]) => `<rect x="${x}" y="92" width="56" height="130" fill="#8A8580" stroke="#2B1A12" stroke-width="2"/>${[0, 16, 32, 44].map(d => `<rect x="${x + d}" y="80" width="12" height="13" fill="#8A8580" stroke="#2B1A12" stroke-width="2"/>`).join('')}<rect x="${x + 25}" y="112" width="6" height="20" fill="#2B1A12"/><rect x="${x + 25}" y="160" width="6" height="20" fill="#2B1A12"/>`).join('')}
+      <path d="M178 222v-38a22 22 0 0 1 44 0v38z" fill="#3B2A1E"/><rect x="180" y="222" width="40" height="32" fill="#8B5A2B" stroke="#2B1A12" stroke-width="2"/><path d="M180 190l-4 32M220 190l4 32" stroke="#555" stroke-width="2"/>
+      <line x1="200" y1="36" x2="200" y2="80" stroke="#2B1A12" stroke-width="3"/><path d="M201 36l30 9-30 9z" fill="#E84432" stroke="#2B1A12" stroke-width="2"/></svg>`,
+    'rocking-horse':`<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M8 66q42 22 84 0" stroke="#7A4A22" stroke-width="5" fill="none"/><path d="M26 64l6-22M44 66l2-22M58 66l-2-22M76 64l-6-22" stroke="#7A4A22" stroke-width="4"/><ellipse cx="50" cy="38" rx="27" ry="10" fill="#F6E7C8" stroke="#2B1A12" stroke-width="2"/><path d="M72 34l10-20 7 4-6 16z" fill="#F6E7C8" stroke="#2B1A12" stroke-width="2"/><path d="M78 15l-6 14" stroke="#B5452B" stroke-width="4"/><circle cx="84" cy="18" r="1.6"/><path d="M23 36q-10 4-12 14" stroke="#7A4A22" stroke-width="4" fill="none"/><rect x="42" y="28" width="12" height="6" fill="#E84432"/></svg>`,
+    'dolls-house':`<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M12 34L50 8l38 26z" fill="#E84432" stroke="#2B1A12" stroke-width="2"/><rect x="18" y="34" width="64" height="42" fill="#F3D9B1" stroke="#2B1A12" stroke-width="2"/>${[[24, 40], [62, 40], [24, 58], [62, 58]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="11" fill="#BFE3F5" stroke="#2B1A12" stroke-width="2"/>`).join('')}<rect x="44" y="58" width="12" height="18" fill="#7A4A22"/></svg>`,
+    'tin-soldier':`<svg viewBox="0 0 100 80" aria-hidden="true"><rect x="41" y="2" width="18" height="20" rx="4" fill="#1E1E1E"/><circle cx="50" cy="26" r="7" fill="#F6D2B5"/><rect x="40" y="33" width="20" height="22" fill="#D7263D" stroke="#2B1A12" stroke-width="1.5"/><rect x="43" y="40" width="14" height="2" fill="#F3BB17"/><rect x="41" y="55" width="8" height="22" fill="#1F3A68"/><rect x="51" y="55" width="8" height="22" fill="#1F3A68"/></svg>`,
+    'spinning-top':`<svg viewBox="0 0 100 80" aria-hidden="true"><rect x="47" y="4" width="6" height="14" fill="#7A4A22"/><path d="M22 20h56L50 74z" fill="#EF915E" stroke="#2B1A12" stroke-width="2"/><path d="M30 32h40l-6 12H36z" fill="#F3BB17"/></svg>`,
+    'peg-doll':`<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="50" cy="15" r="10" fill="#D9A877" stroke="#2B1A12" stroke-width="2"/><path d="M44 10q6-6 12 0" stroke="#5A3A1E" stroke-width="3" fill="none"/><rect x="45" y="24" width="10" height="50" rx="4" fill="#D9A877" stroke="#2B1A12" stroke-width="2"/><path d="M38 30h24l6 34H32z" fill="#4F8DC9" stroke="#2B1A12" stroke-width="2"/></svg>`,
+    hoop:`<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="40" cy="44" r="28" fill="none" stroke="#8B5A2B" stroke-width="5"/><path d="M60 24L90 4" stroke="#7A4A22" stroke-width="4"/></svg>`
+  };
+  const picOf = (name, emoji) => PICS[name] || (emoji ? `<span class="bk-emoji">${h(emoji)}</span>` : '');
+  const mt = p => p.watch || p.together ? `<p class="bk-mt">✋ ${M}</p>` : '';
+  function shapeTop(p){
+    return `${p.watch ? `<div class="bk-card bk-part w bk-seg"><h3>👀 ${W}</h3>${sayBtn(p.watch)}<p class="bk-say">${h(p.watch)}</p>${p.pad ? '<p class="bk-soft">Your teacher shows you on the canvas below.</p>' : ''}</div>` : ''}
+      ${p.together ? `<div class="bk-card bk-part g bk-seg"><h3>🤝 ${G}</h3>${sayBtn(p.together)}<p class="bk-say">${h(p.together)}</p></div>` : ''}`;
+  }
+  /* success criteria: the child ticks them; the teacher reads them under View task progress */
+  function scList(p, i){
+    return `<div class="bk-scbox"><h3>✅ Success criteria</h3><p class="bk-soft">Tick each one when you have done it.</p>${p.sc.map((x, n) => { const k = 'c' + i + '.' + n, on = S.A[k] === '1';
+      return `<button type="button" class="bk-opt bk-tickb ${on ? 'on' : ''}" data-k="${k}" data-v="1" aria-pressed="${on}"><b>${on ? '✓' : '○'}</b> ${h(x)}</button>`; }).join('')}</div>`;
+  }
+  /* a drawing space: colours, a rubber and "rub it all out". keep: the drawing is the child's work and is kept with their answers */
+  const PENS = [['#2B1A12', 'Black'], ['#E84432', 'Red'], ['#2F6DB5', 'Blue'], ['#437039', 'Green'], ['#8B5A2B', 'Brown'], ['#EF915E', 'Orange'], ['#ffffff', 'Rubber']];
+  function canvasHTML(k, label, keep){
+    const pen = S.pen || PENS[0][0];
+    return `<div class="bk-cvwrap"><div class="bk-pens" role="group" aria-label="Pens">${PENS.map(([c, n]) => `<button type="button" class="bk-pen ${pen === c ? 'on' : ''}" data-cvpen="${c}" aria-label="${n}" aria-pressed="${pen === c}" title="${n}"><span style="background:${c}"></span>${n === 'Rubber' ? '🧽' : ''}</button>`).join('')}
+      <button type="button" class="btn small soft" data-cvclear="${h(k)}">Rub it all out</button></div>
+      <canvas class="bk-cv" data-cv="${h(k)}" ${keep ? 'data-keep="1"' : ''} width="900" height="520" aria-label="${h(label)}. Draw with a finger, a pen or the mouse."></canvas></div>`;
+  }
+  function tryHTML(p, i){
+    return `<div class="bk-card bk-try bk-seg"><div class="bk-trygrid ${p.sc ? '' : 'one'}"><div><h3>✏️ ${h(p.padT || 'Show me, then try it')}</h3>${canvasHTML('t' + i, p.padT || 'A space to show and try', false)}
+      <p class="bk-soft">For you and your teacher to see. It is not kept when you close the booklet.</p></div>${p.sc ? scList(p, i) : ''}</div></div>`;
+  }
+  /* label: tap a number, then its word */
+  function labelSel(p, i){ const v = S.lsel[i]; if(v != null) return v; const n = p.pins.findIndex((x, m) => !S.A['l' + i + '.' + m]); return n < 0 ? 0 : n; }
+  function labelHTML(p, i){
+    const sel = labelSel(p, i), used = p.pins.map((x, n) => S.A['l' + i + '.' + n] || '');
+    return `<div class="bk-card bk-label bk-seg">${mt(p)}<div class="bk-lgrid"><div class="bk-lpic">${picOf(p.img, p.pic)}${p.pins.map((pn, n) => `<button type="button" class="bk-pin ${sel === n ? 'on' : ''} ${used[n] ? 'set' : ''}" style="left:${pn.x}%;top:${pn.y}%" data-bklsel="${n}" aria-label="Label ${n + 1}${used[n] ? ': ' + h(used[n]) : ''}">${n + 1}</button>`).join('')}</div>
+      <div><div class="bk-chips bank bk-lbank" role="group" aria-label="Word bank"><b>Word bank</b>${p.bank.map(w => `<button type="button" class="bk-chip ${used.includes(w) ? 'used' : ''}" data-bklw="${h(w)}">${h(w)}</button>`).join('')}</div>
+      <ol class="bk-lslots">${p.pins.map((pn, n) => `<li><button type="button" class="bk-lslot ${sel === n ? 'on' : ''}" data-bklsel="${n}" aria-pressed="${sel === n}"><b>${n + 1}</b><span>${used[n] ? h(used[n]) : '…'}</span></button></li>`).join('')}</ol>
+      <p class="bk-soft">Tap a number, then tap its word. Tap a number again to change it.</p></div></div></div>`;
+  }
+  /* sort: each card goes in one group */
+  function sortHTML(p, i){
+    return `<div class="bk-card bk-sort bk-seg">${mt(p)}<div class="bk-sgrid">${p.items.map((it, n) => { const k = 'o' + i + '.' + n;
+      return `<div class="bk-scard"><div class="bk-spic">${picOf(it.img, it.pic)}</div><b>${h(it.t)}</b><div class="bk-sbins">${p.bins.map((b, m) => { const on = S.A[k] === b; return `<button type="button" class="bk-opt bk-bin b${m} ${on ? 'on' : ''}" data-k="${k}" data-v="${h(b)}" aria-pressed="${on}">${h(b)}</button>`; }).join('')}</div></div>`; }).join('')}</div></div>
+      ${p.note ? `<div class="bk-card bk-fact bk-seg">${sayBtn(p.note)}<p>${h(p.note)}</p></div>` : ''}`;
+  }
+  /* draw: canvases first, then the child chooses Mild, Spicy or Hot */
+  const gapLine = (line, base, start) => { let g = start; const one = (line.match(/_{3,}/g) || []).length === 1; return { html:h(line).split(/_{3,}/).map((part, n, A) => part + (n < A.length - 1 ? `<input class="bk-in wide bk-gapw ${one ? 'long' : ''}" type="text" autocomplete="off" data-k="${base}.g${g}" data-gap="1" value="${h(S.A[base + '.g' + g] || '')}" aria-label="Gap ${(g++) + 1}" maxlength="${one ? 60 : 30}">` : '')).join(''), next:g }; };
+  function drawHTML(p, i){
+    const cv = arr(p.canvases).length ? p.canvases : ['My drawing'], L = Object.keys(p.lv || {}), lk = 'd' + i + '.lv', cur = S.A[lk] || '';
+    let lvHTML = '';
+    if(cur && p.lv[cur]){ const v = p.lv[cur], base = 'd' + i + '.' + cur; let g = 0;
+      const lines = arr(v.frame).map(l => { const r = gapLine(l, base, g); g = r.next; return `<p class="bk-frame">${r.html}</p>`; }).join('');
+      lvHTML = `<div class="bk-card bk-part m"><h3>${h(cur)}</h3>${sayBtn(v.task)}<p class="bk-say">${h(v.task)}</p>
+        ${arr(v.bank).length ? `<div class="bk-chips bank" role="group" aria-label="Word bank"><b>Word bank</b>${v.bank.map(w => `<button type="button" class="bk-chip" ${v.frame ? `data-bkgapw="${h(w)}" data-base="${base}"` : v.box ? `data-bkins="${h(w)}" data-for="bkD${i}"` : 'disabled'}>${h(w)}</button>`).join('')}</div>` : ''}
+        ${lines ? `<div class="bk-frames">${lines}</div>` : ''}
+        ${arr(v.stems).length ? `<div class="bk-chips" role="group" aria-label="Sentence starters"><b>Sentence starters</b>${v.stems.map(x => `<button type="button" class="bk-chip" data-bkins="${h(x)}" data-for="bkD${i}">${h(x)}</button>`).join('')}</div>` : ''}
+        ${v.box ? `<label class="sr-only" for="bkD${i}">My writing</label><textarea id="bkD${i}" class="bk-ta" data-kt="${base}.text" rows="4" maxlength="700" placeholder="Write here. One sentence is enough to begin.">${h(S.A[base + '.text'] || '')}</textarea>` : ''}</div>`; }
+    return `<div class="bk-card bk-draw bk-seg">${mt(p)}<div class="bk-dgrid ${cv.length > 1 ? 'two' : ''}">${cv.map((c, n) => `<div><h3>🖍️ ${h(c)}</h3>${canvasHTML('d' + i + '.c' + n, c, true)}</div>`).join('')}</div>
+      ${p.low ? `<p class="bk-soft">🌱 ${h(p.low)}</p>` : ''}</div>
+      ${L.length ? `<div class="bk-seg"><p class="bk-soft bk-pick">Now choose your challenge. Every level is a good choice.</p><div class="bk-levels">${L.map((k, n) => `<button type="button" class="bk-lv ${['mild', 'spicy', 'hot'][n] || ''} ${cur === k ? 'on' : ''}" data-k="${lk}" data-v="${h(k)}" aria-pressed="${cur === k}">${h(k)}</button>`).join('')}</div>
+        ${lvHTML}${cur ? '<p class="bk-soft">Want a change? Tap another level at any time.</p>' : ''}</div>` : ''}
+      ${arr(p.sc).length ? `<div class="bk-card bk-seg">${scList(p, i)}</div>` : ''}`;
+  }
+  function cvWire(box){
+    box.querySelectorAll('canvas[data-cv]').forEach(cv => {
+      const k = cv.dataset.cv, keep = cv.dataset.keep === '1', ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const src = keep ? S.A[k] : S.pad[k]; if(src){ const im = new Image(); im.onload = () => { try{ ctx.drawImage(im, 0, 0, cv.width, cv.height); }catch(e){} }; im.src = src; }
+      let down = false; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+      cv.addEventListener('pointerdown', e => { down = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} const c = S.pen || PENS[0][0]; ctx.strokeStyle = c; ctx.lineWidth = c === '#ffffff' ? 30 : 6; const [x, y] = at(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y + .1); ctx.stroke(); e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { if(!down) return; const [x, y] = at(e); ctx.lineTo(x, y); ctx.stroke(); });
+      const up = () => { if(!down) return; down = false; let url = ''; try{ url = cv.toDataURL('image/jpeg', .6); }catch(e){} if(!url) return; if(keep){ S.A[k] = url; save(); } else S.pad[k] = url; };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+    });
+    box.querySelectorAll('[data-cvclear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.cvclear; if(/^d/.test(k)){ delete S.A[k]; save(); } else delete S.pad[k]; snd('tick'); render(); }));
+    box.querySelectorAll('[data-cvpen]').forEach(b => b.addEventListener('click', () => { S.pen = b.dataset.cvpen; box.querySelectorAll('[data-cvpen]').forEach(x => { const on = x.dataset.cvpen === S.pen; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); snd('tick'); }));
+    /* label: choose a number, then a word */
+    box.querySelectorAll('[data-bklsel]').forEach(b => b.addEventListener('click', () => { S.lsel[S.i] = Number(b.dataset.bklsel); snd('tick'); render(); }));
+    box.querySelectorAll('[data-bklw]').forEach(b => b.addEventListener('click', () => { const p = S.b.pages[S.i], n = labelSel(p, S.i), w = b.dataset.bklw;
+      p.pins.forEach((x, m) => { if(m !== n && S.A['l' + S.i + '.' + m] === w) S.A['l' + S.i + '.' + m] = ''; });
+      S.A['l' + S.i + '.' + n] = w; save(); snd('ding');
+      const nx = p.pins.findIndex((x, m) => !S.A['l' + S.i + '.' + m]); S.lsel[S.i] = nx < 0 ? n : nx; render(); }));
+    /* a word from the bank goes into the gap the child last tapped, or the first empty one */
+    box.querySelectorAll('input[data-gap]').forEach(el => el.addEventListener('focus', () => { S.gap = el.dataset.k; }));
+    box.querySelectorAll('[data-bkgapw]').forEach(b => b.addEventListener('click', () => { const ins = [...box.querySelectorAll('input[data-gap]')].filter(x => x.dataset.k.indexOf(b.dataset.base + '.g') === 0);
+      let el = ins.find(x => x.dataset.k === S.gap && (!x.value || x.classList.contains('long'))) || ins.find(x => !x.value) || ins.find(x => x.dataset.k === S.gap) || ins.find(x => x.classList.contains('long')); if(!el) return;
+      el.value = el.classList.contains('long') && el.value ? (el.value + ' ' + b.dataset.bkgapw).slice(0, 60) : b.dataset.bkgapw; S.A[el.dataset.k] = el.value; save(); snd('tick'); const nx = ins.find(x => !x.value); S.gap = nx ? nx.dataset.k : ''; if(nx) try{ nx.focus(); }catch(e){} }));
+  }
   function pageHTML(p){
     if(p.kind === 'conf' || p.kind === 'exit') return confHTML(p);
     if(p.kind === 'quick') return `<div class="bk-grid2">${p.items.map(q => `<div class="bk-card bk-q"><b class="bk-letter">${h(q.id)}</b>${q.op ? opDot(q.op) : ''}<span class="bk-sum">${h(q.q)} =</span>${box('q.' + q.id, q.q)}</div>`).join('')}</div>`;
@@ -763,12 +962,15 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     if(p.kind === 'asn') return `<div class="bk-card bk-asn">${p.items.map((q, i) => `<div class="bk-asnrow"><p>${h(q.q)}</p><div class="bk-opts three">${['always', 'sometimes', 'never'].map(v => { const k = 'asn.' + i, on = S.A[k] === v;
       return `<button type="button" class="bk-opt ${on ? 'on' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${on}">${v}</button>`; }).join('')}</div>${box('asn.' + i + '.why', 'Prove it with an example', true).replace('<input', '<input placeholder="Prove it with an example"')}</div>`).join('')}</div>`;
     if(p.kind === 'model') return `<div class="bk-watch"><div class="bk-card"><h3>${opDot(p.op)} I do: ${h(p.ido)}</h3><div class="bk-ido">${colHTML(p.col)}<ol>${p.steps.map(s => `<li>${h(s)}</li>`).join('')}</ol></div></div>
-      <div class="bk-card bk-you"><h3>You do:</h3><p class="bk-sum">${h(p.you)} =</p>${box('m.' + p.op, p.you)}<p class="bk-soft">Use paper or the board for your working. Your teacher can start it with you.</p></div></div>`;
+      <div class="bk-card bk-you"><h3>You do:</h3><p class="bk-sum">${h(p.you)} =</p>${box('m.' + p.op, p.you)}<p class="bk-soft">${p.pad ? 'Work it out on the canvas below. Your teacher can start it with you.' : 'Use paper or the board for your working. Your teacher can start it with you.'}</p></div></div>`;
     if(p.kind === 'steps') return stepsHTML(p, S.i);
     if(p.kind === 'read') return readHTML(p, S.i);
     if(p.kind === 'write') return writeHTML(p, S.i);
     if(p.kind === 'rank') return rankHTML(p, S.i);
     if(p.kind === 'sounds') return soundsHTML(p, S.i);
+    if(p.kind === 'label') return labelHTML(p, S.i);
+    if(p.kind === 'sort') return sortHTML(p, S.i);
+    if(p.kind === 'draw') return drawHTML(p, S.i);
     if(p.kind === 'text') return `<div class="bk-card bk-text ${p.big ? 'bk-bigtext' : ''}">${p.pic ? `<div class="bk-pic big" role="img" aria-label="${h(p.alt || '')}">${h(p.pic)}</div>` : ''}${p.noSay ? '' : sayBtn((p.body || []).join(' '))}${(p.body || []).map(x => `<p>${h(x)}</p>`).join('')}${(p.words || []).length ? `<div class="bk-words"><b>Word bank</b>${p.words.map(w => `<span><i>${h(w[0])}</i> ${h(w[1])}</span>`).join('')}</div>` : ''}</div>`;
     return '';
   }
@@ -784,7 +986,11 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     else if(p.kind === 'model') extra = `<p>You do: ${h(p.you)} = ${p.a.toLocaleString('en-GB')}</p>`;
     else if(p.kind === 'steps') extra = `<p>Answers: ${markItems({ pages:[p] }, {}).map(x => h(x.label === 'gap' ? '' : x.label + ' ') + '<b>' + h([].concat(x.a).join(' or ')) + '</b>').join(' · ') || 'nothing on this page is marked'}</p>${i === 0 && S.b.notes ? S.b.notes.map(x => `<p>${h(x)}</p>`).join('') : ''}`;
     else if(p.kind === 'read') extra = `<p>Answers: ${Object.keys(p.lv || {}).map(L => '<b>' + h(L) + '</b> ' + p.lv[L].map(q => q.a != null ? h(String(q.a)) : '(for you to read)').join(' · ')).join(' | ')}</p>`;
-    else if(p.kind === 'write') extra = '<p>The writing and the ticked checklist are for you to read, under View task progress. The app does not mark writing.</p>';
+    else if(p.kind === 'label') extra = `<p>Answers: ${p.pins.map((pn, n) => (n + 1) + ' <b>' + h(pn.a) + '</b>').join(' · ')}</p>`;
+    else if(p.kind === 'sort') extra = `<p>${p.items.map(it => h(it.t) + (it.a != null ? ': <b>' + h([].concat(it.a).join(' or ')) + '</b>' : ': for talk')).join(' · ')}</p>`;
+    else if(p.kind === 'draw') extra = '<p>The drawings, the gap-fills and the writing are for you to read under View task progress. The app does not mark them.</p>';
+    if(p.watch || p.together) extra = `<p><b>Lesson shape:</b> ${p.watch ? 'Watch me (you model' + (p.pad ? ' on the canvas' : '') + '), ' : ''}${p.together ? 'Let’s do it together, ' : ''}then My turn.${arr(p.sc).length ? ' The success criteria are ticked by the child.' : ''}</p>` + extra;
+    if(p.kind === 'write') extra = '<p>The writing and the ticked checklist are for you to read, under View task progress. The app does not mark writing.</p>';
     if(i === 0) extra += (p.kind !== 'steps' && S.b.notes ? S.b.notes.map(x => `<p>${h(x)}</p>`).join('') : '') + unitHTML(S.b) + notesHTML(S.b);
     return `<details class="bk-tnote"><summary>For the teacher: this page</summary>${row ? `<p>${row.slice(1).map((c, k) => `<b>${h(r.head[k + 1].replace(/…$/, ''))}:</b> ${h(c)}`).join(' · ')}</p>` : ''}${extra}<p>Nothing on these pages is marked in front of the child. Their answers are read in the Teachers’ area, under View task progress.</p></details>`;
   }
@@ -798,8 +1004,10 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     box.classList.toggle('bk-big', !!S.b.big); box.classList.toggle('bk-carpet', !!(S.teach && S.carpet));
     box.innerHTML = `<div class="bk-page" data-kind="${p.kind}">${S.teach ? `<div class="bk-carpetbar"><button type="button" class="btn small ${S.carpet ? 'leaf' : 'soft'}" data-bkcarpet aria-pressed="${!!S.carpet}">${S.carpet ? '✓ Carpet view: big print, no answers' : '🧑‍🏫 Show on the carpet'}</button></div>` : ''}<div class="bk-band"><h2>${h(p.t)}</h2></div><p class="bk-strap">${h(p.strap)}</p>
       ${wm.length ? `<details class="bk-wordmat"><summary>📖 Word mat</summary><div class="bk-wmgrid">${wm.map(w => `<span><b>${h(w[0])}</b> ${h(w[1])}</span>`).join('')}</div></details>` : ''}
+      ${shapeTop(p)}
       ${pageHTML(p)}
-      ${wantsPad(p) ? padHTML() : ''}
+      ${p.pad && p.kind !== 'draw' ? tryHTML(p, S.i) : arr(p.sc).length && !['write', 'draw'].includes(p.kind) ? `<div class="bk-card bk-seg">${scList(p, S.i)}</div>` : ''}
+      ${wantsPad(p) && !p.pad ? padHTML() : ''}
       ${p.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(p.fin)}</div>` : ''}
       ${S.teach && !S.carpet ? tnoteHTML(S.i) : ''}
       <div class="st-row bk-nav">${S.i ? `<button type="button" class="btn soft" data-bkgo="${S.i - 1}">◀ Back a page</button>` : ''}<span class="bk-count">Page ${S.i + 1} of ${N}</span><button type="button" class="btn leaf" data-bkgo="${S.i + 1}">${S.i === N - 1 ? 'Hand it in ⭐' : 'Next page ▶'}</button></div>
@@ -829,7 +1037,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       el.value = (v + (v && !/\s$/.test(v) ? ' ' : '') + b.dataset.bkins + ' ').slice(0, 700); S.A[el.dataset.kt] = el.value; save(); snd('tick'); try{ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }catch(e){} }));
     box.querySelectorAll('[data-bksay]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.bksay, was = saying === t; sayStop(); if(!was){ saying = t; try{ window.fabReadAloud(t); }catch(e){} }
       box.querySelectorAll('[data-bksay]').forEach(x => { x.textContent = saying && x.dataset.bksay === saying ? '⏹ Stop reading' : '🔊 Read it to me'; }); }));
-    padWire(box); notesWire(box);
+    padWire(box); notesWire(box); cvWire(box);
     box.querySelectorAll('input[data-k]').forEach(el => el.addEventListener('input', () => { S.A[el.dataset.k] = el.value.slice(0, 120); save(); }));
     box.querySelectorAll('button[data-k]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; S.A[k] = S.A[k] === b.dataset.v && k !== 'lv' ? '' : b.dataset.v; snd('tick'); save(); render(); }));
     box.querySelectorAll('[data-bkgo]').forEach(b => b.addEventListener('click', () => { const to = Number(b.dataset.bkgo), N = S.b.pages.length; S.part = to < S.i ? 99 : 0; S.i = to; save(); sayStop();
@@ -841,7 +1049,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   /* open a booklet: for a child from their Burrow (answers kept), or for a teacher to look inside (nothing kept) */
   function open(id, page, opt){
     const b = byId(id); if(!b || !b.app) return false; opt = opt || {}; build();
-    S.pad = {}; S.padOpen = false; S.part = 0; S.carpet = false; sayStop();
+    S.pad = {}; S.padOpen = false; S.part = 0; S.carpet = false; S.lsel = {}; S.gap = ''; sayStop();
     S.b = b; S.teach = !!opt.teach; S.code = S.teach ? '' : String(opt.code || ''); S.back = opt.back || 'screen-hub';
     const d = read(b.id, S.code); S.A = S.teach ? {} : d.a;
     S.i = page != null && page !== '' && !isNaN(Number(page)) ? Number(page) - 1 : (d.p >= b.pages.length ? 0 : d.p || 0);
@@ -923,6 +1131,8 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       else if(p.kind === 'levels'){ const L = A.lv; if(L && p.lv[L]) p.lv[L].forEach((q, n) => add('lv.' + L + '.' + n, q[0], q[1], strandOf({ q:q[0] }))); }
       else if(p.kind === 'asn') p.items.forEach((q, n) => add('asn.' + n, q.q, q.a, 'Reasoning'));
       else if(p.kind === 'read'){ const L = A['r' + i + '.lv']; if(L && p.lv && p.lv[L]) p.lv[L].forEach((q, n) => { if(q.a != null) add('r' + i + '.' + L + '.' + n, q.q, q.a, q.s || p.s || 'Reading'); }); }
+      else if(p.kind === 'label') p.pins.forEach((pn, n) => add('l' + i + '.' + n, 'Label ' + (n + 1), pn.a, p.s || 'Labelling'));
+      else if(p.kind === 'sort') p.items.forEach((it, n) => { if(it.a != null) add('o' + i + '.' + n, it.t, it.a, p.s || 'Sorting'); });
       else if(p.kind === 'steps'){ let n = 0; (p.parts || []).forEach(pt => { (pt.seq || []).forEach(x => { if(typeof x === 'string' && x[0] === '_') add('p' + i + '.' + (n++), 'gap', x.slice(1), pt.s || p.s); });
         (pt.items || []).forEach(q => { const k = 'p' + i + '.' + (n++); if(q.a != null) add(k, q.q, q.a, q.s || pt.s || p.s || strandOf(q)); }); }); } });
     return out.map(it => Object.assign(it, { s:it.s || sub, ok:it.v === '' ? null : same(it.v, it.a) }));
@@ -930,6 +1140,12 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   /* what a child wrote that only a person can read (open questions and choices with no right answer) */
   function openItems(b, A){
     const out = []; b.pages.forEach((p, i) => {
+      if(p.kind === 'sort') p.items.forEach((it, n) => { const v = A['o' + i + '.' + n]; if(it.a == null && v) out.push({ i, label:it.t, v:String(v) }); });
+      if(p.kind === 'draw'){ (arr(p.canvases).length ? p.canvases : ['My drawing']).forEach((c, n) => { const v = A['d' + i + '.c' + n]; if(v) out.push({ i, label:'Drawing: ' + c, v:'', img:v }); });
+        const L = A['d' + i + '.lv'], v = L && p.lv && p.lv[L]; if(v){ out.push({ i, label:p.t + ': chose', v:L }); const base = 'd' + i + '.' + L; let g = 0;
+          arr(v.frame).forEach(line => { let any = false; const t = line.replace(/_{3,}/g, () => { const x = A[base + '.g' + (g++)]; if(x) any = true; return x ? '[' + x + ']' : '___'; }); if(any) out.push({ i, label:'Gap-fill', v:t }); });
+          if(A[base + '.text']) out.push({ i, label:v.task, v:String(A[base + '.text']) }); } }
+      if(arr(p.sc).length && p.kind !== 'write'){ const t = p.sc.filter((x, n) => A['c' + i + '.' + n] === '1'); if(t.length) out.push({ i, label:'Ticked for themselves (' + p.t + ')', v:t.join(' · ') }); }
       if(p.kind === 'steps'){ let n = 0; (p.parts || []).forEach(pt => { (pt.seq || []).forEach(x => { if(typeof x === 'string' && x[0] === '_') n++; });
         (pt.items || []).forEach(q => { const k = 'p' + i + '.' + (n++); if(q.a == null && A[k]) out.push({ i, label:q.q, v:String(A[k]) }); }); }); }
       else if(p.kind === 'read'){ const L = A['r' + i + '.lv']; if(L && p.lv && p.lv[L]){ out.push({ i, label:p.t + ': chose the questions', v:L }); p.lv[L].forEach((q, n) => { const k = 'r' + i + '.' + L + '.' + n; if(q.a == null && A[k]) out.push({ i, label:q.q, v:String(A[k]) }); }); } }
@@ -956,7 +1172,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       ${marksLine(b, d)}
       <div style="overflow-x:auto"><table class="st-table bk-atable"><thead><tr><th>Page</th><th>Marks</th><th>Answers (the child’s answer, then the right one where it differs)</th></tr></thead><tbody>
       ${b.pages.map((p, i) => { const P = m.pages[i], its = m.items.filter(x => x.i === i); return P ? `<tr><td>${i + 1}. ${h(p.t)}</td><td>${P.got} of ${P.tried}${P.tried < P.of ? ' <small>(' + (P.of - P.tried) + ' left)</small>' : ''}</td><td>${its.filter(x => x.ok != null).map(x => `<span class="bk-ans">${x.label === 'gap' ? '' : h(x.label) + ': '}<b>${h(x.v)}</b> ${x.ok ? '<b class="bk-yes">✓</b>' : '<b class="bk-no">✗</b> <small>(' + h([].concat(x.a).join(' or ')) + ')</small>'}</span>`).join(' ') || '<span class="bk-na">–</span>'}</td></tr>` : ''; }).join('')}</tbody></table></div>
-      ${open.length ? `<div class="bk-next"><b>In the child’s own words and choices</b> (for you to read)<ul>${open.map(o => `<li>${h(o.label)} <b>${h(o.v)}</b></li>`).join('')}</ul></div>` : ''}
+      ${open.length ? `<div class="bk-next"><b>In the child’s own words and choices</b> (for you to read)<ul>${open.map(o => `<li>${h(o.label)} ${o.img ? `<img class="bk-dimg" src="${h(o.img)}" alt="${h(o.label)}">` : `<b>${h(o.v)}</b>`}</li>`).join('')}</ul></div>` : ''}
       ${b.run ? `<details class="bk-run"><summary>How to run this booklet</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.run.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.run.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}${unitHTML(b)}${notesHTML(b)}${praiseBtn(code, b)}
       <p class="hint">Marks are worked out on this device from the answers kept in this viewer. Writing and open answers are never marked by the app.</p></div>`;
   }
@@ -983,7 +1199,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   }
 
   /* ---------- booklets made by teachers with Claude: checked here before they are kept ---------- */
-  const IMPORT_KINDS = ['conf', 'exit', 'quick', 'hinge', 'levels', 'asn', 'steps', 'text', 'read', 'write', 'rank'];
+  const IMPORT_KINDS = ['conf', 'exit', 'quick', 'hinge', 'levels', 'asn', 'steps', 'text', 'read', 'write', 'rank', 'label', 'sort', 'draw'];
   const calc = q => { const m = /^([\d.,]+) ([+−×÷]) ([\d.,]+)$/.exec(String(q || '')); if(!m) return null; const a = Number(m[1].replace(/,/g, '')), b = Number(m[3].replace(/,/g, '')); return Math.round((m[2] === '+' ? a + b : m[2] === '−' ? a - b : m[2] === '×' ? a * b : a / b) * 1000) / 1000; };
   function check(d){
     const E = [], str = (v, n) => typeof v === 'string' && v.trim().length > 0 && v.length <= n, arr = v => Array.isArray(v) ? v : [];
@@ -1009,6 +1225,18 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
             if(q.opts != null){ q.opts = arr(q.opts).map(String).slice(0, 4); if(q.opts.length < 2) E.push(`${at}, level ${k}, question ${n + 1}: choices need at least two options.`); else if(q.a != null && !q.opts.includes(String(q.a))) E.push(`${at}, level ${k}, question ${n + 1}: the answer must be one of the options.`); } }); }); }
       if(p.kind === 'rank'){ p.items = arr(p.items).map(x => typeof x === 'string' ? [x, ''] : x).filter(x => Array.isArray(x) && str(x[0], 40)).map(x => [x[0], String(x[1] || '').slice(0, 140)]).slice(0, 8); if(p.items.length < 2) E.push(at + ' needs 2 to 8 things to put in order ("items").'); }
       if(p.fin != null && !str(p.fin, 200)) delete p.fin;
+      ['watch', 'together'].forEach(f => { if(p[f] != null && !str(p[f], 400)) E.push(`${at}: “${f}” is too long or empty (up to 400 letters).`); });
+      if(p.sc != null){ p.sc = arr(p.sc).filter(x => str(x, 80)).slice(0, 6); if(!p.sc.length) delete p.sc; }
+      if(p.pad != null) p.pad = !!p.pad; if(p.padT != null && !str(p.padT, 40)) delete p.padT;
+      if(p.kind === 'label'){ p.bank = arr(p.bank).filter(x => str(x, 30)).slice(0, 12); if(p.img != null && !PICS[p.img]) E.push(`${at}: the picture “${String(p.img).slice(0, 20)}” is not one the app draws. Use ${Object.keys(PICS).join(', ')}, or "pic" with an emoji.`);
+        if(!arr(p.pins).length || p.pins.length > 10) E.push(at + ' needs 1 to 10 pins.'); arr(p.pins).forEach((pn, n) => { if(!pn || !(Number(pn.x) >= 0 && Number(pn.x) <= 100 && Number(pn.y) >= 0 && Number(pn.y) <= 100)) E.push(`${at}, pin ${n + 1} needs "x" and "y" from 0 to 100.`); else if(!p.bank.includes(pn.a)) E.push(`${at}, pin ${n + 1}: the answer must be a word in the bank.`); }); }
+      if(p.kind === 'sort'){ p.bins = arr(p.bins).filter(x => str(x, 20)).slice(0, 4); if(p.bins.length < 2) E.push(at + ' needs 2 to 4 groups ("bins").'); if(!arr(p.items).length || p.items.length > 12) E.push(at + ' needs 1 to 12 cards.');
+        arr(p.items).forEach((it, n) => { if(!it || !str(it.t, 40)) E.push(`${at}, card ${n + 1} needs words ("t").`); else if(it.a != null && ![].concat(it.a).every(a => p.bins.includes(a))) E.push(`${at}, card ${n + 1}: the answer must be one of the groups.`); if(it && it.img != null && !PICS[it.img]) delete it.img; });
+        if(p.note != null && !str(p.note, 500)) delete p.note; }
+      if(p.kind === 'draw'){ p.canvases = arr(p.canvases).filter(x => str(x, 50)).slice(0, 2); const L = p.lv && typeof p.lv === 'object' && !Array.isArray(p.lv) ? Object.keys(p.lv) : [];
+        if(L.length > 3) E.push(at + ' can have up to three levels.'); L.forEach(k => { const v = p.lv[k]; if(!/^[A-Za-z ]{1,16}$/.test(k) || !v || !str(v.task, 300)) { E.push(`${at}: the level “${k}” needs a short name and a task.`); return; }
+          v.frame = arr(v.frame).filter(x => str(x, 120)).slice(0, 10); v.stems = arr(v.stems).filter(x => str(x, 60)).slice(0, 8); v.bank = arr(v.bank).filter(x => str(x, 30)).slice(0, 16); v.box = !!v.box; });
+        if(p.low != null && !str(p.low, 160)) delete p.low; }
       if(p.kind === 'write'){ if(!str(p.task, 400)) E.push(at + ' needs the writing task ("task").'); const list = (f, n, len) => { p[f] = arr(p[f]).filter(x => str(x, len)).slice(0, n); };
         list('model', 4, 600); list('stems', 8, 60); list('bank', 16, 30); list('sc', 6, 80); list('boxes', 3, 30); if(p.low != null && !str(p.low, 160)) delete p.low; }
       if(p.kind === 'text'){ if(!arr(p.body).length || !arr(p.body).every(x => str(x, 900))) E.push(at + ' needs one or more paragraphs ("body").'); p.words = arr(p.words).filter(w => Array.isArray(w) && str(w[0], 40) && str(w[1], 120)).slice(0, 14); }
@@ -1066,6 +1294,10 @@ Page kinds (each page has "kind", "t" (title) and "strap" (one line for the chil
 - "rank": { "items": [["Slate writing", "Copying letters on a slate"], ["Drill", "Strict exercises in rows"]] } the child taps them in order; no right answer.
 - Any page may have "fin": "If you finish: …" for a child who finishes first. A "write" page may have "boxes": ["Then", "Both", "Now"] instead of one writing box.
 - "text": { "body": ["A paragraph to read."], "words": [["bleak", "cold, grey and miserable"]] } for reading; public-domain texts only.
+- "label": { "img": "castle", "bank": ["moat", "flag"], "pins": [ { "x": 53, "y": 17, "a": "flag" } ] } a picture with numbered pins (x and y are % across and down); the child taps a number, then its word; marked by the app. Pictures the app draws: castle, rocking-horse, dolls-house, tin-soldier, spinning-top, peg-doll, hoop; or "pic": "🏰".
+- "sort": { "bins": ["Rich", "Poor"], "items": [ { "t": "rocking horse", "img": "rocking-horse", "a": "Rich" }, { "t": "spinning top", "a": ["Rich", "Poor"] } ], "note": "A short fact box." } each card goes in a group; with "a" it is marked, without it is for talk.
+- "draw": { "canvases": ["Rich child", "Poor child"], "low": "Tired? Draw one.", "lv": { "Mild": { "task": "Draw both homes.", "bank": ["nursery"] }, "Spicy": { "task": "Write two sentences.", "frame": ["A rich child had ___."], "bank": ["servants"] }, "Hot": { "task": "What was the same?", "stems": ["Both children"], "box": true } } } one or two canvases to draw on, then a challenge the child chooses: "frame" lines with ___ gaps, "stems", a "bank" and a writing "box". Not marked.
+The lesson shape (any page): "watch": "what you model first", "together": "one shared question", "pad": true (a canvas on the page to model on and try on), "sc": ["I can …"] (success criteria the child ticks). Use these to give every page I do, we do, you do.
 
 Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a code block, so I can save it as a .json file.`;
 
