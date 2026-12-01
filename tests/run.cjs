@@ -2894,6 +2894,64 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.tabs === 'This week*,This month,All time|🥇test-998' && r.allTab === '🥇otter-482,🥈fern-201,🥉test-998|true' && r.empty, 'the Hall of Fame opens on this week, with tabs for this month and all time: ' + JSON.stringify([r.tabs, r.allTab, r.empty]));
     assert(r.add === 'this week|1|test-998', 'a new score is placed on this week’s board: ' + r.add);
   });
+  await test('Round 46: Pairs memory ladder and Battleships scores on the boards; Goodbye check-in, help hand counted, Today cards; a picture-led Today for EYFS', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
+    c.on('pageerror', e => errors.push('round 46: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabScores && window.FabBurrow && window.FabImpact); await c.waitForTimeout(400);
+    const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      const frame = async (g, k) => { showScreen('screen-' + g); for(let i = 0; i < 40; i++){ const f = document.querySelector('iframe[data-game="' + g + '"]'); if(f && f.contentWindow && f.contentWindow[k]) return f.contentWindow; await wait(100); } return null; };
+      /* Pairs: the ladder grows each level and scores remembering, not speed */
+      const W = await frame('pairs', 'PAIRS'), P = W.PAIRS, D = W.document;
+      out.sizes = P.LADDER.map(x => x.n).join(',') + '|' + P.ladderPts(1, 3, 0) + '|' + P.ladderPts(4, 6, 2) + '|' + P.ladderPts(2, 4, 9);
+      D.querySelector('#modes button:nth-child(2)').click(); out.note = !D.getElementById('ladderNote').classList.contains('hide') + '|' + D.getElementById('freeOpts').classList.contains('hide');
+      D.getElementById('playBtn').click(); await wait(80);
+      const solve = () => { const C = P.G.cards; for(let pr = 0; pr < C.length / 2; pr++){ const ix = C.map((x, i) => x.pair === pr ? i : -1).filter(i => i >= 0); ix.forEach(i => { C[i].done = true; }); P.G.found++; } P.finish(); };
+      out.l1 = P.G.cards.length; solve(); await wait(50); out.end1 = /Level 1 done/.test(D.getElementById('endTitle').textContent) + '|' + !D.getElementById('nextBtn').classList.contains('hide') + '|' + P.G.run;
+      D.getElementById('nextBtn').click(); await wait(80); out.l2 = P.G.cards.length + '|' + /Level 2 of 8/.test(D.getElementById('msg').textContent);
+      P.G.miss = 2; solve(); await wait(50); D.getElementById('saveBtn').click(); await wait(50);
+      out.saved = FabScores.best('pairs', 'test-998') + '|' + /Top this week/.test(D.getElementById('topList').textContent);
+      /* Battleships: a crew win scores; a harder sea scores more */
+      const BW = await frame('battleships2', 'BS'), BS = BW.BS; BS.G.mode = 'team'; BS.G.diff = 'medium'; BS.G.seas = [BS.newSea(7), BS.newSea(7)]; BS.G.seas[1].shots[0][0] = 1; BS.G.seas[1].shots[0][1] = 2;
+      out.bs = BS.seaScore(); BS.endGame(0); await wait(80); out.bsEnd = /points/.test(BW.document.getElementById('endSay').textContent) + '|' + FabScores.best('battleships', 'test-998');
+      showScreen('screen-scores'); await wait(250); out.hof = [...document.querySelectorAll('[data-hof]')].map(x => x.dataset.hof).join(',');
+      /* feedback loop 1: Goodbye check-in, once a day */
+      showScreen('screen-goodbye'); document.getElementById('byeNext').click(); await wait(80);
+      out.bye = document.querySelectorAll('[data-byefeel]').length + '|' + document.getElementById('byeCheck').hidden;
+      document.querySelector('[data-byefeel="proud"]').click(); await wait(50); out.bye2 = /Thank you/.test(document.getElementById('byeCheck').textContent);
+      document.getElementById('byeNext').click(); await wait(50); out.bye3 = !document.querySelector('[data-byefeel]');
+      /* feedback loop 2: the help hand counted, with where */
+      showScreen('screen-world'); await wait(50); FabClass.help(true); FabClass.help(false); showScreen('screen-hub');
+      out.help = FabImpact.summary('test-998').help;
+      /* feedback loop 3: a Today card per code on For staff */
+      showScreen('screen-staff'); await wait(300); const card = document.querySelector('.st-today');
+      out.today = card ? card.textContent.replace(/\s+/g, ' ').trim() : 'none'; out.col = /Help asked/.test(document.querySelector('.st-table thead').textContent);
+      return out; });
+    assert(r.sizes === '6,8,10,12,16,18,20,24|45|320|80' && r.note === 'true|true' && r.l1 === 6 && r.end1 === 'true|true|45' && r.l2 === '8|true' && r.saved === '145|true', 'Pairs memory ladder: more cards each level, points for remembering, saved to this week’s board: ' + JSON.stringify(r));
+    assert(r.bs === 720 && r.bsEnd === 'true|720' && r.hof === 'pinball,shuffleboard,invaders,pairs,battleships', 'Battleships: a crew win scores and goes to the Hall of Fame: ' + JSON.stringify([r.bs, r.bsEnd, r.hof]));
+    assert(r.bye === '7|false' && r.bye2 && r.bye3, 'Goodbye Circle: one tap, positive choices and Not today, once a day: ' + JSON.stringify([r.bye, r.bye2, r.bye3]));
+    assert(r.help === 1 && r.col && /test-998/.test(r.today) && /1 asked for help \(Fab Fox World\)/.test(r.today) && /😎 at goodbye/.test(r.today), 'help hand counted with its place, and a Today card per code: ' + JSON.stringify([r.help, r.col, r.today]));
+    /* a picture-led Today for an Explorers (EYFS) child */
+    const k = await browser.newContext(); const e = await k.newPage(); await e.setViewportSize({ width:1100, height:800 });
+    e.on('pageerror', x => errors.push('round 46 eyfs: ' + x.message));
+    await e.goto(base + '/index.html?learner=test-997&class=1&quiet=1'); await e.waitForFunction(() => window.FabBurrow);
+    const link = await e.evaluate(() => FabBurrow.linkFor('test-997', [], [], { cls:true, home:true, little:true, extras:[{ a:'eyfs:phonics', t:'', n:'', th:'', d:'' }, { a:'eyfs:drawing', t:'', n:'', th:'', d:'' }] }));
+    await e.goto(link); await e.waitForSelector('.bw-little', { timeout:8000 });
+    const L = await e.evaluate(async () => { const t = [...document.querySelectorAll('.bw-tile')]; const o = { n:t.length, words:t.map(x => x.querySelector('b').textContent).join(';'), say:document.querySelectorAll('[data-bwsay]').length, ticks:document.querySelectorAll('.bw-tile [data-bwxdone]').length, flights:!!document.getElementById('bwPaths') };
+      document.querySelector('.bw-tile [data-bwxdone]').click(); await new Promise(r => setTimeout(r, 300)); o.star = !!document.querySelector('.bw-tile.done .bw-tstar'); o.little = /little=1/.test(location.search); return o; });
+    await k.close(); await ctx.close();
+    /* a teacher-made booklet with a unit goes into that unit's folder; another can be moved in */
+    const fc = await browser.newContext(); const f = await fc.newPage(); f.on('pageerror', x => errors.push('round 46 folders: ' + x.message));
+    await f.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await f.waitForFunction(() => window.FabBooklets && window.FabTeach);
+    const fd = await f.evaluate(async () => { const r = FabBooklets.add({ t:'Castle labels', unit:'Castles', sub:'Topic', st:['ks1'], pages:[{ kind:'text', t:'Castles', strap:'Read', body:['A castle has a moat.'] }] });
+      const r2 = FabBooklets.add({ t:'Castle design', sub:'Topic', st:['ks1'], pages:[{ kind:'text', t:'Design', strap:'Draw', body:['Draw a castle.'] }] });
+      const before = FabBooklets.folders().filter(x => x.k === 'u-castles').map(x => x.books.length).join('');
+      FabTeach.open(); FabTeach.go('library'); await new Promise(res => setTimeout(res, 250)); document.querySelector('[data-tclib="' + r2.id + '"]').click(); await new Promise(res => setTimeout(res, 150));
+      document.getElementById('tcLibUnit').value = 'Castles'; document.getElementById('tcLibUnitGo').click(); await new Promise(res => setTimeout(res, 150));
+      return [r.ok, before, FabBooklets.inFolder('u-castles').length, !!document.querySelector('[data-tcfold="u-castles"]') || /Castle design/.test(document.body.textContent), /Castles/.test(FabBooklets.brief)].join('|'); });
+    await fc.close();
+    assert(fd === 'true|1|2|true|true', 'teacher-made booklets go into unit folders: ' + fd);
+    assert(L.n === 2 && L.words === 'Sound it out (phonics sounds);Let’s draw together' && L.say === 3 && L.ticks === 2 && !L.flights && L.star, 'EYFS: Today is big picture tiles with Listen buttons and a big tick: ' + JSON.stringify(L));
+  });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
     const r = await ap.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
