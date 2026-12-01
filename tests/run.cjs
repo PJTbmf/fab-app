@@ -2293,7 +2293,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.getElementById('tcStaff').click(); await wait(300); out.staff = on(); document.querySelector('#screen-staff .btn-back').click(); await wait(200); out.staffBack = on() + '|' + body().dataset.view;
       return out; });
     await tp.close();
-    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'Plan a week|Today’s session|Assign a task|Set tasks|Booklet library|View task progress|Assessment profiles|Print achievements|Flightpaths and lessons|Suggest a resource|My classes|Fab codes and class links|Look here: the teacher’s pointer|Teachers’ area' && t.assign === 'assign|Assign a task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in sections of drawn cards (Plan and teach, Children’s work and data, Resources and ideas, Admin): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
+    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'Plan a week|Today’s session|Assign a task|Set tasks|Booklet library|Tournaments|View task progress|Assessment profiles|Print achievements|Flightpaths and lessons|Suggest a resource|My classes|Fab codes and class links|Look here: the teacher’s pointer|Teachers’ area' && t.assign === 'assign|Assign a task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in sections of drawn cards (Plan and teach, Children’s work and data, Resources and ideas, Admin): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
     assert(/Type a Fab code/.test(t.none) && t.clsView === 'classes' && /Not a Fab code: sam/.test(t.bad) && /Adventurers ?2 children: test-501, test-502 · usually Lower KS2/.test(t.cls) && !/sam/i.test(t.cls.split('|')[1]) && t.backHome === 'screen-teach|home', 'a class is a name and Fab codes; a name is refused; Back returns to the four cards: ' + JSON.stringify([t.none, t.bad, t.cls, t.backHome]));
     assert(t.usual === 'Lower KS2|14|true' && t.ks1 === 12 && t.phonics === 'Phonics flightpath' && t.nothing && t.all === '19|true', 'flightpaths are sorted by subject and key stage, with the class’s usual stage first and never forced: ' + JSON.stringify([t.usual, t.ks1, t.phonics, t.nothing, t.all]));
     assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
@@ -2821,6 +2821,51 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.y4 === '4 of 4' && r.pad && r.y4e === 'conf,read,steps,write,write,exit', 'the Year 4 Challenge is marked kindly (975,310 and lxxvi are right) and has a working-out space: ' + JSON.stringify([r.y4, r.pad, r.y4e]));
     assert(r.big === 'true|18' && r.said === '0,4|true' && r.story === 'true|true' && r.count === '2 of 2|4' && r.wm > 10 && r.wmRex, 'Rex and the Duck: big sound cards ticked when said, story pages without read-aloud, give me and counting marked: ' + JSON.stringify([r.big, r.said, r.story, r.count, r.wm, r.wmRex]));
     assert(r.notes0 && /^true\|true\|(2[6-9]|3\d)(\.\d+)?\|on$/.test(r.carpet), 'the carpet view shows the page in big print without the answers, and turns the pointer on: ' + JSON.stringify([r.notes0, r.carpet]));
+  });
+  await test('Round 44: every Space Mission wave and Pinball level is harder than the last, a Shuffleboard level ladder, the Hall of Fame, and teacher tournaments', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
+    c.on('pageerror', e => errors.push('round 44: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabScores && window.FabTourney && window.FabTeach); await c.waitForTimeout(400);
+    const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, frame = async g => { showScreen('screen-' + g); for(let i = 0; i < 40; i++){ const f = document.querySelector('iframe[data-game="' + g + '"]'); if(f && f.contentWindow && (f.contentWindow.INV || f.contentWindow.PB || f.contentWindow.SB)) return f.contentWindow; await wait(100); } return null; };
+      /* Space Mission: each wave quicker, rainier and lower than the one before, up to wave 15; storm clouds from wave 4; harder questions */
+      const I = (await frame('invaders')).INV, T = [...Array(17).keys()].map(n => I.tune(n));
+      out.space = T.slice(1, 16).every((t, i) => t.every < T[i].every && t.step > T[i].step && t.drop > T[i].drop && t.rain > T[i].rain && t.top >= T[i].top) + '|' + (T[16].every === T[15].every) + '|' + (T[9].every < .6 * T[0].every) + '|' + T[3].storm + '|' + (T[9].storm > .3);
+      I.CFG.mode = 'times'; I.start(); const g = I.G(), tabs = w => { g.wave = w; const S = new Set(); for(let i = 0; i < 80; i++) S.add(I.newQ().text.split(' × ')[1].replace(' = ?', '')); return S.size; };
+      out.times = tabs(0) + '|' + tabs(3) + '|' + tabs(6); I.CFG.mode = 'bonds'; g.wave = 6; out.bonds = /= 100$/.test(I.newQ().text) + '|' + (g.wave = 0, /= 10$/.test(I.newQ().text)); I.CFG.mode = 'pop';
+      /* Pinball: levels make the ball faster and points worth more; a single-player game goes to the Hall of Fame */
+      const W = await frame('pinball'), P = W.PB; W.document.getElementById('playBtn').click(); await wait(200);
+      const g1 = P.grav(); P.addScore(100); P.levelUp('x'); P.levelUp('x'); const g3 = P.grav(); P.addScore(100); for(let i = 0; i < 12; i++) P.levelUp('x');
+      out.pin = (g3 > g1) + '|' + P.S.scores[0] + '|' + P.lvl() + '|' + (P.grav() / g1).toFixed(2) + '|' + /Level 10/.test(W.document.getElementById('balls').textContent);
+      P.S.scores[0] = 54321; P.gameOver(); await wait(150); out.pinEnd = /reached level 10/.test(W.document.getElementById('msg').textContent) + '|' + /new personal best/.test(W.document.getElementById('msg').textContent) + '|' + FabScores.best('pinball', 'test-998');
+      /* Shuffleboard: a ten-level ladder; zones shrink and move away, the target rises, a level not passed is tried again */
+      const SW = await frame('shuffleboard'), B = SW.SB, D = SW.document; D.querySelector('[data-m="ladder"]').click(); D.getElementById('playBtn').click(); await wait(150);
+      const span = () => { const Z = B.zones(); return Math.round(Z[2].y1 - Z[0].y0); }; const s1 = span(); B.setLevel(10); B.start(); await wait(80); const s10 = span();
+      out.ladder = s1 + '>' + s10 + '|' + B.target(1) + '..' + B.target(10) + '|' + /Level 10 · score 10 to pass/.test(D.getElementById('hint').textContent);
+      B.setLevel(2); B.start(); await wait(80); B.G.pucks = [{ x:200, y:100, own:0, out:false }]; B.G.shot = 4; B.finish(); await wait(80); out.fail = /So close!/.test(D.getElementById('msg').textContent) + '|' + /Try level 2 again/.test(D.getElementById('msg').textContent) + '|' + B.lvl;
+      B.start(); await wait(80); B.G.pucks = [100, 110, 120].map(y => ({ x:200, y, own:0, out:false })); B.G.shot = 4; B.finish(); await wait(80); out.pass = /Level 2 done!/.test(D.getElementById('msg').textContent) + '|' + B.lvl + '|' + FabScores.best('shuffleboard', 'test-998');
+      /* the Hall of Fame: each code's best once, top five, medals */
+      localStorage.setItem('fab-scores', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('fab-scores')), { invaders:[{ c:'otter-482', s:30, t:'2026-12-01' }, { c:'otter-482', s:25, t:'2026-12-01' }, { c:'fern-201', s:12, t:'2026-12-01' }] })));
+      showScreen('screen-games'); await wait(150); document.querySelector('#screen-games [data-go="screen-scores"]').click(); await wait(300);
+      out.hof = document.querySelector('.screen.active').id + '|' + [...document.querySelectorAll('[data-hof="invaders"] .hof-list li')].map(li => li.textContent.replace(/\s+/g, ' ').trim()).join(';') + '|' + /Your best: 54,321/.test(document.querySelector('[data-hof="pinball"]').textContent);
+      /* a teacher's tournament */
+      localStorage.setItem('fab-teach-classes', JSON.stringify([{ n:'Adventurers', codes:['otter-482', 'test-998', 'fern-201'] }]));
+      FabTeach.open(); FabTeach.go('tourney'); await wait(200); out.tile = !!FabTeach && document.querySelector('#tcTour h2').textContent;
+      const nm = document.getElementById('tuName'); nm.value = 'Pinball <b>Cup</b>'; nm.dispatchEvent(new Event('input')); document.getElementById('tuMake').click(); await wait(200);
+      const set = (cd, rd, v) => { const e = document.querySelector('.tu-in[data-tuc="' + cd + '"][data-tur="' + rd + '"]'); e.value = v; e.dispatchEvent(new Event('change')); };
+      set('otter-482', 0, '15000'); await wait(60); set('fern-201', 0, '9000'); await wait(60); set('fern-201', 1, '26000'); await wait(60);
+      out.table = [...document.querySelectorAll('.tu-table tbody tr')].map(tr => tr.textContent.replace(/\s+/g, ' ').trim()).join(' / ') + '|' + document.querySelector('#tcTour h2').textContent;
+      document.getElementById('tuFill').click(); await wait(150); out.fill = document.querySelector('.tu-in[data-tuc="test-998"][data-tur="0"]').value + '|' + /Filled in 1 score/.test(document.querySelector('#tcTour .learn-msg').textContent);
+      document.getElementById('tuCarpetOn').click(); await wait(150); out.carpet = !!document.getElementById('tuCarpet') + '|' + !document.querySelector('.tu-in') + '|' + localStorage.getItem('fab-pointer');
+      document.getElementById('tuCarpetOff').click(); await wait(100); document.getElementById('tuBack').click(); await wait(100);
+      [...document.querySelectorAll('#tuPlaces')].forEach(x => { x.checked = false; x.dispatchEvent(new Event('change')); }); document.getElementById('tuMake').click(); await wait(150);
+      out.noPlaces = !document.querySelector('.tu-place') + '|' + FabTourney.list().length;
+      return out; });
+    await ctx.close();
+    assert(r.space === 'true|true|true|0|true' && /^3\|5\|1[01]$/.test(r.times) && r.bonds === 'true|true', 'Space Mission: each wave is harder up to wave 15 (wave 10 about twice the pace of wave 1), storm clouds from wave 4, harder questions: ' + JSON.stringify([r.space, r.times, r.bonds]));
+    assert(/^true\|400\|10\|1\.42\|true$/.test(r.pin) && r.pinEnd === 'true|true|54321', 'Pinball: levels make the ball fall faster and points count more, up to level 10; the score goes to the Hall of Fame: ' + JSON.stringify([r.pin, r.pinEnd]));
+    assert(/^\d+>\d+\|4\.\.10\|true$/.test(r.ladder) && +r.ladder.split('>')[0] > +r.ladder.split('>')[1].split('|')[0] && r.fail === 'true|true|2' && r.pass === 'true|3|9', 'Shuffleboard: ten levels with smaller zones and a rising target; a level not passed is tried again: ' + JSON.stringify([r.ladder, r.fail, r.pass]));
+    assert(r.hof === 'screen-scores|🥇otter-48230 rainbows;🥈fern-20112 rainbows|true', 'the Hall of Fame shows each code’s best once, with medals: ' + r.hof);
+    assert(r.table === '🥇fern-201 ⭐ Personal best! 26,000 / 🥈otter-482 15,000 / –test-998|🏆 Pinball bCup/b' && r.fill === '54321|true' && r.carpet === 'true|true|on' && r.noPlaces === 'true|2', 'a tournament ranks by best round, celebrates personal bests, fills from this screen, shows big on the carpet, and can leave places off: ' + JSON.stringify([r.table, r.fill, r.carpet, r.noPlaces]));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
