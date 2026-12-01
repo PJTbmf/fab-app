@@ -880,12 +880,9 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       return `<button type="button" class="bk-opt bk-tickb ${on ? 'on' : ''}" data-k="${k}" data-v="1" aria-pressed="${on}"><b>${on ? '✓' : '○'}</b> ${h(x)}</button>`; }).join('')}</div>`;
   }
   /* a drawing space: colours, a rubber and "rub it all out". keep: the drawing is the child's work and is kept with their answers */
-  const PENS = [['#2B1A12', 'Black'], ['#E84432', 'Red'], ['#2F6DB5', 'Blue'], ['#437039', 'Green'], ['#8B5A2B', 'Brown'], ['#EF915E', 'Orange'], ['#ffffff', 'Rubber']];
+  /* 1 Dec (Patrick): My turn uses the Make More FAB Studio pad (artpad.js): its brushes, stamps, a picture or words, undo, paper */
   function canvasHTML(k, label, keep){
-    const pen = S.pen || PENS[0][0];
-    return `<div class="bk-cvwrap"><div class="bk-pens" role="group" aria-label="Pens">${PENS.map(([c, n]) => `<button type="button" class="bk-pen ${pen === c ? 'on' : ''}" data-cvpen="${c}" aria-label="${n}" aria-pressed="${pen === c}" title="${n}"><span style="background:${c}"></span>${n === 'Rubber' ? '🧽' : ''}</button>`).join('')}
-      <button type="button" class="btn small soft" data-cvclear="${h(k)}">Rub it all out</button></div>
-      <canvas class="bk-cv" data-cv="${h(k)}" ${keep ? 'data-keep="1"' : ''} width="900" height="520" aria-label="${h(label)}. Draw with a finger, a pen or the mouse."></canvas></div>`;
+    return `<div class="bk-ap" data-ap="${h(k)}" ${keep ? 'data-keep="1"' : ''} data-label="${h(label)}"></div>`;
   }
   function tryHTML(p, i){
     return `<div class="bk-card bk-try bk-seg"><div class="bk-trygrid ${p.sc ? '' : 'one'}"><div><h3>✏️ ${h(p.padT || 'Show me, then try it')}</h3>${canvasHTML('t' + i, p.padT || 'A space to show and try', false)}
@@ -925,18 +922,11 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       ${arr(p.sc).length ? `<div class="bk-card bk-seg">${scList(p, i)}</div>` : ''}`;
   }
   function cvWire(box){
-    box.querySelectorAll('canvas[data-cv]').forEach(cv => {
-      const k = cv.dataset.cv, keep = cv.dataset.keep === '1', ctx = cv.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const src = keep ? S.A[k] : S.pad[k]; if(src){ const im = new Image(); im.onload = () => { try{ ctx.drawImage(im, 0, 0, cv.width, cv.height); }catch(e){} }; im.src = src; }
-      let down = false; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-      cv.addEventListener('pointerdown', e => { down = true; try{ cv.setPointerCapture(e.pointerId); }catch(err){} const c = S.pen || PENS[0][0]; ctx.strokeStyle = c; ctx.lineWidth = c === '#ffffff' ? 30 : 6; const [x, y] = at(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + .1, y + .1); ctx.stroke(); e.preventDefault(); });
-      cv.addEventListener('pointermove', e => { if(!down) return; const [x, y] = at(e); ctx.lineTo(x, y); ctx.stroke(); });
-      const up = () => { if(!down) return; down = false; let url = ''; try{ url = cv.toDataURL('image/jpeg', .6); }catch(e){} if(!url) return; if(keep){ S.A[k] = url; save(); } else S.pad[k] = url; };
-      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+    box.querySelectorAll('[data-ap]').forEach(el => {
+      const k = el.dataset.ap, keep = el.dataset.keep === '1';
+      if(!window.FabArtPad){ el.innerHTML = '<p class="bk-soft">The drawing pad could not load. Use paper or the board.</p>'; return; }
+      FabArtPad.mount(el, { label:el.dataset.label, pics:PICS, load:keep ? S.A[k] : S.pad[k], onSave:url => { if(keep){ S.A[k] = url; save(); } else S.pad[k] = url; } });
     });
-    box.querySelectorAll('[data-cvclear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.cvclear; if(/^d/.test(k)){ delete S.A[k]; save(); } else delete S.pad[k]; snd('tick'); render(); }));
-    box.querySelectorAll('[data-cvpen]').forEach(b => b.addEventListener('click', () => { S.pen = b.dataset.cvpen; box.querySelectorAll('[data-cvpen]').forEach(x => { const on = x.dataset.cvpen === S.pen; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); snd('tick'); }));
     /* label: choose a number, then a word */
     box.querySelectorAll('[data-bklsel]').forEach(b => b.addEventListener('click', () => { S.lsel[S.i] = Number(b.dataset.bklsel); snd('tick'); render(); }));
     box.querySelectorAll('[data-bklw]').forEach(b => b.addEventListener('click', () => { const p = S.b.pages[S.i], n = labelSel(p, S.i), w = b.dataset.bklw;
