@@ -2844,7 +2844,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       B.setLevel(2); B.start(); await wait(80); B.G.pucks = [{ x:200, y:100, own:0, out:false }]; B.G.shot = 4; B.finish(); await wait(80); out.fail = /So close!/.test(D.getElementById('msg').textContent) + '|' + /Try level 2 again/.test(D.getElementById('msg').textContent) + '|' + B.lvl;
       B.start(); await wait(80); B.G.pucks = [100, 110, 120].map(y => ({ x:200, y, own:0, out:false })); B.G.shot = 4; B.finish(); await wait(80); out.pass = /Level 2 done!/.test(D.getElementById('msg').textContent) + '|' + B.lvl + '|' + FabScores.best('shuffleboard', 'test-998');
       /* the Hall of Fame: each code's best once, top five, medals */
-      localStorage.setItem('fab-scores', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('fab-scores')), { invaders:[{ c:'otter-482', s:30, t:'2026-12-01' }, { c:'otter-482', s:25, t:'2026-12-01' }, { c:'fern-201', s:12, t:'2026-12-01' }] })));
+      const td = FabScores.since('week');
+      localStorage.setItem('fab-scores', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('fab-scores')), { invaders:[{ c:'otter-482', s:30, t:td }, { c:'otter-482', s:25, t:td }, { c:'fern-201', s:12, t:td }] })));
       showScreen('screen-games'); await wait(150); document.querySelector('#screen-games [data-go="screen-scores"]').click(); await wait(300);
       out.hof = document.querySelector('.screen.active').id + '|' + [...document.querySelectorAll('[data-hof="invaders"] .hof-list li')].map(li => li.textContent.replace(/\s+/g, ' ').trim()).join(';') + '|' + /Your best: 54,321/.test(document.querySelector('[data-hof="pinball"]').textContent);
       /* a teacher's tournament */
@@ -2866,6 +2867,32 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/^\d+>\d+\|4\.\.10\|true$/.test(r.ladder) && +r.ladder.split('>')[0] > +r.ladder.split('>')[1].split('|')[0] && r.fail === 'true|true|2' && r.pass === 'true|3|9', 'Shuffleboard: ten levels with smaller zones and a rising target; a level not passed is tried again: ' + JSON.stringify([r.ladder, r.fail, r.pass]));
     assert(r.hof === 'screen-scores|🥇otter-48230 rainbows;🥈fern-20112 rainbows|true', 'the Hall of Fame shows each code’s best once, with medals: ' + r.hof);
     assert(r.table === '🥇fern-201 ⭐ Personal best! 26,000 / 🥈otter-482 15,000 / –test-998|🏆 Pinball bCup/b' && r.fill === '54321|true' && r.carpet === 'true|true|on' && r.noPlaces === 'true|2', 'a tournament ranks by best round, celebrates personal bests, fills from this screen, shows big on the carpet, and can leave places off: ' + JSON.stringify([r.table, r.fill, r.carpet, r.noPlaces]));
+  });
+  await test('Round 45: leaderboards for this week, this month and all time, with this week shown first', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
+    c.on('pageerror', e => errors.push('round 45: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabScores); await c.waitForTimeout(300);
+    const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, wk = FabScores.since('week'), mo = FabScores.since('month');
+      const day = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+      /* last week (but maybe this month), last year, and this week */
+      const lastWeek = day(wk, -2), old = '2025-06-01', n = new Date(), today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+      localStorage.setItem('fab-scores', JSON.stringify({ pinball:[{ c:'otter-482', s:90000, t:old }, { c:'fern-201', s:60000, t:lastWeek }, { c:'test-998', s:20000, t:today }] }));
+      const names = p => FabScores.board('pinball', 5, p).map(x => x.c).join(',');
+      out.week = names('week'); out.month = names('month'); out.all = names('all');
+      out.monthOk = lastWeek >= mo ? out.month === 'fern-201,test-998' : out.month === 'test-998';
+      out.mon = new Date(wk + 'T12:00:00').getDay() + '|' + mo.slice(8);
+      showScreen('screen-scores'); await wait(250);
+      const list = () => [...document.querySelectorAll('[data-hof="pinball"] .hof-list li')].map(li => li.textContent.replace(/\s+/g, '').match(/^\D*?[a-z]+-\d{3}/)[0]).join(',');
+      out.tabs = [...document.querySelectorAll('[data-hofp]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(',') + '|' + list();
+      document.querySelector('[data-hofp="all"]').click(); await wait(120); out.allTab = list() + '|' + /best scores ever/.test(document.querySelector('#hofBody').textContent);
+      document.querySelector('[data-hofp="week"]').click(); await wait(120); out.empty = /No scores this week yet/.test(document.querySelector('[data-hof="invaders"]').textContent);
+      /* a new game result is ranked against this week only */
+      const R = FabScores.add('pinball', 30000, { level:3 }); out.add = R.period + '|' + R.place + '|' + R.top.map(x => x.c).join(',');
+      return out; });
+    await ctx.close();
+    assert(r.week === 'test-998' && r.all === 'otter-482,fern-201,test-998' && r.monthOk && r.mon === '1|01', 'boards filter by this week (from Monday), this month (from the 1st) and all time: ' + JSON.stringify(r));
+    assert(r.tabs === 'This week*,This month,All time|🥇test-998' && r.allTab === '🥇otter-482,🥈fern-201,🥉test-998|true' && r.empty, 'the Hall of Fame opens on this week, with tabs for this month and all time: ' + JSON.stringify([r.tabs, r.allTab, r.empty]));
+    assert(r.add === 'this week|1|test-998', 'a new score is placed on this week’s board: ' + r.add);
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
