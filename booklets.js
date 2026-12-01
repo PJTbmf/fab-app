@@ -6,7 +6,7 @@
      - a short run of PAGES, each a different kind of thinking (rate your confidence, watch a model then try its twin, quick questions,
        a hinge question, spot the mistake, choose your challenge, always-sometimes-never, an exit ticket);
      - never marked in front of the child: no ticks, no crosses, no timer, no score. The child answers and moves on;
-     - read by the TEACHER afterwards (Teachers' area, View task progress): confidence before and after, which hinge letter was chosen and
+     - read by the TEACHER afterwards (Teachers' area, Work (in the Teachers’ area)): confidence before and after, which hinge letter was chosen and
        the misconception that letter points to, and draft next steps. That is the assessment for learning.
    Two booklets are rebuilt as pages in the app (the Four Operations Check-Ins). The others are listed in the library with their pages, so
    one part can be set as a task and opened on the board from the teacher's own files, until BMF decides the files can sit in the app.
@@ -158,7 +158,7 @@
   const CAROL = { id:'christmas-carol-y34', t:'A Christmas Carol: Meet Scrooge (sessions 1 and 2)', short:'A Christmas Carol: Meet Scrooge', sub:'English', st:['lks2'], app:true, time:'Two English sessions of about 25 minutes',
     about:'The first two of twelve sessions on A Christmas Carol for Year 3/4. Each session has a warm start, a short piece of Dickens’s own words with a word bank, questions at three levels that the child chooses, a short piece of writing with starters and a checklist, and a clear place to stop. The 12-session outline is in the teacher notes.',
     care:'These two sessions stay with Scrooge and his nephew. The famous opening line about Marley is left out of the child’s text. Later sessions meet ghosts, a lonely childhood and Tiny Tim’s illness: the outline flags each one and gives a gentler path.',
-    notes:['Session 1 is pages 1 to 5 and session 2 is pages 6 to 10. Each session ends on a page that says it is a good place to stop.', 'Read the text aloud first (I do), read it again together (we do), then let each child choose their questions (you do). “Read it to me” reads the page for a child working alone.', 'The three question levels are Find it (facts in the text), Think about it (working things out) and Dig deeper (why Dickens wrote it that way). Any level is a good choice; children can change level.', 'Writing is never marked by the app. You read it under View task progress, with the checklist the child ticked.'],
+    notes:['Session 1 is pages 1 to 5 and session 2 is pages 6 to 10. Each session ends on a page that says it is a good place to stop.', 'Read the text aloud first (I do), read it again together (we do), then let each child choose their questions (you do). “Read it to me” reads the page for a child working alone.', 'The three question levels are Find it (facts in the text), Think about it (working things out) and Dig deeper (why Dickens wrote it that way). Any level is a good choice; children can change level.', 'Writing is never marked by the app. You read it under Work (in the Teachers’ area), with the checklist the child ticked.'],
     run:{ head:['Page', 'What it is', 'What to look for'], rows:[
       ['1', 'Confidence before', 'A child who marks 1 or 2 for reading an old story: read every extract aloud to them'],
       ['2', 'Old words before we read', 'Counting-house, clerk and humbug are needed for both sessions'],
@@ -298,7 +298,7 @@
   /* ---------- Victorian Schools (Adventurers): the teacher's two-page history sheet, rebuilt as pages in the app ---------- */
   const VSCHOOL = { id:'victorian-schools-app', t:'Victorian Schools: what was it like to go to school? (in the app)', short:'Victorian Schools', sub:'Topic', st:['lks2'], app:true, time:'About 25 minutes',
     about:'History, two parts. A starter ranking six things from a Victorian school day, who went to school and when, then classroom facts with a same-or-different chart and sentences at three levels. Goes with the Victorians Explorer World, which has a same-but-different chart of a school day.',
-    notes:['The ranking has no right answer: it is for talk. “Talk about it” on page 2 is for you to lead.', 'The sentences at three levels are open: you read them under View task progress.'],
+    notes:['The ranking has no right answer: it is for talk. “Talk about it” on page 2 is for you to lead.', 'The sentences at three levels are open: you read them under Work (in the Teachers’ area).'],
     pages:[
       { kind:'rank', t:'A Victorian school day', strap:'Tap them in order: the one you would enjoy least first, the one you would enjoy most last.', items:[['Slate writing', 'Copying letters and words with chalk on a small slate board.'], ['Washing clothes', 'Girls learned to wash clothes, while boys did woodwork or drawing.'], ['Nature drawing', 'Carefully drawing leaves, flowers and other things from nature.'], ['Arithmetic', 'Counting with an abacus and chanting times tables out loud.'], ['Drill', 'Strict exercises, standing in neat rows and moving all together.'], ['Poems and prayers', 'Learning poems and prayers off by heart, word for word.']] },
       { kind:'read', t:'Who went to school?', strap:'Read how it changed during Queen Victoria’s time.', body:['Early Victorian times: only children from richer families could afford school. Many poor children worked instead.', 'Middle Victorian times: new laws helped more children learn. Ragged Schools were set up for poorer children.', '1880: a new law said all children aged 5 to 10 had to go to school.'],
@@ -470,7 +470,7 @@
   const QS = 'Quick start', CH = 'Challenge', SR = 'Stretch';
   const Y4M = { id:'y4-challenge-maths', folder:'year4', t:'Year 4 Challenge: maths', short:'Year 4 Challenge: maths', sub:'Maths', st:['lks2'], app:true, time:'One or more sessions: go as far as you like',
     about:'Five maths pages, each with a Quick start, a Challenge and a Stretch: place value, rounding and Roman numerals; missing digits and factors; fractions and decimals; area and perimeter; logic puzzles. Stretch boxes go beyond Year 4 (Year 5/6 reasoning). Each box is a natural stopping point, and the maths ends with a planned break.',
-    notes:['Ask “How do you know?” and “Can you prove it another way?” more than checking answers.', 'Open questions (investigations, “prove it”) are for you to read under View task progress.'],
+    notes:['Ask “How do you know?” and “Can you prove it another way?” more than checking answers.', 'Open questions (investigations, “prove it”) are for you to read under Work (in the Teachers’ area).'],
     pages:[
       { kind:'conf', k:'c1', t:'How confident do you feel?', strap:'There are no wrong answers. Tap a number for each line.', rows:['Place value and Roman numerals', 'Multiplying and factors', 'Fractions and decimals', 'Area and perimeter', 'Logic puzzles'] },
       { kind:'steps', t:'Number Detective', strap:'Your digit cards: 3 7 0 5 9 1. Use each card once.', s:'Place value', parts:[
@@ -525,7 +525,7 @@
      picture-led pages. Two booklets in one folder: reading and counting. Reading pages have no read-aloud button: the child decodes. ---------- */
   const REXR = { id:'rex-duck-reading', folder:'rexduck', t:'Rex and the Duck: sounds, words and the story', short:'Rex and the Duck: reading', sub:'Phonics', st:['eyfs', 'ks1'], app:true, big:true, time:'A short reading session, or a few minutes a day for a week',
     about:'Warm-up cards (say the sounds, tricky words, read sentences), then Weekly Reader 2, “Rex and the Duck”, a short decodable story to read three times, and three picture questions.',
-    notes:['The sound and word cards are not marked: tap each one when the child says it. You read the ticks under View task progress.', 'Read the story three times across the week: first for the words, then for fluency, then for expression.', 'There is no “Read it to me” on the reading pages, on purpose: the child decodes.'],
+    notes:['The sound and word cards are not marked: tap each one when the child says it. You read the ticks under Work (in the Teachers’ area).', 'Read the story three times across the week: first for the words, then for fluency, then for expression.', 'There is no “Read it to me” on the reading pages, on purpose: the child decodes.'],
     pages:[
       { kind:'sounds', t:'Sound Spotter', strap:'Say the sound. Tap it when you have said it.', groups:[['', ['sh', 'ck', 'qu', 's', 'a', 't', 'p', 'i', 'n', 'm', 'd', 'g', 'o', 'e', 'u', 'r', 'h', 'b']]] },
       { kind:'sounds', t:'Tricky Words', strap:'Read the word. Can you spot the tricky bit?', groups:[['New this week', ['to', 'no', 'I']], ['Words we know', ['go', 'the', 'is', 'and']]] },
@@ -553,7 +553,7 @@
 
   /* ---------- Week 5 try-out (1 Dec): three resources Patrick made with Claude, rebuilt as app pages with the lesson shape.
      Drafts for a teacher to check: the label answers and the rich/poor answers are BMF's reading of the sheets. ---------- */
-  const CASTLE = { id:'castle-defend', folder:'week5', t:'Defend the Castle! (Voyagers, castles, week 5)', short:'Defend the Castle!', sub:'Topic', st:['ks1'], app:true, time:'About 20 minutes',
+  const CASTLE = { id:'castle-defend', folder:'castles', t:'Defend the Castle! (Voyagers)', short:'Defend the Castle!', sub:'Topic', st:['ks1'], app:true, time:'About 20 minutes',
     about:'History (castles), two pages for Voyagers. Label the parts of a castle from a word bank, then design a castle that keeps everyone safe, at Mild, Spicy or Hot.',
     notes:['Model on the canvas: draw a simple castle and say each part as you add it.', 'The labels are marked by the app; the design and the sentence are for you to read.'],
     pages:[
@@ -572,7 +572,7 @@
           Hot:{ task:'Finish the sentence.', frame:['The moat keeps the castle safe because ___.'], bank:['enemies', 'water', 'cannot', 'swim', 'across', 'walls'] } },
         sc:['My castle has a moat and a drawbridge', 'I added labels', 'I can explain how one defence works'] }
     ] };
-  const TOYBOX = { id:'victorian-toy-box', folder:'week5', t:'Victorian Toy Box (Adventurers, Victorians lesson 4)', short:'Victorian Toy Box', sub:'Topic', st:['lks2'], app:true, time:'About 25 minutes',
+  const TOYBOX = { id:'victorian-toy-box', folder:'victorians', t:'Victorian Toy Box (Adventurers, lesson 4)', short:'Victorian Toy Box', sub:'Topic', st:['lks2'], app:true, time:'About 25 minutes',
     about:'History (Victorians), two pages for Adventurers. Sort six Victorian toys: rich child or poor child? Then draw and write about a rich child and a poor child, at Mild, Spicy or Hot.',
     notes:['Some toys were played with by both: the spinning top is accepted as either. Ask “What is it made of? Who could make one at home?”', 'Keep talk about poverty matter-of-fact and kind: both groups of children played, had families and enjoyed Christmas.'],
     pages:[
@@ -591,7 +591,7 @@
           Hot:{ task:'What was the same for both children? Use both or because.', stems:['Both children', 'They were the same because'], box:true } },
         sc:['I drew both homes', 'I added labels', 'I used a fact from today'] }
     ] };
-  const MIDWINTER = { id:'bleak-midwinter', folder:'week5', t:'In the Bleak Midwinter (Adventurers and Pioneers, weekly text, week 5)', short:'In the Bleak Midwinter', sub:'English', st:['lks2', 'uks2'], app:true, time:'About 25 minutes',
+  const MIDWINTER = { id:'bleak-midwinter', folder:'winter', t:'In the Bleak Midwinter (Adventurers and Pioneers)', short:'In the Bleak Midwinter', sub:'English', st:['lks2', 'uks2'], app:true, time:'About 25 minutes',
     about:'The weekly text: verse 1 of Christina Rossetti’s poem (1872, public domain). Read it, find the cold words, questions at Mild, Spicy and Hot, then draw the scene or write a winter verse in the same pattern.',
     notes:['Adventurers mostly draw; Pioneers write the verse. Both are offered on the same page.', 'Mild questions are marked (iron; a stone). Spicy and Hot are for you to read.'],
     pages:[
@@ -614,15 +614,16 @@
     ] };
   /* ---------- folders: a unit or a set of booklets that belong together, so they sit in one place in the library ---------- */
   const FOLDERS = {
-    carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in six booklets of two sessions each. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
-    victorians:{ n:'The Victorians', e:'🎩', sub:'Topic', about:'History pages for the Victorians theme: Victorian Schools (Adventurers) and Victorian Children at Work (Pioneers). They go with A Christmas Carol and the Victorians Explorer World.',
+    carol:{ n:'A Christmas Carol', e:'🎄', sub:'English', area:'English', about:'A 12-session English unit for Year 3/4 (Adventurers), about two sessions a week for a half term, in six booklets of two sessions each. Dickens’s own words, cut down, with questions at three levels and a piece of writing to keep from every session.' },
+    victorians:{ n:'The Victorians', e:'🎩', sub:'Topic', area:'History', about:'History lessons for the Victorians theme: Victorian Schools (Adventurers), the Victorian Toy Box (Adventurers) and Victorian Children at Work (Pioneers). They go with A Christmas Carol and the Victorians Explorer World.',
       school:'This half term our group has been learning about the Victorians in history: what school was like for Victorian children and how it compares with school today, the hard jobs many poor children did, and the laws that changed things (the Factory Act 1833, the Mines Act 1842 and the Education Act 1880). Children have compared then and now, and explained their ideas using facts.' },
-    year4:{ n:'Year 4 Challenge', e:'🏔️', sub:['Maths', 'English'], about:'A challenge booklet for Year 4 in two parts: maths (place value, Roman numerals, factors, fractions and decimals, area and perimeter, logic) and English (Dickens’s foggy street, grammar and a writer’s challenge). Every page has a Quick start, a Challenge and a Stretch.' },
-    week5:{ n:'Week 5 try-out: the new lesson shape', e:'🧪', sub:['Topic', 'English'], about:'Three of this week’s resources made with Claude, rebuilt as app pages to try the booklet model: Watch me, Let’s do it together and My turn, a canvas on the page to model and try on, and success criteria to tick. New page types: label a picture, sort cards, draw with Mild, Spicy and Hot. Drafts for a teacher to check.' },
-    rexduck:{ n:'Rex and the Duck', e:'🦆', sub:['Phonics', 'Maths'], about:'For EYFS and Year 1: warm-up cards, Weekly Reader 2 and maths cards, with Rex the dog and a duck. Big, picture-led pages.' }
+    year4:{ n:'Year 4 Challenge', e:'🏔️', sub:['Maths', 'English'], area:'Maths and English', about:'A challenge booklet for Year 4 in two parts: maths (place value, Roman numerals, factors, fractions and decimals, area and perimeter, logic) and English (Dickens’s foggy street, grammar and a writer’s challenge). Every page has a Quick start, a Challenge and a Stretch.' },
+    castles:{ n:'Castles', e:'🏰', sub:'Topic', area:'History', about:'History for Voyagers (Year 1/2): what made a castle safe. Label the parts of a castle, then design a castle defence at Mild, Spicy or Hot.' },
+    winter:{ n:'Winter poems', e:'❄️', sub:'English', area:'English', about:'Poetry for Adventurers and Pioneers: In the Bleak Midwinter (Christina Rossetti, 1872). Read it aloud, find the cold words, then draw the scene or write a winter verse in the same pattern.' },
+    rexduck:{ n:'Rex and the Duck', e:'🦆', sub:['Phonics', 'Maths'], area:'Early Years and Year 1', about:'For EYFS and Year 1: warm-up cards, Weekly Reader 2 and maths cards, with Rex the dog and a duck. Big, picture-led pages.' }
   };
   [CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6].forEach(b => { b.folder = 'carol'; }); VSCHOOL.folder = 'victorians'; VWORK.folder = 'victorians';
-  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, VWORK, Y4M, Y4E, REXR, REXC, CASTLE, TOYBOX, MIDWINTER,
+  const LIB = [Y34, Y56, CAROL, CAROL2, CAROL3, CAROL4, CAROL5, CAROL6, VSCHOOL, TOYBOX, VWORK, Y4M, Y4E, REXR, REXC, CASTLE, MIDWINTER,
     TOOLKIT,
   ];
   /* booklets a teacher has added in this browser, or that arrived in a child's link (made with Claude from the booklet brief) */
@@ -874,7 +875,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     return `${p.watch ? `<div class="bk-card bk-part w bk-seg"><h3>👀 ${W}</h3>${sayBtn(p.watch)}<p class="bk-say">${h(p.watch)}</p>${p.pad ? '<p class="bk-soft">Your teacher shows you on the canvas below.</p>' : ''}</div>` : ''}
       ${p.together ? `<div class="bk-card bk-part g bk-seg"><h3>🤝 ${G}</h3>${sayBtn(p.together)}<p class="bk-say">${h(p.together)}</p></div>` : ''}`;
   }
-  /* success criteria: the child ticks them; the teacher reads them under View task progress */
+  /* success criteria: the child ticks them; the teacher reads them under Work (in the Teachers’ area) */
   function scList(p, i){
     return `<div class="bk-scbox"><h3>✅ Success criteria</h3><p class="bk-soft">Tick each one when you have done it.</p>${p.sc.map((x, n) => { const k = 'c' + i + '.' + n, on = S.A[k] === '1';
       return `<button type="button" class="bk-opt bk-tickb ${on ? 'on' : ''}" data-k="${k}" data-v="1" aria-pressed="${on}"><b>${on ? '✓' : '○'}</b> ${h(x)}</button>`; }).join('')}</div>`;
@@ -978,11 +979,11 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     else if(p.kind === 'read') extra = `<p>Answers: ${Object.keys(p.lv || {}).map(L => '<b>' + h(L) + '</b> ' + p.lv[L].map(q => q.a != null ? h(String(q.a)) : '(for you to read)').join(' · ')).join(' | ')}</p>`;
     else if(p.kind === 'label') extra = `<p>Answers: ${p.pins.map((pn, n) => (n + 1) + ' <b>' + h(pn.a) + '</b>').join(' · ')}</p>`;
     else if(p.kind === 'sort') extra = `<p>${p.items.map(it => h(it.t) + (it.a != null ? ': <b>' + h([].concat(it.a).join(' or ')) + '</b>' : ': for talk')).join(' · ')}</p>`;
-    else if(p.kind === 'draw') extra = '<p>The drawings, the gap-fills and the writing are for you to read under View task progress. The app does not mark them.</p>';
+    else if(p.kind === 'draw') extra = '<p>The drawings, the gap-fills and the writing are for you to read under Work (in the Teachers’ area). The app does not mark them.</p>';
     if(p.watch || p.together) extra = `<p><b>Lesson shape:</b> ${p.watch ? 'Watch me (you model' + (p.pad ? ' on the canvas' : '') + '), ' : ''}${p.together ? 'Let’s do it together, ' : ''}then My turn.${arr(p.sc).length ? ' The success criteria are ticked by the child.' : ''}</p>` + extra;
-    if(p.kind === 'write') extra = '<p>The writing and the ticked checklist are for you to read, under View task progress. The app does not mark writing.</p>';
+    if(p.kind === 'write') extra = '<p>The writing and the ticked checklist are for you to read, under Work (in the Teachers’ area). The app does not mark writing.</p>';
     if(i === 0) extra += (p.kind !== 'steps' && S.b.notes ? S.b.notes.map(x => `<p>${h(x)}</p>`).join('') : '') + unitHTML(S.b) + notesHTML(S.b);
-    return `<details class="bk-tnote"><summary>For the teacher: this page</summary>${row ? `<p>${row.slice(1).map((c, k) => `<b>${h(r.head[k + 1].replace(/…$/, ''))}:</b> ${h(c)}`).join(' · ')}</p>` : ''}${extra}<p>Nothing on these pages is marked in front of the child. Their answers are read in the Teachers’ area, under View task progress.</p></details>`;
+    return `<details class="bk-tnote"><summary>For the teacher: this page</summary>${row ? `<p>${row.slice(1).map((c, k) => `<b>${h(r.head[k + 1].replace(/…$/, ''))}:</b> ${h(c)}`).join(' · ')}</p>` : ''}${extra}<p>Nothing on these pages is marked in front of the child. Their answers are read in the Teachers’ area, under Work (in the Teachers’ area).</p></details>`;
   }
   function render(){
     const box = document.getElementById('bookletBody'); if(!box || !S.b) return;
@@ -1169,6 +1170,63 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   /* an assessment profile for one Fab code: every booklet on this device, strand by strand, with a draft next step */
   const NEXTFOR = { Adding:'maths-flightpath-addition-subtraction', Subtracting:'maths-flightpath-addition-subtraction', Multiplying:'maths-flightpath-multiplication-division', Dividing:'maths-flightpath-multiplication-division',
     Counting:'maths-flightpath-place-value', 'Number bonds to 10':'maths-flightpath-addition-subtraction', 'Counting on':'maths-flightpath-addition-subtraction', 'Counting back':'maths-flightpath-addition-subtraction', 'Part-whole':'maths-flightpath-addition-subtraction', 'Counting up':'maths-flightpath-addition-subtraction' };
+
+  /* ---------- 1 Dec (Patrick): the app quietly notices patterns in a child's own writing ----------
+     "if a child makes consistent spelling errors of belive instead of believe or if they cannot punctuate a fronted adverbial, this
+     would begin to create an assessment profile and better support the school and family by providing forensic information."
+     Read from every typed answer in every lesson on this device. Teacher only; never shown to the child. Each pattern keeps its
+     examples, so the teacher can judge it: these are signs for a teacher's check, not marks. */
+  const MISS = { belive:'believe', beleive:'believe', recieve:'receive', becuase:'because', becase:'because', becos:'because', beacuse:'because', bcause:'because', wich:'which', whitch:'which', freind:'friend', frend:'friend',
+    thier:'their', untill:'until', definately:'definitely', definatly:'definitely', alot:'a lot', peice:'piece', wierd:'weird', goverment:'government', seperate:'separate', seperately:'separately', tommorow:'tomorrow', tomorow:'tomorrow',
+    begining:'beginning', suprise:'surprise', surprize:'surprise', intresting:'interesting', diffrent:'different', diferent:'different', libary:'library', probly:'probably', probaly:'probably', realy:'really', sudenly:'suddenly', suddenley:'suddenly',
+    finaly:'finally', beautifull:'beautiful', beutiful:'beautiful', butiful:'beautiful', carefull:'careful', wen:'when', wos:'was', woz:'was', sed:'said', siad:'said', thay:'they', whent:'went', becaus:'because', wer:'were', wher:'where',
+    peple:'people', poeple:'people', pepole:'people', coud:'could', woud:'would', shoud:'should', favorite:'favourite', favrite:'favourite', fevourite:'favourite', grammer:'grammar', calender:'calendar', caugth:'caught',
+    hight:'height', heigth:'height', imediately:'immediately', immediatly:'immediately', neccessary:'necessary', necesary:'necessary', occured:'occurred', embarass:'embarrass', enviroment:'environment', rythm:'rhythm',
+    stomache:'stomach', vegtable:'vegetable', choclate:'chocolate', chocolat:'chocolate', diffrently:'differently', actualy:'actually', usualy:'usually', specialy:'especially', thru:'through',
+    brokan:'broken', climed:'climbed', wached:'watched', stoped:'stopped', runing:'running', swiming:'swimming', hopeing:'hoping', makeing:'making', moveing:'moving', happend:'happened', tryed:'tried', cryed:'cried', babys:'babies' };
+  const STATUTORY = ('accident accidentally actual actually address answer appear arrive believe bicycle breath breathe build busy business calendar caught centre century certain circle complete consider continue decide describe different difficult disappear early earth eight eighth enough exercise experience experiment extreme famous favourite february forward forwards fruit grammar group guard guide heard heart height history imagine increase important interest island knowledge learn length library material medicine mention minute natural naughty notice occasion occasionally often opposite ordinary particular peculiar perhaps popular position possess possession possible potatoes pressure probably promise purpose quarter question recent regular reign remember sentence separate special straight strange strength suppose surprise therefore though although thought through various weight woman women '
+    + 'accommodate accompany according achieve aggressive amateur ancient apparent appreciate attached available average awkward bargain bruise category cemetery committee communicate community competition conscience conscious controversy convenience correspond criticise curiosity definite desperate determined develop dictionary disastrous embarrass environment equipment especially exaggerate excellent existence explanation familiar foreign forty frequently government guarantee harass hindrance identity immediate immediately individual interfere interrupt language leisure lightning marvellous mischievous muscle necessary neighbour nuisance occupy occur opportunity parliament persuade physical prejudice privilege profession programme pronunciation queue recognise recommend relevant restaurant rhyme rhythm sacrifice secretary shoulder signature sincere sincerely soldier stomach sufficient suggest symbol system temperature thorough twelfth variety vegetable vehicle yacht '
+    + 'because friend people beautiful really until suddenly finally tomorrow interesting usually different everybody something').split(' ').filter(Boolean);
+  const STAT = new Set(STATUTORY);
+  const OPEN_SUB = new Set('after before when while as although though if since until once during in on at under over through without across behind beneath inside outside near later soon meanwhile eventually afterwards earlier yesterday tomorrow outside lastly next first'.split(' '));
+  const lev = (a, b) => { if(Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length:b.length + 1 }, (x, i) => i); for(let i = 1; i <= a.length; i++){ let pr = d[0]; d[0] = i; for(let j = 1; j <= b.length; j++){ const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
+  function textsOf(code){
+    const out = []; known(code).forEach(x => { const A = x.d.a || {}; Object.keys(A).forEach(k => { const v = A[k]; if(typeof v !== 'string' || /^data:/.test(v) || v.length < 3 || !/[a-z]/i.test(v)) return;
+      if(/\.lv$|^c\d+\./.test(k)) return; out.push({ t:v, from:x.b.short || x.b.t }); }); });
+    return out;
+  }
+  function signs(code){
+    const T = textsOf(code), sp = {}, pu = {}; let words = 0, pieces = 0;
+    const addP = (k, what, ex, from) => { const r = pu[k] = pu[k] || { what, n:0, ex:[] }; r.n++; if(r.ex.length < 3) r.ex.push({ t:ex.slice(0, 120), from }); };
+    T.forEach(({ t, from }) => {
+      const W = t.match(/[A-Za-z’']+/g) || []; words += W.length; if(W.length >= 4) pieces++;
+      W.forEach(w0 => { const w = w0.toLowerCase().replace(/[’']/g, ''); if(w.length < 3) return; let right = MISS[w];
+        if(!right && w.length >= 7 && !STAT.has(w) && !/(ed|ing|s|ly|er|est)$/.test(w)){ const t2 = STATUTORY.find(z => z[0] === w[0] && lev(w, z) <= (z.length >= 10 ? 2 : 1)); if(t2) right = t2; }
+        /* the same with an ending: apeared → appeared, belived → believed (but not centred, which is centre + d) */
+        if(!right){ const m = /^(.{4,}?)(ed|ing|s|ly)$/.exec(w); const mm = m && (MISS[m[1]] || MISS[m[1] + 'e']); if(mm && /^[a-z]+$/.test(mm)) right = mm + (m[2] === 'ed' ? (/e$/.test(mm) ? 'd' : 'ed') : m[2] === 'ing' ? '' : m[2]); if(mm && m[2] === 'ing') right = (/e$/.test(mm) ? mm.slice(0, -1) : mm) + 'ing';
+          if(!right && m && m[1].length >= 5 && !STAT.has(m[1]) && !STAT.has(w)){ const t3 = STATUTORY.find(z => z[0] === w[0] && w.indexOf(z) !== 0 && z.indexOf(m[1]) !== 0 && lev(m[1], z) === 1); if(t3) right = t3 + (m[2] === 'ed' ? (/e$/.test(t3) ? 'd' : 'ed') : m[2] === 'ing' ? '' : m[2]); if(t3 && m[2] === 'ing') right = (/e$/.test(t3) ? t3.slice(0, -1) : t3) + 'ing'; } }
+        if(right){ const r = sp[right] = sp[right] || { right, wrote:{}, n:0, from:new Set() }; r.n++; r.wrote[w] = (r.wrote[w] || 0) + 1; r.from.add(from); } });
+      if(W.length < 4) return;
+      /* sentences: capitals, I, fronted adverbials with no comma */
+      const S = t.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => (x.match(/[A-Za-z]+/g) || []).length >= 3);
+      S.forEach(x => { const first = (x.match(/[A-Za-z’']+/) || [''])[0], fw = first.toLowerCase();
+        if(/^[a-z]/.test(x)) addP('cap', 'A sentence starts without a capital letter', x, from);
+        if(/(^|\s)i(\s|’|'|$)/.test(x)) addP('i', 'Writes “i” for “I”', x, from);
+        const nW = (x.match(/[A-Za-z’']+/g) || []).length, head = x.split(/\s+/).slice(0, 9).join(' ');
+        if(nW >= 6 && !/\?$/.test(x) && (OPEN_SUB.has(fw) || (/ly$/.test(fw) && fw.length >= 6 && fw !== 'only' && fw !== 'family')) && head.indexOf(',') < 0) addP('fa', 'A fronted adverbial with no comma after it', x, from); });
+      if(W.length >= 25 && !/[.!?]/.test(t)) addP('stop', 'A long piece with no full stops', t, from);
+    });
+    const spelling = Object.keys(sp).map(k => ({ right:k, n:sp[k].n, wrote:Object.keys(sp[k].wrote), from:[...sp[k].from] })).sort((a, b) => b.n - a.n);
+    const punct = Object.keys(pu).map(k => Object.assign({ k }, pu[k])).sort((a, b) => b.n - a.n);
+    return { code, words, pieces, spelling, punct, thin:words < 80 };
+  }
+  /* a short note for the school and family, in plain words: the teacher reads and edits it before sending */
+  function signsNote(sg){
+    const L = [];
+    if(sg.spelling.length) L.push('Spelling to practise: ' + sg.spelling.slice(0, 8).map(x => x.right + (x.n > 1 ? ' (seen ' + x.n + ' times)' : '')).join(', ') + '.');
+    sg.punct.slice(0, 4).forEach(x => L.push(x.what + (x.n > 1 ? ' (seen ' + x.n + ' times)' : '') + '.'));
+    return L.length ? 'From the work in BMF’s Virtual School so far (' + sg.words + ' words of writing):\n' + L.map(x => '• ' + x).join('\n') + '\nThese are things to practise next, noticed in the child’s own writing.' : '';
+  }
   function profile(code){
     const rows = {}, books = [];
     known(code).forEach(x => { const m = mark(x.b, x.d.a), sub = [].concat(x.b.sub || '')[0] || 'Other';
@@ -1344,6 +1402,6 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
     document.head.appendChild(st); return true;
   }
   fromHash();
-  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
+  window.FabBooklets = { all, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, signs, signsNote, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

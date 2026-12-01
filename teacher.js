@@ -7,7 +7,7 @@
    What it is: a landing page of four cards for teachers, opened from the app's landing page.
      - Assign a task: who for, what kind (booklet, flightpath, topic, activity, challenge, well done), then subject and key stage, then
        a short list of cards to pick from. One link per child; a class link ADDS to what a child already has.
-     - View task progress: what this device holds for each Fab code, task by task.
+     - Work: what this device holds for each Fab code, task by task.
      - Suggest a resource: a short form into an ideas bank kept in this browser, which can be emailed or downloaded as a spreadsheet.
      - Print achievements: a certificate for anything earned, or in the teacher's own words.
      - My classes: named groups of Fab codes (Explorers, Voyagers, Adventurers, Pioneers), kept in this browser only.
@@ -71,7 +71,7 @@
   const T = { view:'home', cls:0, one:'', kind:'', sub:'all', st:'auto', pick:'', step:'own', text:'', part:'', label:'', day:'', note:'', links:[], msg:'',
     edit:null, en:'', ec:'', emsg:'', rm:-1, open:'', own:'', badd:false, bt:'', bsub:'', bst:'', bmsg:'', brm:-1,
     iw:'', ik:'A booklet', isub:'', ist:'', iy:'', imsg:'', irm:-1, iclear:0, tv:'active', pw:'', pc:0, plinks:[], pmsg:'', td:-1, lib:'', ladd:false, ltext:'', lmsg:[], lok:'', lrm:'' };
-  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Assign a task', tasks:'Set tasks', library:'Booklet library', progress:'View task progress', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
+  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Set a task', tasks:'Set tasks', library:'Learning library', progress:'Work', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
 
   /* ---------- assign: who, what kind, which one ---------- */
   function targets(){ const C = classes(); if(T.cls === 'one') return CODE_RE.test(T.one) ? [T.one] : []; if(T.cls === 'all') return [...new Set([].concat(...C.map(c => c.codes)))]; const c = C[Number(T.cls)]; return c ? c.codes : []; }
@@ -95,10 +95,14 @@
   /* inside a folder, a booklet's title drops the folder's name: "A Christmas Carol: Meet Scrooge" → "Meet Scrooge" */
   const inF = (t, k) => { const f = k && folderList().find(x => x.k === k); if(!f || String(t).indexOf(f.n + ': ') !== 0) return t; const r = String(t).slice(f.n.length + 2); return r.charAt(0).toUpperCase() + r.slice(1); };
   const folderList = () => { try{ return FabBooklets.folders(); }catch(e){ return []; } };
-  const folderCard = f => `<button type="button" class="tc-pick tc-fold" data-tcfold="${h(f.k)}"><span class="tc-pic" aria-hidden="true">📁</span><b>${h(f.e)} ${h(f.n)}</b><small>${h([[...new Set([].concat(...f.books.map(b => [].concat(b.sub))))].join(' and '), [...new Set([].concat(...f.books.map(b => b.st)))].map(stageName).join(', ')].filter(Boolean).join(' · '))} · ${f.books.length} booklets</small><i class="tc-tag fold">Folder</i></button>`;
+  const folderCard = f => `<button type="button" class="tc-pick tc-fold" data-tcfold="${h(f.k)}"><span class="tc-pic" aria-hidden="true">📁</span><b>${h(f.e)} ${h(f.n)}</b><small>${h([[...new Set([].concat(...f.books.map(b => [].concat(b.sub))))].join(' and '), [...new Set([].concat(...f.books.map(b => b.st)))].map(stageName).join(', ')].filter(Boolean).join(' · '))} · ${f.books.length === 1 ? '1 lesson' : f.books.length + ' lessons'}</small><i class="tc-tag fold">Unit</i></button>`;
   /* what to show at the top level: folders that hold a matching booklet, then the booklets in no folder */
+  /* units under their subject (Patrick, 1 Dec: "They should be in folders respective of their content") */
+  const AREAS = ['English', 'Phonics', 'Maths', 'Maths and English', 'Science', 'History', 'Geography', 'Early Years and Year 1'];
+  function bySubject(F){ const g = {}; F.forEach(f => { const a = f.area || [].concat(f.sub)[0] || 'Other'; (g[a] = g[a] || []).push(f); });
+    return Object.keys(g).sort((a, b) => (AREAS.indexOf(a) < 0 ? 99 : AREAS.indexOf(a)) - (AREAS.indexOf(b) < 0 ? 99 : AREAS.indexOf(b))).map(a => `<h3 class="tc-subh">${h(a)}</h3><div class="tc-picks">${g[a].map(folderCard).join('')}</div>`).join(''); }
   function topLevel(L, isB){ const F = folderList().filter(f => L.some(x => isB(x) && isB(x).folder === f.k)); return { F, loose:L.filter(x => !(isB(x) && isB(x).folder)) }; }
-  const foldHead = (k, extra) => { const f = folderList().find(x => x.k === k); return f ? `<div class="tc-foldhead" id="tcFold"><div class="st-row"><button type="button" class="btn small soft" data-tcfold="">← All booklets</button></div><h3>📁 ${h(f.e)} ${h(f.n)}</h3>${extra ? FabBooklets.folderHTML(k) : ''}</div>` : ''; };
+  const foldHead = (k, extra) => { const f = folderList().find(x => x.k === k); return f ? `<div class="tc-foldhead" id="tcFold"><div class="st-row"><button type="button" class="btn small soft" data-tcfold="">← All units</button></div><h3>📁 ${h(f.e)} ${h(f.n)}</h3>${extra ? FabBooklets.folderHTML(k) : ''}</div>` : ''; };
   function picked(){ return items().find(x => x.id === T.pick) || null; }
   function whatName(){
     const p = picked();
@@ -185,12 +189,12 @@
     return `<p class="tc-top"><b>Fab codes only, never a child’s name.</b> Everything on these pages stays in this browser.</p>
       ${sec('tcSecTeach', 'Plan and teach', tile('tcGoPlan', 'plan', 'map', '🗓️', 'Plan a week', 'Each day’s session for a class. One link per child for the whole week')
         + tile('tcGoToday', 'today', 'sun', '☀️', 'Today’s session', 'Connect, teach, you do, practise, goodbye: today’s plan for each class')
-        + tile('tcGoAssign', 'assign', 'target', '📌', 'Assign a task', 'A booklet, flightpath, topic or activity, for a class, one child or everyone')
+        + tile('tcGoAssign', 'assign', 'target', '📌', 'Set a task', 'A lesson, practice (flightpath), topic or activity. It appears in the child’s My tasks')
         + tile('tcGoTasks', 'tasks', 'pencil', '🗓️', 'Set tasks', 'What is coming up, active and past')
-        + tile('tcGoLibrary', 'library', 'books', '📚', 'Booklet library', nb + ' booklets. Look inside, assign one or add your own')
+        + tile('tcGoLibrary', 'library', 'books', '📚', 'Learning library', nb + ' lessons in units, by subject. Look inside, set one or add your own')
         + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class: scores, places and a big board for the carpet'))}
-      ${sec('tcSecData', 'Children’s work and data', tile('tcGoProgress', 'progress', 'map', '🗺️', 'View task progress', 'What is set, started and finished, and booklet marks')
-        + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, with support or challenge to set next')
+      ${sec('tcSecData', 'Children’s work and data', tile('tcGoProgress', 'progress', 'map', '🗂️', 'Work', 'Each child’s lessons: score, your assessment, a comment and a reward')
+        + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, and what the app notices in their writing')
         + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort'))}
       ${sec('tcSecRes', 'Resources and ideas', tile('tcAll', '', 'rocket', '🚀', 'Flightpaths and lessons', 'Every flightpath and lesson in the app')
         + tile('tcGoSuggest', 'suggest', 'pencil', '💡', 'Suggest a resource', 'Tell us what would help. It goes into the ideas bank'))}
@@ -208,7 +212,7 @@
       <div class="tc-chips" id="tcTv">${[['future', 'Future'], ['active', 'Active'], ['past', 'Past']].map(x => chip('data-tctv', x[0], x[1] + ' (' + n(x[0]) + ')', T.tv === x[0])).join('')}<button type="button" class="btn small leaf" data-tcview="assign">New task</button></div>
       ${L.length ? `<ul class="tc-tasklist">${L.map(r => `<li><div><b>${h(r.w)}</b><span>Set for: ${h(r.c)} (${Number(r.n) === 1 ? '1 child' : (Number(r.n) || 0) + ' children'})${r.d ? ' · shows from ' + h(day(r.d)) : ''} · set on ${h(new Date(r.t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }))}</span>
         <span class="tc-tags">${[r.k, r.sub, r.l].filter(Boolean).map(x => `<i>${h(x)}</i>`).join('')}</span></div></li>`).join('')}</ul>` : `<p class="hint">Nothing ${T.tv === 'future' ? 'coming up' : T.tv === 'past' ? 'older than four weeks' : 'active'} yet.</p>`}
-      <p class="hint">This lists what was set from this browser (the last 60). How many children have done each task can only be counted once progress is saved online; today, open View task progress on a child’s viewer.</p></div>`;
+      <p class="hint">This lists what was set from this browser (the last 60). How many children have done each task can only be counted once progress is saved online; today, open Work on a child’s viewer.</p></div>`;
   }
 
   /* ---------- plan a week, and today's session (28 Nov: the model Patrick agreed) ----------
@@ -318,7 +322,7 @@
       <li><b>On the day:</b> open this page. Each class shows its session: Connect first (a third of the session), then I do and we do on the carpet, you do in the child’s own viewer, practice, and Goodbye.</li>
       <li><b>On the carpet:</b> use your own viewer link from <i>Today’s class in Pencil Spaces</i> (staff page) so the “Look here” pointer is on.</li>
       <li><b>During:</b> tick each part as it happens. A child who finishes has “If you finish” in their Today. A tired child can stop after any page: their place is kept.</li>
-      <li><b>After:</b> read the marks and writing under <i>View task progress</i> on your own (never with the child watching), send a well done, and set next steps.</li></ol>
+      <li><b>After:</b> read the marks and writing under <i>Work</i> on your own (never with the child watching), send a well done, and set next steps.</li></ol>
       <div class="st-row"><button type="button" class="btn small soft" id="tcGuideHide">Hide this guide</button></div></div>`;
   }
   function todayHTML(){
@@ -349,12 +353,12 @@
     const st = T.st === 'auto' ? 'all' : T.st, b = lib().find(x => x.id === T.lib), fold = T.lfold || (b && b.folder) || '';
     let L = lib().filter(x => (T.sub === 'all' || [].concat(x.sub).includes(T.sub)) && (st === 'all' || !x.st.length || x.st.includes(st)));
     const TL = fold ? null : topLevel(L, x => x); L = fold ? lib().filter(x => x.folder === fold) : TL.loose;
-    return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Booklet library</h2>
-      <p>Booklets sit beside the flightpaths. A booklet <b>in the app</b> is worked through by the child and marked when it is handed in. One <b>on the board</b> is opened from your own files.</p>
+    return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Learning library</h2>
+      <p><b>Units</b> hold a sequence of <b>lessons</b>, filed by subject. Each lesson is taught Watch me, Together, My turn, and is marked by the app when it is handed in. <b>Practice</b> (the flightpaths) is for fluency, gaps and recall. Children see the lesson’s own name in My tasks, not the unit.</p>
       <div class="tc-filter"><span>Subject</span><div class="tc-chips">${chip('data-tcsub', 'all', 'All', T.sub === 'all')}${SUBJECTS.map(x => chip('data-tcsub', x, x, T.sub === x)).join('')}</div></div>
       <div class="tc-filter"><span>Key stage</span><div class="tc-chips">${chip('data-tcst', 'all', 'All', st === 'all')}${STAGES.map(x => chip('data-tcst', x.k, x.n, st === x.k)).join('')}</div></div>
       ${fold ? foldHead(fold, true) : ''}
-      ${L.length || (TL && TL.F.length) ? `<div class="tc-picks" id="tcLibPicks">${TL ? TL.F.map(folderCard).join('') : ''}${L.map(x => `<button type="button" class="tc-pick ${x.id === T.lib ? 'on' : ''}" data-tclib="${h(x.id)}" aria-pressed="${x.id === T.lib}"><span class="tc-pic" aria-hidden="true">${ic('books', '📚')}</span><b>${h(inF(x.t, fold))}</b><small>${h([[].concat(x.sub).filter(Boolean).join(' and '), x.st.map(stageName).join(', ')].filter(Boolean).join(' · '))}</small><i class="tc-tag ${x.app ? 'app' : ''}">${x.mine ? 'Made by a teacher' : x.app ? 'In the app' : 'On the board'}</i></button>`).join('')}</div>` : '<p class="hint">No booklet matches. Tap All.</p>'}
+      ${L.length || (TL && TL.F.length) ? `<div class="tc-units" id="tcLibPicks">${TL ? bySubject(TL.F) : ''}${TL && L.length ? '<h3 class="tc-subh">Lessons on their own</h3>' : ''}<div class="tc-picks">${L.map(x => `<button type="button" class="tc-pick ${x.id === T.lib ? 'on' : ''}" data-tclib="${h(x.id)}" aria-pressed="${x.id === T.lib}"><span class="tc-pic" aria-hidden="true">${ic('books', '📚')}</span><b>${h(inF(x.t, fold))}</b><small>${h([[].concat(x.sub).filter(Boolean).join(' and '), x.st.map(stageName).join(', ')].filter(Boolean).join(' · '))}</small><i class="tc-tag ${x.app ? 'app' : ''}">${x.mine ? 'Made by a teacher' : x.app ? 'In the app' : 'On the board'}</i></button>`).join('')}</div></div>` : '<p class="hint">No lesson matches. Tap All.</p>'}
       ${b ? `<div class="tc-about" id="tcLibOne"><p><b>${h(b.t)}</b>${b.time ? ' · ' + h(b.time) : ''}. ${h(b.about)}</p>${b.care ? `<p><b>With care:</b> ${h(b.care)}</p>` : ''}
         <ol class="tc-pages">${(b.app ? b.pages.map(p => p.t) : b.parts).map(x => `<li>${h(x)}</li>`).join('')}</ol>${b.app && !b.folder && window.FabBooklets ? FabBooklets.unitHTML(b) + FabBooklets.notesHTML(b) : ''}
         <div class="st-row">${b.app ? '<button type="button" class="btn small soft" id="tcLibLook">Look inside</button>' : ''}<button type="button" class="btn small leaf" id="tcLibAssign">Assign this booklet</button>${b.mine ? `<label class="tc-unit">Unit folder <input id="tcLibUnit" maxlength="40" placeholder="e.g. Castles" value="${h(b.unitName || '')}"></label><button type="button" class="btn small soft" id="tcLibUnitGo">Save folder</button>` : ''}${b.mine ? `<button type="button" class="btn small soft" id="tcLibRm">${T.lrm === b.id ? 'Tap again to remove it' : 'Remove it from this browser'}</button>` : ''}</div></div>` : ''}</div>
@@ -375,8 +379,21 @@
       <p>Each booklet is marked by the app when it is handed in. The marks build a profile, strand by strand, so support or challenge can be set at the point of need.</p>
       ${P.length ? P.map(pf => `<div class="tc-kid on" data-tcprof="${h(pf.code)}"><div class="tc-kidtop"><b>${h(pf.code)}</b><span>${pf.books.length ? pf.books.map(b => `${h(b.t)}: ${b.got} of ${b.tried}${b.done ? '' : ' (not handed in yet)'}`).join(' · ') : 'No booklets yet'}</span></div>
         ${pf.rows.length ? `<div style="overflow-x:auto"><table class="st-table tc-ptable"><thead><tr><th>Subject</th><th>Strand</th><th>Marks</th><th>Where they are</th><th>Set next (a draft: you know the child)</th></tr></thead><tbody>${pf.rows.map(r => `<tr><td>${h(r.sub)}</td><td>${h(r.s)}</td><td>${r.got} of ${r.tried}</td><td>${r.band ? `<span class="bk-light ${r.band}">${r.bandName}</span>` : '<span class="bk-na">Not enough yet</span>'}</td><td>${r.next.map(n => `<button type="button" class="btn small soft" data-tcnext="${h(pf.code)}|${h(n.k)}">${h(n.l)}</button>`).join(' ') || '–'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`).join('') : '<p>No child has used this browser yet.</p>'}
-      <p class="hint">Secure is 8 in 10 or more of the questions answered, Developing is 5 in 10 or more, and a strand needs two answers before it is judged. Questions left empty are not counted against a child. Open questions and confidence are for you to read under View task progress.</p>
+      ${P.map(pf => writingSignsHTML(pf.code)).join('')}
+      <p class="hint">Secure is 8 in 10 or more of the questions answered, Developing is 5 in 10 or more, and a strand needs two answers before it is judged. Questions left empty are not counted against a child. Open questions and confidence are for you to read under Work.</p>
       ${whereHint}</div>`;
+  }
+
+  /* what the app noticed in a child's own writing, quietly (teacher only) */
+  function writingSignsHTML(code){
+    let g = null; try{ g = FabBooklets.signs(code); }catch(e){} if(!g || !g.words) return '';
+    const none = !g.spelling.length && !g.punct.length, note = FabBooklets.signsNote(g);
+    return `<div class="tc-kid on tc-signs" data-tcsigns="${h(code)}"><div class="tc-kidtop"><b>✍️ ${h(code)}: what the app noticed in their writing</b><span>${g.words} words in ${g.pieces} ${g.pieces === 1 ? 'piece' : 'pieces'}${g.thin ? ' · early signs: there is not much writing yet' : ''}</span></div>
+      ${none ? '<p>Nothing to flag yet.</p>' : ''}
+      ${g.spelling.length ? `<h4>Spelling</h4><ul class="tc-slist">${g.spelling.slice(0, 12).map(x => `<li><b>${h(x.right)}</b> written as “${h(x.wrote.join('”, “'))}”${x.n > 1 ? ` (${x.n} times)` : ''}<small> · ${h(x.from.join(', '))}</small></li>`).join('')}</ul>` : ''}
+      ${g.punct.length ? `<h4>Punctuation and sentences</h4><ul class="tc-slist">${g.punct.map(x => `<li><b>${h(x.what)}</b>${x.n > 1 ? ` (${x.n} times)` : ''}<ul>${x.ex.map(e => `<li>“${h(e.t)}”<small> · ${h(e.from)}</small></li>`).join('')}</ul></li>`).join('')}</ul>` : ''}
+      ${note ? `<div class="st-row"><button type="button" class="btn small soft" data-tcsnote="${h(code)}">Copy a note for the school and family</button></div>` : ''}
+      <p class="hint">Noticed quietly in the answers the child typed. Never shown to the child. These are signs for your check, not marks: read the examples before sharing. Spelling uses the National Curriculum word lists for Years 3 to 6 and common slips; homophones (there, their) are not checked.</p></div>`;
   }
 
   /* ---------- my classes ---------- */
@@ -461,7 +478,7 @@
         <datalist id="tcLabels">${TERMS.concat(B() ? Object.keys(B().themes) : []).map(t => `<option value="${h(t)}">`).join('')}</datalist>
         ${ideas0 ? `<div class="tc-ideas0"><span>Ideas for ${h(T.label)}:</span>${ideas0.map((x, k) => `<button type="button" class="btn small soft" data-tcidea="${k}">${h(x[1])}</button>`).join('')}</div>` : ''}
         ${T.kind === 'b' && p.lib ? `<div class="tc-about"><p><b>${h(p.lib.t)}</b>${p.lib.time ? ' · ' + h(p.lib.time) : ''}. ${h(p.lib.about)}</p>${p.lib.care ? `<p><b>With care:</b> ${h(p.lib.care)}</p>` : ''}
-          ${p.lib.app ? `<p>This booklet is built into the app. The child works through it in their own viewer; nothing is marked in front of them. You read their answers, the hinge letters and draft next steps under <b>View task progress</b>.</p><div class="st-row"><button type="button" class="btn small soft" id="tcLook">Look inside</button></div>`
+          ${p.lib.app ? `<p>This booklet is built into the app. The child works through it in their own viewer; nothing is marked in front of them. You read their answers, the hinge letters and draft next steps under <b>Work</b>.</p><div class="st-row"><button type="button" class="btn small soft" id="tcLook">Look inside</button></div>`
             : '<p>This booklet is opened <b>on the board</b> from your own files. The app lists the part in the child’s Today and they tap “I did it”. Set one part at a time: a part a child can finish in one sitting.</p>'}</div>`
           : T.kind === 'b' ? '<p class="hint">Set one part of a booklet at a time: a part a child can finish in one sitting, with a place to stop. The app lists it in the child’s Today; you open the booklet itself on the board.</p>' : ''}` : ''}
       <div class="st-row"><button type="button" class="btn leaf" id="tcMake">Make the links</button>${T.links.length > 1 ? '<button type="button" class="btn small soft" id="tcCopyAll">Copy all links</button>' : ''}</div>
@@ -477,12 +494,33 @@
       <p class="hint">This is a list of what you set, not of what was done. It is kept in this browser only.</p></div>` : '';
   }
   const whereHint = '<p class="hint"><b>Each child’s progress is saved in their own viewer.</b> To see a child’s progress, open the Teachers’ area on their viewer. Seeing every child on one page needs progress saved online under the Fab code, which is a decision for BMF (privacy notice and DPIA first).</p>';
+  /* ---------- Work: each child's lessons with Comment, Score, Assess and Reward (1 Dec) ----------
+     Score is the app's own marking. Assess (Working towards / Working at / Greater depth) is for the teacher only. A comment and a
+     reward are shown to the child in their Burrow. All of it goes through FabStore, which moves online with the Azure store. */
+  function workHTML(){
+    if(!window.FabBooklets || !window.FabStore) return '';
+    const C = classes(), cls = C[T.wc] || null, codes = cls ? cls.codes : knownCodes();
+    const rows = []; codes.forEach(code => FabBooklets.known(code).forEach(x => { const m = FabBooklets.mark(x.b, x.d.a), it = 'bk:' + x.b.id, f = FabStore.get(code, it);
+      rows.push({ code, b:x.b, it, m, f, done:x.d.a.done, page:x.d.p || 0 }); }));
+    const A = FabStore.ASSESS, key = r => h(r.code + '|' + r.it);
+    return `<div class="me-card" id="tcWork"><h2>${ic('map', '🗂️')} Work</h2>
+      <div class="tc-chips" id="tcWcls">${chip('data-tcwc', -1, 'All on this device', !cls)}${C.map((c, i) => chip('data-tcwc', i, '📁 ' + c.n, T.wc === i)).join('')}</div>
+      ${rows.length ? `<div style="overflow-x:auto"><table class="st-table tc-work"><thead><tr><th>Fab code</th><th>Lesson</th><th>Comment <small>(the child sees it)</small></th><th>Score</th><th>Assess <small>(only you)</small></th><th>Reward <small>(the child sees it)</small></th></tr></thead><tbody>
+        ${rows.map(r => `<tr data-tcwrow="${key(r)}"><td><b>${h(r.code)}</b></td><td>${h(r.b.short || r.b.t)}<br><small>${r.done ? 'Handed in ' + h(new Date(r.done).toLocaleDateString('en-GB', { day:'numeric', month:'short' })) : 'Started'}</small>
+            <details class="tc-wlook"><summary>Look at the answers</summary>${FabBooklets.teacherHTML(r.code, r.b.id)}</details></td>
+          <td><label class="sr-only" for="tcCm${h(r.code + r.b.id)}">Comment</label><textarea id="tcCm${h(r.code + r.b.id)}" class="tc-cm" data-tccm="${key(r)}" rows="2" maxlength="400" placeholder="A kind, specific comment">${h(r.f.comment)}</textarea></td>
+          <td>${r.m.tried ? r.m.got + ' of ' + r.m.tried : '–'}</td>
+          <td><select class="tc-as" data-tcas="${key(r)}" aria-label="Assess"><option value="">–</option>${Object.keys(A).map(k => `<option value="${k}" ${r.f.assess === k ? 'selected' : ''}>${A[k]}</option>`).join('')}</select></td>
+          <td><div class="tc-rw">${FabStore.REWARDS.map(e => `<button type="button" class="tc-rwb ${r.f.rewards.includes(e) ? 'on' : ''}" data-tcrw="${key(r)}|${e}" aria-pressed="${r.f.rewards.includes(e)}" aria-label="Reward ${e}">${e}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`
+        : `<p>${cls ? 'No lessons from this class on this device yet.' : 'No lessons on this device yet.'}</p>`}
+      <p class="hint">Comments and rewards are saved as you go and appear in the child’s Burrow under “From my teacher”. Assess is never shown to the child. Today this works on the device where the child did the lesson; with online saving it will work from your own computer.</p></div>`;
+  }
   function progressHTML(){
     if(!B()) return '';
     const L = knownCodes().map(look);
     const row = r => `<tr><td><b>${h(r.code)}</b></td><td>${r.set ? r.done + ' of ' + r.set + ' done' : '–'}</td><td>${r.paths.length ? r.paths.map(p => `${h(p.t)}: step ${p.step}, ${p.sec} of ${p.n} secure`).join('<br>') : '–'}</td><td>${r.stars}</td><td>${r.checks}</td><td>${r.made}</td><td>${r.last ? h(new Date(r.last).toLocaleDateString('en-GB', { day:'numeric', month:'short' })) : '–'}</td></tr>
       ${r.tasks.length ? `<tr class="tc-earned"><td colspan="7"><ul class="tc-tasks">${r.tasks.map(t => `<li><span>${t.th ? `<i class="bw-theme">${h(t.th)}</i> ` : ''}${h(t.t)}</span><b class="tc-s ${t.s === 'Done' ? 'done' : t.s === 'Started' ? 'go' : ''}">${t.s === 'Done' ? ic('star', '⭐') + ' ' : ''}${t.s}</b></li>`).join('')}</ul></td></tr>` : ''}`;
-    return `<div class="me-card" id="tcProgress"><h2>${ic('map', '🗺️')} Task progress on this device</h2>
+    return `${workHTML()}<div class="me-card" id="tcProgress"><h2>${ic('map', '🗺️')} Set tasks and practice on this device</h2>
       ${L.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Fab code</th><th>Set tasks</th><th>Flightpaths</th><th>Stars</th><th>Checkpoints</th><th>Things made</th><th>Last seen</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
         <div class="st-row"><button type="button" class="btn small soft" data-tcview="print">Print achievements</button></div>`
         : '<p>No child has used this browser yet.</p>'}
@@ -565,6 +603,14 @@
     if(T.view === 'tourney' && window.FabTourney){ FabTourney.wire(box, render); }
     const $ = s => box.querySelector(s), on = (s, ev, f) => { const el = $(s); if(el) el.addEventListener(ev, f); };
     const all = (s, f) => box.querySelectorAll(s).forEach(el => el.addEventListener('click', () => f(el)));
+    /* Work: comment, assess and reward go through FabStore */
+    const kc = v => { const i = String(v).indexOf('|'); return [v.slice(0, i), v.slice(i + 1)]; };
+    box.querySelectorAll('[data-tccm]').forEach(el => el.addEventListener('change', () => { const [c, it] = kc(el.dataset.tccm); FabStore.set(c, it, { comment:el.value }); snd('tick'); }));
+    box.querySelectorAll('[data-tcas]').forEach(el => el.addEventListener('change', () => { const [c, it] = kc(el.dataset.tcas); FabStore.set(c, it, { assess:el.value }); snd('tick'); }));
+    all('[data-tcrw]', b => { const v = b.dataset.tcrw, e = v.slice(v.lastIndexOf('|') + 1), [c, it] = kc(v.slice(0, v.lastIndexOf('|'))), f = FabStore.get(c, it);
+      FabStore.set(c, it, { rewards:f.rewards.includes(e) ? f.rewards.filter(x => x !== e) : f.rewards.concat(e) }); snd('ding'); render(); });
+    all('[data-tcwc]', b => { T.wc = Number(b.dataset.tcwc); snd('tick'); render(); });
+    all('[data-tcsnote]', b => { const t = FabBooklets.signsNote(FabBooklets.signs(b.dataset.tcsnote)); try{ navigator.clipboard.writeText(t); }catch(e){} b.textContent = 'Copied. Read it and add your own words before sending.'; snd('tick'); });
     on('#tcSeeMarks', 'click', () => { T.seeMarks = true; snd('tick'); render(); });
     all('[data-tcfold]', b => { const k = b.dataset.tcfold; if(T.view === 'library'){ T.lfold = k; T.lib = ''; } else { T.afold = k; T.pick = ''; } snd('tick'); render(); try{ const el = document.getElementById(k ? 'tcFold' : (T.view === 'library' ? 'tcLibrary' : 'tcPicks')); el && el.scrollIntoView({ block:'start' }); }catch(e){} });
     try{ FabBooklets.notesWire(box); }catch(e){}
@@ -766,6 +812,7 @@
 .tc-s.done{background:#DDF0CF;border-color:#2B1A12}.tc-s.go{background:#FFD483;border-color:#2B1A12}
 .tc-s svg,.tc-earnlist li svg{width:1.1em;height:1.1em;vertical-align:-.15em}.tc-earnlist small{opacity:.75;margin-left:6px}
 .tc-kid{border:2px solid #E3C9A0;border-radius:14px;padding:8px 12px;margin:8px 0;background:#fff}.tc-kid.on{background:#FFF6E6}
+.tc-subh{margin:14px 0 6px;font-size:1.05rem}.tc-units>.tc-picks{margin-bottom:6px}.tc-work td{vertical-align:top}.tc-cm{width:100%;min-width:14em;font:inherit;border:2px solid #2B1A12;border-radius:10px;padding:6px}.tc-as{font:inherit;padding:4px;border-radius:8px}.tc-rw{display:flex;flex-wrap:wrap;gap:4px;max-width:200px}.tc-rwb{font-size:1.3rem;width:40px;height:40px;border:2px solid #ccc;border-radius:10px;background:#fff;cursor:pointer}.tc-rwb.on{border-color:#2B1A12;background:#FFD483}.tc-wlook summary{cursor:pointer;font-size:.9rem;margin-top:4px}.tc-signs h4{margin:8px 0 4px}.tc-slist{margin:0 0 6px;padding-left:1.2em}.tc-slist small{opacity:.7}
 .tc-kidtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.tc-kidtop span{flex:1 1 200px}
 #tcProgress .st-table td{vertical-align:top}
 #tcBank a.btn{text-decoration:none;display:inline-block}`;

@@ -274,7 +274,7 @@
     const xn = xs.filter(x => !x.late && x.r !== 'f');
     const total = list.length + xn.length;
     const nDone = list.filter(it => statusOf(code, it).done).length + xn.filter(x => x.dn).length, all = total && nDone === total;
-    const say = !total ? (homeOn() ? '<p class="bw-none">Nothing is set for today yet. Your teacher will choose something with you.</p>' : '<p class="bw-none">Nothing is set for today. Choose anything you like.</p>')
+    const say = !total ? (homeOn() ? '<p class="bw-none">No tasks yet today. Your teacher will choose something with you.</p>' : '<p class="bw-none">Nothing is set for today. Choose anything you like.</p>')
       : all ? '<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All done for today. Brilliant!</b>Your stars are waiting in Fab Fox World.</div></div>'
       : `<div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>${total === 1 ? 'One thing to do today' : total + ' things to do today'}</b>Start at the top. You can stop for a rest at any time.</div></div>`;
     const inProg = pathPacks().map(p => ({ p, pr:progress(code, p) })).filter(x => x.pr).sort((x, y) => y.pr.saved - x.pr.saved).slice(0, 6);
@@ -283,7 +283,12 @@
     let certs = []; try{ certs = FabCheck.Store.all().filter(r => r.passed && r.code === code).slice(-8).reverse(); }catch(e){}
     const pr = arr(b.praise).slice(-3).reverse();
     const praiseHTML = pr.length ? `<div class="me-card bw-shelf bw-praise" id="bwPraise"><h3 class="bw-h">${ic('star', '⭐')} Well done from your teacher</h3><ul>${pr.map(x => `<li>${h(x.t)}</li>`).join('')}</ul></div>` : '';
-    return `${praiseHTML}<div class="me-card bw-shelf" id="bwToday"><h3>📌 Today</h3>${say}${rows || xrows ? `<ol class="bw-list">${rows}${xrows}</ol>` : ''}</div>
+    /* 1 Dec: comments and rewards the teacher gave in Work (through FabStore). The assessment is never shown here. */
+    let fb = []; try{ fb = window.FabStore ? FabStore.forChild(code).slice(0, 4) : []; }catch(e){}
+    const fbName = it => { const m = /^bk:(.+)$/.exec(it), b0 = m && window.FabBooklets ? FabBooklets.byId(m[1]) : null; return b0 ? (b0.short || b0.t) : 'Your work'; };
+    const fbHTML = fb.length ? `<div class="me-card bw-shelf bw-praise" id="bwFeedback"><h3 class="bw-h">${ic('star', '⭐')} From my teacher</h3><ul class="bw-fb">${fb.map(x => `<li><b>${h(fbName(x.item))}</b>${x.seen ? '' : ' <i class="bw-new">New</i>'}${x.rewards.length ? `<span class="bw-rw" aria-label="Rewards">${x.rewards.map(h).join(' ')}</span>` : ''}${x.comment ? `<span>${h(x.comment)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
+    if(fb.some(x => !x.seen)) setTimeout(() => { try{ FabStore.seen(code); }catch(e){} }, 4000);
+    return `${praiseHTML}${fbHTML}<div class="me-card bw-shelf" id="bwToday"><h3>📌 My tasks</h3>${say}${rows || xrows ? `<ol class="bw-list">${rows}${xrows}</ol>` : ''}</div>
       ${inProg.length ? `<div class="me-card bw-shelf" id="bwPaths"><h3>🗺️ My flightpaths</h3><div class="bw-cards">${inProg.map(x => card(x.p,
         `<span class="bw-bar" role="img" aria-label="${x.pr.secured.length} of ${x.pr.n} steps secure"><i style="width:${Math.round(100 * x.pr.secured.length / x.pr.n)}%"></i></span><small>On step ${x.pr.step + 1} · ${x.pr.secured.length} of ${x.pr.n} secure</small>`, 'Carry on ➡️')).join('')}</div></div>` : ''}
       ${free.length ? `<div class="me-card bw-shelf" id="bwFree"><h3>🎈 Free choice</h3><p class="hint">Your teacher has opened these for any time you like.</p><div class="bw-cards">${free.map(p => card(p, `<small>${h(p.subject || '')} · ${h(p.years || '')}</small>`, 'Open ➡️')).join('')}</div></div>` : ''}
@@ -425,6 +430,7 @@
 .bw-sub{margin:14px 0 2px}.bw-xrow{border:2px dashed #e6d8b8}
 .bw-ideas{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:.95rem}
 .bw-xic{display:grid;place-items:center;width:52px;height:52px;flex:none;background:#FFD483;border:2.5px solid #2B1A12;border-radius:12px;font-size:1.6rem}.bw-xic svg{width:38px;height:38px}
+.bw-fb{list-style:none;padding:0!important}.bw-fb li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border:2px solid #2B1A12;border-radius:12px;padding:8px 12px;margin:6px 0!important}.bw-fb li>span{font-weight:400;flex-basis:100%}.bw-fb .bw-rw{font-size:1.6rem;flex-basis:auto}.bw-new{font-style:normal;background:#E84432;color:#fff;border-radius:999px;padding:0 8px;font-size:.8rem}
 .bw-praise ul{margin:6px 0 0;padding-left:1.3em;text-align:left}.bw-praise li{font-weight:700;margin:3px 0}
 .bw-show{font-style:italic;opacity:.85}
 .bw-theme.bw-role{background:#CFE7F2;margin-right:6px}
