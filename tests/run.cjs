@@ -1251,11 +1251,11 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       chip('Clothes').click(); await wait(60); boxOf('tutu').click(); await wait(40); boxOf('star-t-shirt').click(); await wait(40); out.stack = layers(); boxOf('smart-suit').click(); await wait(60); out.clash = q('#stMsg').textContent; out.afterClash = layers();
       chip('Bags and things to hold').click(); await wait(60); boxOf('satchel').click(); await wait(40); boxOf('briefcase').click(); await wait(60); out.bag = q('#stMsg').textContent;
       out.off = [...el.querySelectorAll('#kitOff [data-off]')].map(b => b.dataset.off).join(); q('#kitOff [data-off=all]').click(); await wait(60); out.bare = layers(); out.wearLeft = Object.keys(S.kit.wear).length;
-      S.kit.own['top-hat'] = 1; WORLD.kitPutOn(S.kit.wear, 'top-hat'); const sp = WORLD.kitSprite(S.kit.wear); out.sprite = sp ? sp.width + 'x' + sp.height : ''; out.price = m.items.every(it => WORLD.kitPrice(it) > 0);
+      S.kit.own['top-hat'] = 1; WORLD.kitPutOn(S.kit.wear, 'top-hat'); const sp = WORLD.kitSprite(S.kit.wear); out.sprite = sp ? sp.width + 'x' + sp.height : ''; out.price = m.items.every(it => WORLD.kitPrice(it) > 0 || (it.id === 'ng-tube' && it.price === 0));   /* round 56: the NG tube is free */
       out.tabs = [...el.querySelectorAll('.tabs button')].map(b => b.textContent.trim()).join('|');   /* the tabs carry drawings now, so the words are the whole text */
       try{ WORLD.closeScene(true); }catch(e){} S.kit = { own:{}, wear:{}, moved:1 }; return out; });
     const j = JSON.stringify(r), B = 'base/plain-fox.png';
-    assert(r.items === 46 && r.canvas === '1006x1470' && r.cats === 'Hats and hair|Glasses and face|Neck and back|Clothes|Shoes|Bags and things to hold' && r.boxes === 14 && r.pvHidden === 'none' && r.price, 'the shop shows the kit in tabs by kind: ' + j);
+    assert(r.items === 47 && r.canvas === '1006x1470' && r.cats === 'Hats and hair|Glasses and face|Neck and back|Clothes|Shoes|Bags and things to hold' && r.boxes === 14 && r.pvHidden === 'none' && r.price, 'the shop shows the kit in tabs by kind: ' + j);
     assert(r.iconSizes.length === 1 && parseInt(r.iconSizes[0]) >= 120 && parseInt(r.iconSizes[0]) <= 160 && /^(\d+)x\1$/.test(r.iconSizes[0]) && r.iconSrc && r.fit === 'contain', 'every icon is the same square size, from icons/, never stretched: ' + j);
     assert(r.box === 'rgb(255, 243, 220) / rgb(43, 26, 18) / 3px / 16px / rgb(255, 212, 131)' && r.name === 'italic Aleo', 'the boxes follow the books (cream card, peach centre, ink outline, italic name): ' + j);
     assert(r.tryOn === B + ' > layers/10-wizard-hat.png' && r.trySaved === 0 && /4/.test(r.buy) && r.bought === '16,true,wizard-hat,true', 'tapping a box tries it on straight away; buying keeps it and ticks it: ' + j);
@@ -3404,6 +3404,42 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/^0\|Fab’s Sanctuary\|true\|440$/.test(w.place) && w.missions === 'sanct,sanct,sanct|true' && w.open, 'Fab’s Sanctuary is a place on the map in Fab Meadow that children walk into, and its missions send them there: ' + JSON.stringify(w));
     assert(/W A S D/.test(w.tip) && w.cards && /^26\|capital A\|true$/.test(w.caps) && w.traced, 'the W A S D hint on a laptop, and capital letters A to Z to trace: ' + JSON.stringify(w));
     assert(/^true\|show0,show1,show2,with,next,close$/.test(w.board) && w.boardItems === 2 && w.closed, 'Featured Artists on the board: Fab shows you, build it together one piece at a time, then close: ' + JSON.stringify(w));
+    await ctx.close();
+  });
+  await test('Round 56: Fab’s den is Fab’s home, Fab’s colour is back in My stuff (and in Fox Blocks), and an NG tube to wear if a child chooses', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:860 });
+    c.on('pageerror', e => errors.push('round 56: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-956&class=1&quiet=1'); await c.waitForTimeout(500);
+    await c.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} });
+    const fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD && typeof PLACES !== 'undefined'); await c.waitForTimeout(400);
+    const w = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; try{ WORLD.closeScene(true); }catch(e){}
+      const p = PLACES.find(x => x.id === 'treehouse'); out.den = p.n + '|' + p.act[0].t; doAct(p, p.act[0]); await wait(300);
+      out.cards = [...WORLD.scene().el.querySelectorAll('.denpick [data-m]')].map(b => b.dataset.m).join();
+      WORLD.scene().el.querySelector('[data-m="d_kind"]').click(); await wait(300); out.kind = !!WORLD.scene(); try{ WORLD.closeScene(true); }catch(e){} await wait(150);
+      S.spk = 20; delete S.own.fur_mint; S.wear.fur = 'classic'; await new Promise(r => kitLoad(r)); doAct(p, p.act[0]); await wait(200);
+      WORLD.scene().el.querySelector('[data-m="d_col"]').click(); let n = 0; while(!document.querySelector('#stCols.furrow .sw') && n++ < 40) await wait(100);
+      out.row = document.querySelectorAll('#stCols .sw').length + '|' + document.querySelector('#stCols b').textContent;
+      document.querySelector('#stCols [data-fur="mint"]').click(); await wait(400);
+      out.trying = document.getElementById('kitFox').dataset.fur + '|' + S.wear.fur + '|' + /^data:image\/png/.test(document.querySelector('#kitFox img').src);
+      document.getElementById('stGo').click(); await wait(200); out.bought = S.wear.fur + '|' + S.spk + '|' + !!S.own.fur_mint;
+      document.querySelector('#stCols [data-fur="classic"]').click(); await wait(200); out.back = S.wear.fur + '|' + S.spk; document.querySelector('#stCols [data-fur="mint"]').click(); await wait(200);
+      /* the recoloured fox: fur changes, the white chest and the rainbow badge do not */
+      const b = kitBase('mint'), g = b.getContext('2d'), px = (x, y) => [...g.getImageData(x, y, 1, 1).data].slice(0, 3);
+      const fur = px(300, 1100), white = px(380, 700), badge = px(530, 880); out.px = JSON.stringify([fur, white, badge]);
+      out.mint = fur[1] > fur[0] && white.join() === '231,227,224' && badge.join() === '212,116,64';
+      /* the NG tube: free, its own slot, never on by default, worn alongside a scarf and glasses */
+      const K = kitState(), it = KIT.by['ng-tube']; out.tube = it.slot + '|' + kitPrice(it) + '|' + !!K.own['ng-tube'] + '|' + (K.wear.tube || 'off');
+      K.own['stripy-scarf'] = 1; K.own['round-glasses'] = 1; kitPutOn(K.wear, 'stripy-scarf'); kitPutOn(K.wear, 'round-glasses'); const off = kitPutOn(K.wear, 'ng-tube');
+      out.worn = Object.values(K.wear).sort().join() + '|' + off.length; out.sprite = !!kitSprite(K.wear, 'mint');
+      try{ WORLD.closeScene(true); }catch(e){} save(); return out; });
+    assert(w.den === 'Fab’s den|den' && /^d_dress,d_col,(d_pip,)?d_home,d_kind$/.test(w.cards) && w.kind, 'walking into Fab’s den opens Fab’s home, and the kind bubbles are still there: ' + JSON.stringify(w));
+    assert(w.row === '8|Fab’s colour' && w.trying === 'mint|classic|true' && w.bought === 'mint|15|true' && w.back === 'classic|15' && w.mint, 'Fab’s colour in My stuff: try a colour, get it, swap back for free; the fur changes but not the white or the badge: ' + JSON.stringify(w));
+    assert(w.tube === 'tube|0|true|off' && w.worn === 'ng-tube,round-glasses,stripy-scarf|0' && w.sprite, 'the NG tube is free, never worn unless chosen, and goes with everything else: ' + JSON.stringify(w));
+    /* Fox Blocks draws Fab in his colour and with what he wears */
+    await c.evaluate(() => { showScreen('screen-games'); fabOpenCode('bush'); });
+    let W = null; for(let n = 0; n < 80; n++){ W = await (await c.$('#codeFrame')).contentFrame(); if(W && await W.evaluate(() => !!(window.FabCode && FabCode.state && FabCode.state().wearing))) break; await c.waitForTimeout(150); }
+    const fb = await W.evaluate(() => FabCode.state().wearing);
+    assert(/ng-tube/.test(fb), 'Fox Blocks dresses Fab in the NG tube and his other things: ' + fb);
     await ctx.close();
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
