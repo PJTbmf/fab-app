@@ -2293,7 +2293,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.getElementById('tcStaff').click(); await wait(300); out.staff = on(); document.querySelector('#screen-staff .btn-back').click(); await wait(200); out.staffBack = on() + '|' + body().dataset.view;
       return out; });
     await tp.close();
-    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'Plan a week|Today’s session|Set a task|Set tasks|Learning library|Tournaments|Work|Assessment profiles|Print achievements|Flightpaths and lessons|Suggest a resource|My classes|Fab codes and class links|Look here: the teacher’s pointer|Teachers’ area' && t.assign === 'assign|Set a task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in sections of drawn cards (Plan and teach, Children’s work and data, Resources and ideas, Admin): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
+    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'Plan a week|Today’s session|Set a task|Set tasks|Learning library|Tournaments|Lead a move break|Work|Assessment profiles|Print achievements|Flightpaths and lessons|Suggest a resource|My classes|Fab codes and class links|Look here: the teacher’s pointer|Teachers’ area' && t.assign === 'assign|Set a task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in sections of drawn cards (Plan and teach, Children’s work and data, Resources and ideas, Admin): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
     assert(/Type a Fab code/.test(t.none) && t.clsView === 'classes' && /Not a Fab code: sam/.test(t.bad) && /Adventurers ?2 children: test-501, test-502 · usually Lower KS2/.test(t.cls) && !/sam/i.test(t.cls.split('|')[1]) && t.backHome === 'screen-teach|home', 'a class is a name and Fab codes; a name is refused; Back returns to the four cards: ' + JSON.stringify([t.none, t.bad, t.cls, t.backHome]));
     assert(t.usual === 'Lower KS2|14|true' && t.ks1 === 12 && t.phonics === 'Phonics flightpath' && t.nothing && t.all === '19|true', 'flightpaths are sorted by subject and key stage, with the class’s usual stage first and never forced: ' + JSON.stringify([t.usual, t.ks1, t.phonics, t.nothing, t.all]));
     assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
@@ -2716,7 +2716,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       localStorage.setItem('fab-teach-classes', JSON.stringify([{ n:'Adventurers', codes:['test-995'] }]));
       FabTeach.go('today'); await wait(200); out.guide = !!document.getElementById('tcGuide') + '|' + document.querySelectorAll('#tcGuide li').length;
       const tick = document.querySelector('[data-ttc$="|game"]'); tick.click(); await wait(150);
-      out.tick = /Done today \(1 of 6\)/.test(document.querySelector('.tt-connect').textContent) + '|' + Object.keys(JSON.parse(localStorage.getItem('fab-teach-connect'))).length;
+      out.tick = /Done today \(1 of 7\)/.test(document.querySelector('.tt-connect').textContent) + '|' + Object.keys(JSON.parse(localStorage.getItem('fab-teach-connect'))).length;
       document.getElementById('tcGuideHide').click(); await wait(100); out.hidden = !document.getElementById('tcGuide') + '|' + !!document.getElementById('tcGuideShow');
       /* move classes and plans */
       localStorage.setItem('fab-teach-plans', JSON.stringify({ 'Adventurers|2026-11-30': { unit:'A Christmas Carol', days:[{ main:'b:christmas-carol-y34' }, {}, {}, {}, {}] } }));
@@ -3301,9 +3301,67 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       moveHome('explore'); el.querySelector('[data-mvgo="balance"]').click(); await wait(60); out.balance = ART.mv.cards.length + '|' + /holding on/.test(ART.mv.cards.join(' '));
       out.sizes = Math.min(...[...el.querySelectorAll('.mvacts button, [data-mv]')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().height));
       return out; });
-    assert(m.ask === 'Would you like to sit or move for this one?|sit,move,watch|true' && m.discover === 'puz,says,beat,cross,fingers,trace' && /^8\|true\|2\|say,did,still,rest,back$/.test(m.sitSays) && m.rest, 'the first question is sit, move or watch; sitting gives only seated moves; a rest is always there: ' + JSON.stringify(m));
+    assert(m.ask === 'Would you like to sit or move for this one?|sit,move,watch|true' && m.discover === 'puz,says,beat,cross,fingers,trace,letters,numbers' && /^8\|true\|2\|say,did,still,rest,back$/.test(m.sitSays) && m.rest, 'the first question is sit, move or watch; sitting gives only seated moves; a rest is always there: ' + JSON.stringify(m));
     assert(m.gentleOn === 'true|true' && m.noJump && m.anyJump && /^true\|say,prev,next,rest,back\|1$/.test(m.board) && m.watch === '👀 I watched|true' && m.trace, 'gentle moves leave out jumping; the board has Back and Next; watching is a real choice; tracing completes: ' + JSON.stringify(m));
-    assert(m.explore === 'hunt,animals,dance,balance' && m.hunt === 'true|true' && /^Dance!/.test(m.dance) && m.balance === '5|true' && m.sizes >= 44, 'Explore moves: a moving hunt, animal moves, dance and freeze, balance; buttons at least 44 px: ' + JSON.stringify(m));
+    assert(m.explore === 'hunt,animals,dance,balance,breathe' && m.hunt === 'true|true' && /^Dance!/.test(m.dance) && m.balance === '5|true' && m.sizes >= 44, 'Explore moves: a moving hunt, animal moves, dance and freeze, balance; buttons at least 44 px: ' + JSON.stringify(m));
+    await ctx.close();
+  });
+  await test('Round 54: movement set as work, letters and numbers to trace, calm breathing, read-aloud, a move break in lessons, gentle class links, the board from the Teachers’ area, artist statements and Today cards', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:800 });
+    c.on('pageerror', e => errors.push('round 54: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-954&class=1&quiet=1'); await c.waitForFunction(() => window.FabBurrow && window.FabBooklets && window.FabArt); await c.waitForTimeout(300);
+    /* set "Fab says" as a task; it opens after the sit, move or watch question and ticks itself off */
+    const a = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      out.acts = FabBurrow.acts.filter(x => /^move:/.test(x.id)).map(x => x.id.slice(5)).join();
+      FabBurrow.apply('test-954', { t:Date.now(), a:[], f:[], x:[['move:says', '', '', '', ''], ['move:letters', '', '', '', '']] });
+      showScreen('screen-me'); await wait(400); const b = [...document.querySelectorAll('[data-bwxgo]')].find(x => /Fab says/.test(x.closest('.bw-tile, li, .bw-x, div').textContent)) || document.querySelector('[data-bwxgo="0"]');
+      out.tile = !!b; b.click(); await wait(200); out.open = document.querySelector('.screen.active').id; try{ fabGameMount('screen-world'); }catch(e){} return out; });
+    let fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD && typeof MMFS !== 'undefined' && !!document.querySelector('[data-way]'), null, { timeout:15000 });
+    const s = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, el = WORLD.scene().el;
+      out.ask = !!el.querySelector('.mvway') + '|' + MMFS.pend; el.querySelector('[data-way="sit"]').click(); await wait(150); out.run = ART.mv && ART.mv.k;
+      for(let i = 0; i < 8; i++){ (el.querySelector('[data-mv="did"]') || el.querySelector('[data-mv="still"]')).click(); await wait(560); }
+      out.done = !!el.querySelector('.mvdone') + '|' + !el.querySelector('.mvcalm');
+      /* read-aloud switch */
+      el.querySelector('[data-mv="back"]').click(); await wait(60); el.querySelector('[data-mv="read"]').click(); await wait(60); out.read = localStorage.getItem('fab-mvread') + '|' + el.querySelector('[data-mv="read"]').getAttribute('aria-checked'); el.querySelector('[data-mv="read"]').click();
+      /* letters and numbers */
+      out.sets = MV_SETS.letters.length + '|' + MV_SETS.numbers.length + '|' + Object.keys(MV_LET).length + '|' + MV_FAM.map(f => f[1]).join('').length;
+      el.querySelector('[data-mvgo="letters"]').click(); await wait(200); out.l1 = ART.trace.name + '|' + el.querySelectorAll('[data-mvfam]').length; el.querySelector('[data-mvfam="Bouncy letters"]').click(); await wait(100); out.fam = ART.trace.name;
+      ART.trace.pts.forEach(p => ART.trace.mark(p[0], p[1])); await wait(50); out.traced = /You traced the letter r/.test(el.querySelector('.mvtrace .mfb').textContent);
+      mvTrace('numbers', 4); await wait(100); out.num = ART.trace.name + '|' + ART.trace.pts.every(p => p[0] > 0 && p[0] < 1200 && p[1] > 0 && p[1] < 760);
+      out.inside = Object.keys(MV_LET).every(ch => { mvTrace('letters', MV_SETS.letters.findIndex(x => x[0] === 'the letter ' + ch)); return ART.trace.pts.every(p => p[0] > 0 && p[0] < 1200 && p[1] > 0 && p[1] < 760); });
+      /* calm breathing, and the calm finish after moving */
+      MMFS.way = 'move'; MMFS.tab = 'explore'; studioRender(); await wait(60); out.explore = [...el.querySelectorAll('[data-mvgo]')].map(b => b.dataset.mvgo).join();
+      el.querySelector('[data-mvgo="breathe"]').click(); await wait(60); el.querySelector('[data-mv="start"]').click(); await wait(120); out.breathe = el.querySelector('.mvbreath.big').classList.contains('in') + '|' + /Breathe in/.test(el.querySelector('.mv-t').textContent);
+      moveHome('explore'); el.querySelector('[data-mvgo="balance"]').click(); for(let i = 0; i < 5; i++){ el.querySelector('[data-mv="did"]').click(); await wait(460); } out.calm = !!el.querySelector('.mvdone .mvcalm');
+      return out; });
+    const back = await c.evaluate(() => { const x = FabBurrow.read('test-954').extras; const L = FabImpact.read('test-954').filter(e => e.k === 'move'); return x.map(e => e.a + ':' + (e.dn ? 'done' : '')).join() + '|' + L.map(e => e.v + '/' + e.q).join(); });
+    assert(a.acts === 'says,beat,cross,animals,dance,balance,breathe,fingers,trace,letters,numbers,hunt' && a.tile && a.open === 'screen-world' && s.ask === 'true|says' && s.run === 'says' && s.done === 'true|true', 'a movement task opens after the sit, move or watch question and runs; sitting has no calm-finish card: ' + JSON.stringify([a, s]));
+    assert(/^move:says:done,move:letters:done\|.*says\/sit/.test(back) && /letters\/sit/.test(back), 'finishing ticks the task off and logs the move (with sitting) in the soft impact log: ' + back);
+    assert(s.read === '1|true' && s.sets === '26|10|26|26' && /^the letter c\|4$/.test(s.l1) && s.fam === 'the letter r' && s.traced && /^the number 4\|true$/.test(s.num) && s.inside, 'letters in four families and numbers 0 to 9 fit the paper and can be traced: ' + JSON.stringify(s));
+    assert(s.explore === 'hunt,animals,dance,balance,breathe' && s.breathe === 'true|true' && s.calm, 'calm breathing, and a slow breath to finish after moving: ' + JSON.stringify(s));
+    /* a move break inside a lesson, with gentle moves */
+    const m = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; const id = FabBooklets.all()[0].id; FabBooklets.open(id, null, { code:'test-954', back:'screen-me' }); await wait(300);
+      const btn = document.querySelector('#screen-booklet [data-bkmove]'); out.btn = !!btn; btn.click(); await wait(60); const d = document.getElementById('bkMove'); out.ask = !!d && /sit or move/.test(d.textContent);
+      d.querySelector('[data-mbway="s"]').click(); for(let i = 0; i < 3; i++){ out['m' + i] = d.querySelector('.bk-movet').textContent; d.querySelector('[data-mbnext]').click(); await wait(30); }
+      out.end = /Brilliant/.test(d.textContent); d.querySelector('[data-mbclose]').click(); out.closed = !document.getElementById('bkMove') && document.querySelector('.screen.active').id === 'screen-booklet';
+      localStorage.setItem('fab-gentle-test-954', '1'); let jumps = 0;
+      for(let r = 0; r < 12; r++){ document.querySelector('#screen-booklet [data-bkmove]').click(); const e = document.getElementById('bkMove'); e.querySelector('[data-mbway="m"]').click(); for(let i = 0; i < 3; i++){ if(/jump/i.test(e.querySelector('.bk-movet').textContent)) jumps++; e.querySelector('[data-mbnext]').click(); } e.querySelector('[data-mbclose]').click(); }
+      out.jumps = jumps; out.log = FabImpact.read('test-954').filter(e => e.v === 'lesson-break').length;
+      return out; });
+    assert(m.btn && m.ask && m.end && m.closed && m.jumps === 0 && m.log >= 13, 'a move break in a lesson asks sit or move, gives three moves and returns to the page; gentle moves leave out jumping: ' + JSON.stringify(m));
+    /* gentle class links, the board from the Teachers’ area, artist statements, Today cards */
+    const t = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      showScreen('screen-staff'); await wait(300); const g = document.querySelector('#clGentle'); out.gentle = !!g; const ta = document.querySelector('#clCodes'); ta.value = 'otter-482'; ta.dispatchEvent(new Event('change')); await wait(100);
+      document.querySelector('#clGentle').click(); await wait(100); out.link = [...document.querySelectorAll('#clClass .cl-links input')].map(i => i.value).filter(v => /learner=otter-482/.test(v)).join();
+      out.today = /movement activities \(sitting/.test(document.querySelector('#screen-staff').textContent) + '|' + /pictures made|movement/.test(document.querySelector('#screen-staff').textContent);
+      const d = JSON.parse(localStorage.getItem('fab-art-test-954') || '{}'); d.vangogh = Object.assign(d.vangogh || {}, { lv:3, screen:{ t:Date.now() } }); localStorage.setItem('fab-art-test-954', JSON.stringify(d));
+      FabArt.open('screen-learn', 'vangogh', 3); await wait(200); out.starters = [...document.querySelectorAll('[data-art="starter"]')].map(b => b.textContent).slice(-2).join('|');
+      showScreen('screen-teach'); await wait(300); const mb = document.querySelector('#tcMoveBoard'); out.tile = !!mb; mb.click(); await wait(200); out.open = window.fabWorldOpen + '|' + window.fabWorldFrom; try{ fabGameMount('screen-world'); }catch(e){}
+      return out; });
+    fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD && typeof MMFS !== 'undefined' && MMFS.board === true && !!document.querySelector('[data-way]'), null, { timeout:15000 });
+    const brd = await fr.evaluate(async () => { const el = WORLD.scene().el; el.querySelector('[data-way="move"]').click(); await new Promise(r => setTimeout(r, 100)); el.querySelector('[data-mvgo="says"]').click(); await new Promise(r => setTimeout(r, 100)); return !!el.querySelector('.mvboard') + '|' + [...el.querySelectorAll('.mvacts [data-mv]')].map(b => b.dataset.mv).join(); });
+    assert(t.gentle && /&gentle=1/.test(t.link) && /^true\|true$/.test(t.today) && t.starters === 'I used … different yellows.|My flowers look … because …' && t.tile && /^(studioboard)?\|screen-teach$/.test(t.open) && /^true\|say,prev,next,rest,back$/.test(brd), 'gentle class links, Today cards show moves, Level 3 artist statements for Van Gogh, and the board opens from the Teachers’ area: ' + JSON.stringify([t, brd]));
+    const src = fs.readFileSync(path.join(ROOT, 'teacher.js'), 'utf8'); assert(/\['move', 'A move break'\]/.test(src), 'Plan a week can include a move break in Connect');
     await ctx.close();
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
