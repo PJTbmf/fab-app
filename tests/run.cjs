@@ -2555,7 +2555,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/^Not that one yet\. ?Think about what the paper makers needed.*\|0$/.test(r.wrong) && r.helped === '2|true' && /^true\|\d{3}\|true\|true$/.test(r.poster) && r.why === 'true|true' && r.tick === 'true|true' && r.reopen, 'a wrong step gets a tip and never a cross, Fab can place a step, and the finished steps become a poster with the child’s own “because”: ' + JSON.stringify(r));
     assert(r.goesIn && r.inReport === 'true|5' && /^1\|true\|Ancient Greece 4, Both 3, Today 3\|1$/.test(r.same) && /an explanation poster/i.test(r.made) && /a same-but-different chart/i.test(r.made), 'the poster slots into the report, the chart sorts ten cards into then, both and now, and both show in Things I made: ' + JSON.stringify([r.inReport, r.same, r.made]));
   });
-  await test('The Art Gallery: six rooms of artists and styles, no artwork copied, a gentle spot-the-style, a make on screen or for real, and a gallery card', async () => {
+  await test('The Art Gallery: seven rooms of artists and styles, no artwork copied, a gentle spot-the-style, a make on screen or for real, and a gallery card', async () => {
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('art gallery: ' + e.message));
     await c.goto(base + '/index.html?learner=test-970&class=1&quiet=1'); await c.waitForFunction(() => window.FabArt && window.FabBurrow && window.FabExplore && document.querySelector('#screen-art')); await c.waitForTimeout(400);
@@ -2589,8 +2589,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       showScreen('screen-me'); await wait(400); out.shelf = [...document.querySelectorAll('[data-bwmade="art"]')].map(b => b.textContent.replace(/\s+/g, ' ').trim()).join(';');
       document.querySelector('[data-bwmade="art"]').click(); await wait(300); out.reopen = document.querySelector('.screen.active').id + '|' + FabArt.state.room + '|' + FabArt.state.step;
       return out; });
-    assert(r.ids === 'vangogh,munch,kahlo,gaudi,banksy,wiltshire' && r.data && r.gentle && r.living, 'six rooms, each a full short lesson, gentle on the child’s page, and living artists are taught “in the style of” only: ' + JSON.stringify([r.ids, r.data, r.gentle, r.living]));
-    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:booklet$/.test(r.acts) && r.door === '7|3|true' && r.home === 'screen-art|6|6|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
+    assert(r.ids === 'vangogh,munch,kahlo,picasso,gaudi,banksy,wiltshire' && r.data && r.gentle && r.living, 'seven rooms, each a full short lesson, gentle on the child’s page, and living artists are taught “in the style of” only: ' + JSON.stringify([r.ids, r.data, r.gentle, r.living]));
+    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:booklet$/.test(r.acts) && r.door === '7|3|true' && r.home === 'screen-art|7|7|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
     assert(r.meet === '🎨 Edvard Munch: The Scream|true|true|true|_blanknoopener,_blanknoopener' && /^Have another look\..*\|0$/.test(r.wrong) && r.shown === '1|true' && r.spotted === 'true|1|true', 'The Scream is met with care, a wrong tap gets a tip and never a cross, and Fab can show one: ' + JSON.stringify([r.meet, r.wrong, r.shown, r.spotted]));
     assert(r.make0 === 'true|0|true' && r.steps === '4|true|true' && r.made === '{"spot":1,"real":1,"when":"x"}|1|true' && r.card0 === 'true|true|true', 'the real make uses the box, has a tired version, earns one star and gives a gallery card: ' + JSON.stringify([r.make0, r.steps, r.made, r.card0]));
     assert(r.starter === 'My sky feels ' && r.card === 'true|true|true|true' && r.both === 'true|1' && /Calm isky\/i ?In the style of Munch · on screen and for real ?See my card/.test(r.shelf) && r.reopen === 'screen-art|munch|3', 'the child’s own title and sentence go on the card as plain text, and the piece waits in Things I made: ' + JSON.stringify([r.starter, r.card, r.both, r.shelf, r.reopen]));
@@ -3112,6 +3112,120 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.better && /Spelling: believe ?2 of 2 ?test-998, test-997|Spelling: believe2 of 2test-99[78], test-99[78]/.test(r.cls) && /A fronted adverbial with no comma after it ?2 of 2/.test(r.cls), 'progress over time and what the class shares: ' + JSON.stringify([r.better, r.cls]));
     assert(/^true\|Write the word: beli _ ve>believe\|.*\|true$/.test(r.spell), 'a spelling practice is made from the child’s own slips and opened in Set a task: ' + r.spell);
     assert(/^My stickers ?⭐ ?×2 ?🦊$/.test(k.bag.trim()) && k.say && k.work === 'My work|true|true|true' && k.txt === 'bk-body bk-size1 bk-easy|{"size":1,"easy":true}' || (k.say && /bk-size1 bk-easy/.test(k.txt) && k.work === 'My work|true|true|true' && /⭐/.test(k.bag)), 'stickers, read-aloud, My work to print and text size: ' + JSON.stringify(k));
+  });
+  await test('Round 52: the Pablo Picasso room and Picasso’s Mixed Up Faces (Draw it and Build it, three levels, hand-drawn parts, drafts, Fab builds it with you)', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:800 });
+    c.on('pageerror', e => errors.push('picasso: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-952&class=1&quiet=1'); await c.waitForFunction(() => window.FabArt && window.FabBurrow && document.querySelector('#screen-art')); await c.waitForTimeout(400);
+    /* 1, 2: the room, and set work */
+    const a = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, R = FabArt.rooms, P = FabArt.room('picasso'), K = FabArt.room('kahlo');
+      out.ids = R.map(x => x.id).join(); out.fields = Object.keys(K).filter(k => !(k in P)).join() + '|' + P.make + '|' + P.word[0] + '|' + /2043/.test(P.teach.join(' ')) + '|' + /Dora Maar/.test(P.teach.join(' '));
+      out.acts = FabBurrow.acts.filter(a => a.id === 'art:picasso').map(a => a.n).join();
+      FabArt.open('screen-learn', 'picasso', 2); await wait(300); const pg = document.querySelector('.art-roompage');
+      out.make = [...pg.querySelectorAll('[data-art="studio"]')].map(b => b.dataset.mode + ':' + b.textContent.trim()).join('|') + '|' + /Open the Studio paper/.test(pg.textContent) + '|' + !!pg.querySelector('[data-art="realopen"]');
+      out.swatch = /^<svg class="art-sw/.test(FabArt.swatch(P)) + '|' + !document.querySelector('#screen-art img');
+      pg.querySelector('[data-art="studio"][data-mode="build"]').click(); await wait(200);
+      out.studio = document.querySelector('.screen.active').id + '|' + window.fabWorldOpen + '|' + window.fabArtMode + '|' + typeof window.fabArtBack + '|' + (FabArt.state.wait || {}).id;
+      try{ fabGameMount('screen-world'); }catch(e){}
+      return out; });
+    assert(a.ids === 'vangogh,munch,kahlo,picasso,gaudi,banksy,wiltshire' && a.fields === '|mixup|Cubism|true|true' && a.acts === 'Art Gallery: Pablo Picasso', 'seven rooms; Picasso has every field the others have, plus make:mixup, and can be set as work: ' + JSON.stringify(a));
+    assert(/^draw:✏️ Draw it\|build:🧩 Build it\|false\|true$/.test(a.make) && a.swatch === 'true|true' && /^screen-world\|studiomixup\|build\|function\|picasso$/.test(a.studio), 'Make it offers Draw it and Build it (and for real), and opens the maker: ' + JSON.stringify(a));
+    const fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame();
+    await fr.waitForFunction(() => window.WORLD && typeof ART !== 'undefined' && ART.mx && ART.mx.mode === 'build' && ART.mx.c.isConnected, null, { timeout:15000 });
+    await c.waitForTimeout(500);
+    /* 4: every control changes the picked part */
+    const b = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, M = ART.mx, el = WORLD.scene().el, q = s => el.querySelector(s);
+      out.back = q('.mback').textContent + '|' + /Cubism|Picasso|front and the side/.test(q('#mxIdea').textContent);
+      out.tabs = [...el.querySelectorAll('.mxtab')].map(t => t.getAttribute('aria-label')).join(',');
+      out.l1 = el.querySelectorAll('.mxparts .mxpart').length; q('.mxparts [data-part="face-oval"]').click(); await wait(100);
+      q('.mxtab[data-mxtab="eye"]').click(); await wait(80); out.eyeLabels = [...el.querySelectorAll('.mxparts .mxpart')].map(x => x.getAttribute('aria-label')).join('|');
+      q('.mxparts [data-part="eye-side"]').click(); await wait(400); const it = () => M.items[M.sel], snap = () => !it() ? 'none|' + M.items.length : JSON.stringify([Math.round(it().x), Math.round(it().y), Math.round(it().s), +(it().r || 0).toFixed(3), it().f, it().c, M.sel, M.items.length]);
+      const ch = {}; const press = async k => { const before = snap(); q('[data-mx="' + k + '"]').click(); await wait(60); ch[k] = before !== snap(); };
+      for(const k of ['big', 'small', 'turn', 'turnback', 'flip', 'aleft', 'aright', 'aup', 'adown', 'back', 'front']) await press(k);
+      const b4 = snap(); q('.mxcols .sw[data-col="#F37A6B"]').click(); await wait(60); ch.colour = b4 !== snap() && it().c === '#F37A6B';
+      const b5 = snap(); document.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowRight', bubbles:true })); await wait(60); ch.key = b5 !== snap();
+      await press('copy'); ch.copyN = M.items.length; await press('away'); ch.awayN = M.items.length + '|' + M.sel;
+      out.ch = ch; M.sel = M.items.findIndex(x => x.p === 'face-oval'); q('[data-half="r"]').click(); q('.mxcols .sw[data-col="#7FB069"]').click(); out.half = M.items[M.sel].c2;
+      out.sizes = Math.min(...[...el.querySelectorAll('.tb, .sw, .mxpart, .mxtab')].filter(x => x.offsetParent).map(x => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height)));
+      out.nopic = [...el.querySelectorAll('button')].filter(x => /picture|camera|photo|paste|upload/i.test(x.textContent + (x.getAttribute('aria-label') || ''))).length + '|' + el.querySelectorAll('input[type=file], video').length;
+      out.canvas = M.c.getAttribute('aria-label');
+      return out; });
+    assert(b.back === '← The gallery|true' && b.tabs === 'Faces,Eyes,Noses,Mouths,Ears,Fox bits,Hair and hats,Colour patches,Backgrounds,Extras' && b.l1 === 3 && b.eyeLabels === 'Add a front eye, almond|Add a side eye, a sideways V|Add a front eye, sparkly', 'Build it: Back returns to the gallery, ten tray tabs, three choices each at Level 1, and labels such as “Add a side eye”: ' + JSON.stringify(b));
+    assert(Object.keys(b.ch).filter(k => b.ch[k] !== true && !/N$/.test(k)).length === 0 && b.ch.copyN === 3 && b.ch.awayN === '2|-1' && b.half === '#7FB069', 'bigger, smaller, turn both ways, flip, nudge (buttons and arrow key), back, front, colour, a half of the face, copy and take away all change the part: ' + JSON.stringify(b.ch) + b.half);
+    assert(b.sizes >= 44 && b.nopic === '0|0' && b.canvas === 'Your mixed-up face', 'every button is at least 44 px, and there is no picture, camera or paste button: ' + JSON.stringify([b.sizes, b.nopic, b.canvas]));
+    /* 5: Level 1 snap spots by a real drag; Levels 2 and 3 do not snap */
+    const spot = await fr.evaluate(() => { const M = ART.mx; M.items.length = 0; M.sel = -1; M.add('face-oval'); M.add('eye-almond'); M.items[1].x = 200; M.items[1].y = 600; M.items[1].t = 1; M.items[0].t = 1; return M.spots(M.items[1]).map(p => p.map(Math.round)); });
+    const bx = await (await fr.$('.sc-studio .padc')).boundingBox(), toPage = (x, y) => [bx.x + x * bx.width / 1200, bx.y + y * bx.height / 760];
+    let p0 = toPage(200, 600), p1 = toPage(spot[0][0] + 40, spot[0][1] + 30);
+    await c.mouse.move(p0[0], p0[1]); await c.mouse.down(); await c.mouse.move((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, { steps:4 }); await c.mouse.move(p1[0], p1[1], { steps:4 }); await c.mouse.up(); await c.waitForTimeout(800);
+    const s1 = await fr.evaluate(() => { const it = ART.mx.items[1]; return [Math.round(it.x), Math.round(it.y)]; });
+    await fr.evaluate(() => { const M = ART.mx; document.querySelector('.tgrp [data-lv="2"]').click(); M.items[1].x = 200; M.items[1].y = 600; });
+    await c.mouse.move(p0[0], p0[1]); await c.mouse.down(); await c.mouse.move(p1[0], p1[1], { steps:6 }); await c.mouse.up(); await c.waitForTimeout(800);
+    const s2 = await fr.evaluate(() => { const it = ART.mx.items[1]; return [Math.round(it.x), Math.round(it.y), ART.mx.lv, document.querySelectorAll('.mxparts .mxpart').length]; });
+    assert(Math.hypot(s1[0] - spot[0][0], s1[1] - spot[0][1]) < 2 && Math.hypot(s2[0] - spot[0][0] - 40, s2[1] - spot[0][1] - 30) < 6 && s2[2] === 2 && s2[3] > 3, 'Level 1 settles a dropped eye into its spot; Level 2 leaves it where it was dropped and shows the full tray: ' + JSON.stringify([spot, s1, s2]));
+    /* 10: Fab builds it with you; 9: the draft and "Carry on my face" */
+    const w = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), M = ART.mx, el = WORLD.scene().el, out = {};
+      el.querySelector('[data-mx="withyou"]').click(); await wait(100); const want = M.recipe(M.lv, 0).items.length; let taps = 0;
+      while(!el.querySelector('[data-mx="next"]').classList.contains('hide') && taps < 30){ el.querySelector('[data-mx="next"]').click(); taps++; await wait(40); }
+      out.withYou = taps + '|' + want + '|' + M.items.length + '|' + M.items.map(i => i.p).join() === M.recipe(M.lv, 0).items.map(i => i.p).join();
+      out.withYou = taps + '|' + want + '|' + M.items.length + '|' + (M.items.map(i => i.p).join() === M.recipe(M.lv, 0).items.map(i => i.p).join());
+      M.items[2].x = 333; M.items[2].y = 222; M.items[2].f = -1; M.saveNow(); out.saved = JSON.stringify(M.items.map(i => [i.p, Math.round(i.x), Math.round(i.y), i.f || 1]));
+      MMFS.tab = 'make'; studioRender(); await wait(200); mixupView(); await wait(300);
+      out.carry = [...el.querySelectorAll('[data-mxcarry]')].map(b => b.textContent.trim()).join('|');
+      el.querySelector('[data-mxcarry="build"]').click(); await wait(400); const N = ART.mx;
+      out.back = JSON.stringify(N.items.map(i => [i.p, Math.round(i.x), Math.round(i.y), i.f || 1])) === out.saved;
+      out.lv = N.lv + '|' + JSON.parse(localStorage.getItem('fab-art-test-952')).picasso.lv;
+      return out; });
+    assert(/^(\d+)\|\1\|\1\|true$/.test(w.withYou) && w.carry === 'Carry on my face (🧩 built)' && w.back && w.lv === '2|2', 'Fab builds it with you places every piece, one per tap; the draft comes back with “Carry on my face”: ' + JSON.stringify(w));
+    /* 6, 7: Draw it, the guide and the kept picture */
+    const d = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; mixupView('draw', 1); await wait(400); const M = ART.mx, el = WORLD.scene().el;
+      const blue = cv => { const x = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for(let i = 0; i < x.length; i += 4) if(x[i + 2] > x[i] + 20 && x[i + 2] > 120) n++; return n; };
+      out.mirror = M.pad.mirror + '|' + el.querySelectorAll('[data-mirror]').length + '|' + el.querySelectorAll('[data-tool="stamp"]').length;
+      out.tools = [...el.querySelectorAll('[data-tool]')].map(b => b.dataset.tool).join();
+      out.plain = blue(M.exportPic(1200, false)); el.querySelector('[data-mx="keepguide"]').click(); await wait(60); out.ticked = M.keepGuide + '|' + el.querySelector('[data-mx="keepguide"]').getAttribute('aria-checked'); out.withGuide = blue(M.exportPic(1200, M.keepGuide));
+      el.querySelector('[data-mx="keepguide"]').click(); el.querySelector('[data-mx="guide"]').click(); out.guide = M.guideOn + '|' + el.querySelector('[data-mx="guide"]').textContent.trim();
+      el.querySelector('[data-mx="watch"]').click(); await wait(200); out.ghost = !!M.ghost;
+      M.pad.col = '#7CC3EE'; el.querySelector('[data-mx="filll"]').click(); await wait(60); const u = M.uc.getContext('2d').getImageData(450, 380, 1, 1).data, v = M.uc.getContext('2d').getImageData(760, 380, 1, 1).data; out.fill = (u[3] > 200) + '|' + (v[3] === 0) + '|' + M.fills.length;
+      out.steps = el.querySelector('.artstep .st').textContent;
+      out.nopic = [...el.querySelectorAll('button')].filter(x => /picture|camera|photo|paste|upload/i.test(x.textContent + (x.getAttribute('aria-label') || ''))).length + '|' + el.querySelectorAll('input[type=file], video').length;
+      return out; });
+    assert(d.mirror === '0|0|0' && d.tools === 'pen,felt,water,big,rub' && d.plain === 0 && d.ticked === 'true|true' && d.withGuide > 500 && d.guide === 'false|Show guide' && d.ghost && d.fill === 'true|true|1' && /^Step 1 of 4: Draw a big face shape/.test(d.steps) && d.nopic === '0|0', 'Draw it: no mirror magic, the guide stays out of the kept picture unless ticked, Watch Fab, and Colour this half fills behind the lines: ' + JSON.stringify(d));
+    /* 8: keep a mixed-up face, back to the room, one star */
+    const k = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), el = WORLD.scene().el; ART.pad.seg([400, 300], [600, 400]); el.querySelector('[data-k="keep"]').click(); await wait(200);
+      const m = JSON.parse(localStorage.getItem('fabworld-v2-test-952')).makes[0]; return m.k + '|' + /^data:image\/jpeg/.test(m.d) + '|' + el.querySelector('.mback').textContent; });
+    const stars0 = await c.evaluate(() => +localStorage.getItem('fabworld-pending-test-952') || 0);
+    await fr.evaluate(() => WORLD.scene().el.querySelector('.mback').click()); await c.waitForTimeout(700);
+    const g = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      out.room = document.querySelector('.screen.active').id + '|' + FabArt.state.room + '|' + FabArt.state.step + '|' + !!document.querySelector('.art-mine') + '|' + !!(FabArt.load().picasso.screen || {}).t;
+      out.stars = +localStorage.getItem('fabworld-pending-test-952') || 0;
+      const d = JSON.parse(localStorage.getItem('fab-art-test-952')); d.picasso.lv = 3; localStorage.setItem('fab-art-test-952', JSON.stringify(d));
+      document.querySelector('.btn[data-art="step"][data-id="3"]').click(); await wait(200); out.card = !!document.querySelector('.art-card img') + '|' + [...document.querySelectorAll('[data-art="starter"]')].map(b => b.textContent).join('|');
+      document.querySelector('[data-art="starter"][data-id="4"]').click(); out.starter = document.querySelector('#artLabelIn').value;
+      return out; });
+    assert(k === 'mixup|true|← The gallery' && /^screen-art\|picasso\|2\|true\|true$/.test(g.room) && g.stars - stars0 === 1, 'Keep it adds a mixed-up face; back in the room it is on the page and earns one star: ' + JSON.stringify([k, g, stars0]));
+    assert(/^true\|My mixed-up face shows\|.*\|I showed … from the front and … from the side\.\|I chose a … palette because …$/.test(g.card) && g.starter === 'I chose a … palette because … ', 'the gallery card shows the face, with two artist’s-statement starters after Level 3: ' + JSON.stringify(g));
+    /* 3: from the Studio's own card, and 11: no overlaps at five screen sizes */
+    const sizes = [];
+    for(const [W, H] of [[1366, 700], [1900, 900], [3800, 1800], [820, 1180], [390, 844]]){
+      await c.setViewportSize({ width:W, height:H }); await c.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} }); await c.waitForTimeout(300);
+      const f2 = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await f2.waitForFunction(() => !!window.WORLD);
+      for(const mode of ['build', 'draw']){
+        const r = await f2.evaluate(async mode => { const wait = ms => new Promise(res => setTimeout(res, ms)); try{ WORLD.closeScene(true); }catch(e){} window.dispatchEvent(new Event('resize')); await wait(150); mStudio('make'); await wait(500);
+          const el = WORLD.scene().el; el.querySelector('[data-make="mix"]').click(); await wait(300); const pick = el.querySelectorAll('[data-mxmode]').length; el.querySelector('[data-mxmode="' + mode + '"]').click(); await wait(700);
+          if(mode === 'build'){ ART.mx.add('face-oval'); await wait(300); }
+          const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          const vis = [...el.querySelectorAll('.arttop button, .tgrp .tb, .tgrp .sw, .mxpart, .mxtab')].filter(b => b.offsetParent), rs = vis.map(box); let over = 0, small = 0;
+          for(let i = 0; i < rs.length; i++){ if(rs[i].width < 43.5 || rs[i].height < 43.5) small++; for(let j = i + 1; j < rs.length; j++) if(hit(rs[i], rs[j])) over++; }
+          const spill = [...el.querySelectorAll('.tb span')].filter(sp => sp.offsetParent && sp.textContent).filter(sp => { const a = box(sp), b = box(sp.parentNode); return a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1; }).map(sp => sp.textContent);
+          const pad = box(el.querySelector('.padbox')), er = box(el);
+          return { pick, over, small, spill:spill.join('/'), padIn:pad.width > 150 && pad.top >= er.top - 1 && pad.bottom <= er.bottom + 1 && pad.left >= er.left - 1 && pad.right <= er.right + 1 }; }, mode);
+        sizes.push(W + 'x' + H + ' ' + mode + ': ' + JSON.stringify(r));
+        assert(r.pick === 2 && r.over === 0 && r.small === 0 && !r.spill && r.padIn, 'the maker fits at ' + W + 'x' + H + ' (' + mode + '): ' + JSON.stringify(r));
+      }
+    }
+    await ctx.close();
+    const world = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
+    assert(/id:\\"mix\\",e:\\"🎭\\",n:\\"Picasso’s Mixed Up Faces\\",d:\\"Draw a face, or build one from funky pieces\\"/.test(world) && /w===\\"studiomixup\\"/.test(world) && !/mxBtn\([^)]*Picture/.test(world), 'the Studio card, the gallery hand-off and no picture button are in the build');
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
