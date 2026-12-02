@@ -134,17 +134,18 @@
   }
 
   /* ---- For staff: today's class in Pencil Spaces ---- */
-  const F = { text:'', quiet:true, hand:true, msg:'' };
+  const F = { text:'', quiet:true, hand:true, gentle:false, msg:'' };
   const parse = t => [...new Set(String(t || '').toLowerCase().split(/[\s,;]+/).map(x => x.replace(/[^a-z0-9-]/g, '').slice(0, 20)).filter(Boolean))];
   const teachLink = () => location.origin + location.pathname + '?pointer=1' + (F.quiet ? '&quiet=1' : '');
-  const linkFor = c => location.origin + location.pathname + '?learner=' + encodeURIComponent(c) + (F.hand ? '&class=1' : '') + (F.quiet ? '&quiet=1' : '');
+  const linkFor = c => location.origin + location.pathname + '?learner=' + encodeURIComponent(c) + (F.hand ? '&class=1' : '') + (F.quiet ? '&quiet=1' : '') + (F.gentle ? '&gentle=1' : '');
   function staffHTML(){
     if(!F.text){ try{ if(typeof pwCodes !== 'undefined' && pwCodes.length) F.text = pwCodes.slice(0, 6).join('\n'); }catch(e){} }
     const codes = parse(F.text), good = codes.filter(c => CODE_RE.test(c)), bad = codes.filter(c => !CODE_RE.test(c));
     return `<div class="me-card cl-card" id="clClass"><h2>Today’s class in Pencil Spaces</h2>
       <p>One Web Viewer per child. Each link opens the app as that child. Type or paste the children’s Fab codes (one per line), or make new ones.</p>
       <textarea id="clCodes" aria-label="Fab codes for today’s class, one per line" placeholder="otter-482&#10;robin-317" autocapitalize="none" spellcheck="false">${h(F.text)}</textarea>
-      <div class="cl-opts"><label><input type="checkbox" id="clQuiet" ${F.quiet ? 'checked' : ''}>Start with sounds off</label><label><input type="checkbox" id="clHand" ${F.hand ? 'checked' : ''}>The help hand (class mode)</label></div>
+      <div class="cl-opts"><label><input type="checkbox" id="clQuiet" ${F.quiet ? 'checked' : ''}>Start with sounds off</label><label><input type="checkbox" id="clHand" ${F.hand ? 'checked' : ''}>The help hand (class mode)</label><label><input type="checkbox" id="clGentle" ${F.gentle ? 'checked' : ''}>Gentle moves only (no jumping or floor moves)</label></div>
+      <p class="hint">Gentle moves only is for the moving activities in the Studio. Tick it, then copy the link for the child who needs it. The link never says why.</p>
       <div class="st-row"><button type="button" class="btn small leaf" id="clMake">Make a new code</button>${good.length > 1 ? '<button type="button" class="btn small soft" id="clCopyAll">Copy all links</button>' : ''}</div>
       ${bad.length ? `<p class="learn-msg">Not a Fab code: ${bad.map(h).join(', ')}. Fab codes look like otter-482. Please never use a name.</p>` : ''}
       <div class="cl-links cl-teach"><div><b>Your viewer</b><input readonly value="${h(teachLink())}" aria-label="App link for the teacher’s own viewer, with the Look here pointer"><button type="button" class="btn small soft" data-clcopy="__teach">Copy link</button></div></div>
@@ -164,6 +165,7 @@
     ta.addEventListener('change', () => { F.text = ta.value; F.msg = ''; redraw(); });
     card.querySelector('#clQuiet').addEventListener('change', e => { F.quiet = e.target.checked; redraw(); });
     card.querySelector('#clHand').addEventListener('change', e => { F.hand = e.target.checked; redraw(); });
+    card.querySelector('#clGentle').addEventListener('change', e => { F.gentle = e.target.checked; redraw(); });
     card.querySelector('#clMake').addEventListener('click', () => { F.text = ta.value; const n = typeof pupilMakeCodes === 'function' ? pupilMakeCodes(1) : []; if(n.length) F.text = (F.text.trim() ? F.text.trim() + '\n' : '') + n[0]; F.msg = n.length ? 'New code: ' + n[0] + '. Record it in Beacon.' : ''; redraw(); });
     const copy = (txt, b) => { const done = () => { F.msg = 'Copied.'; const m = card.querySelector('#clMsg'); if(m) m.textContent = 'Copied.'; if(b){ b.textContent = 'Copied'; } };
       try{ navigator.clipboard.writeText(txt).then(done, done); }catch(e){ done(); } };

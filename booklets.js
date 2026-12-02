@@ -1036,8 +1036,29 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       ${p.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(p.fin)}</div>` : ''}
       ${S.teach && !S.carpet ? tnoteHTML(S.i) : ''}
       <div class="st-row bk-nav">${S.i ? `<button type="button" class="btn soft" data-bkgo="${S.i - 1}">◀ Back a page</button>` : ''}<span class="bk-count">Page ${S.i + 1} of ${N}</span><button type="button" class="btn leaf" data-bkgo="${S.i + 1}">${S.i === N - 1 ? 'Hand it in ⭐' : 'Next page ▶'}</button></div>
-      <p class="bk-rest"><button type="button" class="btn small soft" data-bkstop>Stop here for today</button> <button type="button" class="btn small soft" data-bkone aria-pressed="${oneOn()}">${oneOn() ? 'Show the whole page' : 'One part at a time'}</button> <button type="button" class="btn small soft" data-bktext aria-label="Text size">Aa ${['', '+', '++'][txt().size]}</button> <button type="button" class="btn small soft" data-bkeasy aria-pressed="${txt().easy}">${txt().easy ? 'Usual letters' : 'Easier letters'}</button> ${!S.teach && CODE_RE.test(S.code) && Object.keys(S.A).length ? '<button type="button" class="btn small soft" data-bkwork>🖨️ My work</button>' : ''} <span>It is fine to stop after any page. Your place is kept${CODE_RE.test(S.code) ? '' : ' only while this page is open'}.</span></p></div>`;
+      <p class="bk-rest"><button type="button" class="btn small soft" data-bkstop>Stop here for today</button> <button type="button" class="btn small soft" data-bkmove>🤸 Move break</button> <button type="button" class="btn small soft" data-bkone aria-pressed="${oneOn()}">${oneOn() ? 'Show the whole page' : 'One part at a time'}</button> <button type="button" class="btn small soft" data-bktext aria-label="Text size">Aa ${['', '+', '++'][txt().size]}</button> <button type="button" class="btn small soft" data-bkeasy aria-pressed="${txt().easy}">${txt().easy ? 'Usual letters' : 'Easier letters'}</button> ${!S.teach && CODE_RE.test(S.code) && Object.keys(S.A).length ? '<button type="button" class="btn small soft" data-bkwork>🖨️ My work</button>' : ''} <span>It is fine to stop after any page. Your place is kept${CODE_RE.test(S.code) ? '' : ' only while this page is open'}.</span></p></div>`;
     wire(box);
+  }
+  /* a move break inside a lesson (round 54): sit, move or watch first, then three short moves, then back to the same page.
+     "Gentle moves only" (the Studio's switch for this Fab code, or ?gentle=1) leaves out jumping. No timer, no score. */
+  const MB = { s:[['🙌', 'Reach your arms up high'], ['🌀', 'Roll your shoulders'], ['👐', 'Wiggle your fingers'], ['🦶', 'Tap your feet on the floor'], ['🐦', 'Flap your arms like a bird'], ['↔️', 'Stretch to one side, then the other'], ['😮‍💨', 'Take one big breath out'], ['🦋', 'Cross your arms and tap your shoulders']],
+    m:[['🚶', 'March on the spot'], ['⭐', 'Make a big star shape'], ['🩰', 'Walk on tiptoes'], ['🍮', 'Wobble like a jelly'], ['🙆', 'Reach up and touch the sky']], j:[['🐸', 'Jump like a frog'], ['🦘', 'Do three star jumps']] };
+  function moveBreak(){
+    const old = document.getElementById('bkMove'); if(old) old.remove();
+    let gentle = /[?&]gentle=1/.test(location.search); try{ gentle = gentle || localStorage.getItem('fab-gentle-' + String(S.code || 'local').toLowerCase()) === '1'; }catch(e){}
+    const el = document.createElement('div'); el.id = 'bkMove'; el.className = 'bk-move'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Move break'); document.body.appendChild(el);
+    const close = () => { el.remove(); snd('tick'); const f = document.querySelector('#screen-booklet [data-bkmove]'); if(f) f.focus(); };
+    const ask = () => { el.innerHTML = `<div class="bk-movecard"><h2>🤸 Move break</h2><p>Would you like to sit or move for this one?</p><div class="st-row"><button type="button" class="btn leaf" data-mbway="s">🪑 Sitting</button><button type="button" class="btn leaf" data-mbway="m">🤸 Moving</button><button type="button" class="btn soft" data-mbway="w">👀 Just watching</button></div><p><button type="button" class="btn small soft" data-mbclose>← Back to my lesson</button></p></div>`;
+      el.querySelectorAll('[data-mbway]').forEach(b => b.addEventListener('click', () => go(b.dataset.mbway))); el.querySelector('[data-mbclose]').addEventListener('click', close); const f = el.querySelector('[data-mbway]'); if(f) f.focus(); };
+    const go = way => { const pool = MB.s.concat(way === 's' ? [] : MB.m).concat(way === 'm' && !gentle ? MB.j : []), pick = []; while(pick.length < 3){ const x = pool[Math.floor(Math.random() * pool.length)]; if(!pick.includes(x)) pick.push(x); }
+      let i = 0; const show = () => { if(i >= 3){ el.innerHTML = `<div class="bk-movecard"><h2>Brilliant! 🌟</h2><p>Now one slow breath… and back to your lesson.</p><p><button type="button" class="btn leaf" data-mbclose>Back to my lesson ▶</button></p></div>`; el.querySelector('[data-mbclose]').addEventListener('click', close); el.querySelector('[data-mbclose]').focus(); try{ FabImpact.log('move', 'lesson-break', { q:way }); }catch(e){} return; }
+        const m = pick[i]; el.innerHTML = `<div class="bk-movecard"><p class="bk-movei">Move ${i + 1} of 3</p><div class="bk-movee" aria-hidden="true">${m[0]}</div><p class="bk-movet">${way === 'w' ? 'Watch, or just imagine: ' + h(m[1].toLowerCase()) : h(m[1])}.</p>
+          <div class="st-row"><button type="button" class="btn leaf" data-mbnext>${way === 'w' ? '👀 I watched' : '✅ I did it'}</button><button type="button" class="btn soft" data-mbrest>😌 I need a rest</button></div></div>`;
+        el.querySelector('[data-mbnext]').addEventListener('click', () => { i++; snd('ding'); show(); }); el.querySelector('[data-mbnext]').focus();
+        el.querySelector('[data-mbrest]').addEventListener('click', () => { el.innerHTML = `<div class="bk-movecard"><h2>Resting is always OK. 💛</h2><p><button type="button" class="btn leaf" data-mbclose>Back to my lesson ▶</button></p></div>`; el.querySelector('[data-mbclose]').addEventListener('click', close); }); };
+      show(); };
+    el.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+    ask();
   }
   /* one part at a time: a long page in a small viewer shows one part, with "Next part" (stress test: "one part per screen") */
   const oneOn = () => { const v = ls.json('fab-bk-one', null); return v == null ? (window.innerHeight < 720 || window.innerWidth < 900) : !!v; };
@@ -1054,6 +1075,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     box.querySelectorAll('[data-bkpart]').forEach(b => b.addEventListener('click', () => { S.part = Number(b.dataset.bkpart); snd('tick'); sayStop(); render(); try{ window.scrollTo(0, 0); }catch(e){} }));
     box.querySelectorAll('[data-bkone]').forEach(b => b.addEventListener('click', () => { ls.set('fab-bk-one', !oneOn()); S.part = 0; snd('tick'); render(); }));
     box.querySelectorAll('[data-bktext]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.size = (t.size + 1) % 3; ls.set('fab-bk-text', t); snd('tick'); render(); }));
+    box.querySelectorAll('[data-bkmove]').forEach(b => b.addEventListener('click', () => { snd('tick'); moveBreak(); }));
     box.querySelectorAll('[data-bkeasy]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.easy = !t.easy; ls.set('fab-bk-text', t); snd('tick'); render(); }));
     box.querySelectorAll('[data-bkwork]').forEach(b => b.addEventListener('click', () => { showWork(S.b.id, S.code, S.back); }));
     box.querySelectorAll('[data-bksnd]').forEach(b => b.addEventListener('click', () => { const D = saidOf(S.i), n = Number(b.dataset.bksnd), at = D.indexOf(n); if(at >= 0) D.splice(at, 1); else D.push(n); S.A['s' + S.i] = D.sort((x, y) => x - y).join(','); snd(at >= 0 ? 'tick' : 'ding'); save(); render(); }));
@@ -1474,6 +1496,10 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
 .bk-asnrow{border-bottom:1px dashed #C9D9D6;padding:8px 0}.bk-asnrow:last-child{border:0}.bk-asnrow p{margin:0;font-size:1.15rem}
 .bk-nav{justify-content:center;align-items:center;margin-top:16px}.bk-count{font-weight:700;padding:0 8px}
 .bk-rest{text-align:center;margin:12px 0 0;font-size:.95rem}
+.bk-move{position:fixed;inset:0;z-index:9000;background:rgba(43,26,18,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.bk-movecard{background:#FFF6E6;border:3px solid #2B1A12;border-radius:22px;padding:22px 26px;max-width:640px;width:100%;text-align:center;box-shadow:0 6px 0 rgba(43,26,18,.25)}
+.bk-movecard h2{margin:0 0 8px}.bk-movecard .st-row{justify-content:center;flex-wrap:wrap}.bk-movecard .btn{min-height:48px}
+.bk-movee{font-size:clamp(3.5rem,12vw,6rem);line-height:1.1}.bk-movet{font-size:clamp(1.3rem,3.6vw,1.9rem);margin:6px 0 14px}.bk-movei{margin:0;font-weight:700;opacity:.75}
 .bk-tnote,.bk-run{background:#EAF3F1;border:2px dashed #2F5458;border-radius:12px;padding:8px 12px;margin:12px 0}.bk-tnote summary,.bk-run summary{cursor:pointer;font-weight:700}
 .bk-afl{border:3px solid #2F5458;border-radius:16px;background:#fff;padding:12px 14px;margin:10px 0;text-align:left}.bk-afl h3{margin:0 0 8px;color:#2F5458;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.bk-afl h3 svg{width:1.3em;height:1.3em}.bk-afl h3 small{font-weight:400;color:#4A2A18}
 .bk-atable td{vertical-align:middle}.bk-opn{white-space:nowrap}.bk-atable .bk-op{font-size:.85em}.bk-yes{color:#3F7D3A}.bk-no{color:#D8402B}.bk-na{opacity:.6}

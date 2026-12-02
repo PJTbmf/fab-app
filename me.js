@@ -224,15 +224,16 @@
   }
 
   /* ---- Feedback loop 3 (1 Dec): a "Today" card per Fab code, from this device's log ---- */
-  const TODAY_KINDS = { help:['✋', 'asked for help'], step:['🪜', 'flightpath steps'], handin:['📮', 'handed in'], setwork:['📌', 'set work opened'], explore:['🧭', 'explorer stamps'], visit:['🌳', 'Fab Fox World visits'] };
+  const TODAY_KINDS = { help:['✋', 'asked for help'], step:['🪜', 'flightpath steps'], handin:['📮', 'handed in'], setwork:['📌', 'set work opened'], explore:['🧭', 'explorer stamps'], visit:['🌳', 'Fab Fox World visits'], move:['🤸', 'movement activities'], make:['🎨', 'pictures made'] };
   const ENERGY_PIC = { full:'🔋', good:'🔋', half:'🪫', low:'🪫' };
   function todayHTML(codes){
     const td = today(), cards = codes.map(c => {
       const E = FabImpact.read(c).filter(e => e.d === td && e.k !== 'ask'); if(!E.length) return '';
       const n = {}; E.forEach(e => { n[e.k] = (n[e.k] || 0) + 1; });
       const feel = E.filter(e => e.k === 'checkin' && e.q === 'feel').map(e => (FEEL[e.v] || '•') + (e.where === 'bye' ? ' at goodbye' : '')).join(', ');
+      const WAY = { sit:'sitting', move:'moving', watch:'watching', s:'sitting', m:'moving', w:'watching' }, ways = [...new Set(E.filter(e => e.k === 'move' && WAY[e.q]).map(e => WAY[e.q]))];
       const en = E.filter(e => e.k === 'energy').pop(), helpAt = [...new Set(E.filter(e => e.k === 'help').map(e => HELP_WHERE[e.v] || 'the app'))];
-      const bits = Object.keys(TODAY_KINDS).filter(k => n[k]).map(k => `<li>${TODAY_KINDS[k][0]} ${n[k]} ${TODAY_KINDS[k][1]}${k === 'help' && helpAt.length ? ' (' + h(helpAt.join(', ')) + ')' : ''}</li>`);
+      const bits = Object.keys(TODAY_KINDS).filter(k => n[k]).map(k => `<li>${TODAY_KINDS[k][0]} ${n[k]} ${TODAY_KINDS[k][1]}${k === 'help' && helpAt.length ? ' (' + h(helpAt.join(', ')) + ')' : ''}${k === 'move' && ways.length ? ' (' + h(ways.join(', ')) + ')' : ''}</li>`);
       if(en) bits.unshift(`<li>${ENERGY_PIC[en.v] || '🔋'} energy: ${h(String(en.v))}</li>`);
       if(feel) bits.push(`<li>💬 feeling: ${feel}</li>`);
       return `<div class="st-today"><b>${h(animalOf(c))} ${h(c)}</b><ul>${bits.join('') || '<li>Opened the app</li>'}</ul></div>`;

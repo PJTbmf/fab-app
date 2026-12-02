@@ -201,7 +201,8 @@
         + tile('tcGoAssign', 'assign', 'target', '📌', 'Set a task', 'A lesson, practice (flightpath), topic or activity. It appears in the child’s My tasks')
         + tile('tcGoTasks', 'tasks', 'pencil', '🗓️', 'Set tasks', 'What is coming up, active and past')
         + tile('tcGoLibrary', 'library', 'books', '📚', 'Learning library', nb + ' lessons in units, by subject. Look inside, set one or add your own')
-        + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class: scores, places and a big board for the carpet'))}
+        + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class: scores, places and a big board for the carpet')
+        + tile('tcMoveBoard', '', 'sun', '🤸', 'Lead a move break', 'Big cards for the board: Fab says, Copy the pattern, animal moves, dance and freeze, calm breathing'))}
       ${sec('tcSecData', 'Children’s work and data', tile('tcGoProgress', 'progress', 'map', '🗂️', 'Work', 'Each child’s lessons: score, your assessment, a comment and a reward')
         + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, and what the app notices in their writing')
         + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort'))}
@@ -317,7 +318,7 @@
       <p class="hint">The plan saves as you type, in this browser. <b>Paste each child’s link into their viewer once.</b> Each day they see that day’s main task and practice; “if you finish” appears when the main task is done; a main task from earlier in the week stays, marked “if you like”. Connect choices and your notes are for you and are not sent. Change the plan later? Make the links again: new work is added and nothing a child has done is lost.</p></div>`;
   }
   /* ---------- the 15 minutes that matter most leave a trace (stress test T6): a tick for each part of the session, kept in this browser ---------- */
-  const CONNECT = [['hello', 'Today’s Hello'], ['energy', 'Energy check'], ['game', 'A game'], ['well', 'A wellbeing moment'], ['learn', 'The learning'], ['bye', 'Goodbye Circle']];
+  const CONNECT = [['hello', 'Today’s Hello'], ['energy', 'Energy check'], ['game', 'A game'], ['well', 'A wellbeing moment'], ['move', 'A move break'], ['learn', 'The learning'], ['bye', 'Goodbye Circle']];
   const connectLog = () => { try{ const v = JSON.parse(localStorage.getItem('fab-teach-connect') || '{}'); return v && typeof v === 'object' ? v : {}; }catch(e){ return {}; } };
   function connectHTML(cn, day){ const L = connectLog(), n = CONNECT.filter(c => L[cn + '|' + day + '|' + c[0]]).length;
     return `<div class="tt-connect"><b>Done today${n ? ' (' + n + ' of ' + CONNECT.length + ')' : ''}:</b> ${CONNECT.map(c => { const k = cn + '|' + day + '|' + c[0], on = !!L[k]; return `<button type="button" class="btn small ${on ? 'leaf' : 'soft'} tc-chip" data-ttc="${h(k)}" aria-pressed="${on}">${on ? '✓ ' : ''}${h(c[1])}</button>`; }).join('')}</div>`; }
@@ -801,6 +802,7 @@
     on('#tcStaff', 'click', () => { const bk = document.querySelector('#screen-staff .btn-back'); if(bk) bk.dataset.go = 'screen-teach'; showScreen('screen-staff'); });
     on('#tcPointer', 'click', () => { if(!window.FabSpot) return; FabSpot.show(!FabSpot.shown()); snd('ding'); redraw(); });
     on('#tcAll', 'click', () => { if(B()) B().openAll(); else showScreen('screen-learn'); });
+    on('#tcMoveBoard', 'click', () => { window.fabWorldOpen = 'studioboard'; showScreen('screen-world'); window.fabWorldFrom = 'screen-teach'; });
   }
 
   /* ---------- the door on the landing page ---------- */

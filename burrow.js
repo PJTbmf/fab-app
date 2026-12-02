@@ -53,6 +53,19 @@
     { id:'eyfs:finemotor', n:'EYFS: Fine motor fun', ic:'', e:'✋', big:1 },
     { id:'eyfs:talk', n:'EYFS: Talk about a picture', ic:'', e:'🗣️', big:1 },
     { id:'eyfs:sequence', n:'EYFS: What comes next?', ic:'', e:'🧩', big:1 },
+    /* Move with Fab (round 54): the Studio's Discover and Explore activities. The child is asked "sit, move or watch?" first */
+    { id:'move:says', n:'Move with Fab: Fab says', ic:'', e:'🦊', big:1 },
+    { id:'move:beat', n:'Move with Fab: Copy the pattern', ic:'', e:'👏', big:1 },
+    { id:'move:cross', n:'Move with Fab: Cross the middle', ic:'', e:'🔀', big:1 },
+    { id:'move:animals', n:'Move with Fab: Animal moves', ic:'', e:'🐧', big:1 },
+    { id:'move:dance', n:'Move with Fab: Dance and freeze', ic:'', e:'💃', big:1 },
+    { id:'move:balance', n:'Move with Fab: Balance and stretch', ic:'', e:'🧘', big:1 },
+    { id:'move:breathe', n:'Move with Fab: Calm breathing', ic:'', e:'🫧', big:1 },
+    { id:'move:fingers', n:'Busy fingers: finger moves', ic:'', e:'✋', big:1 },
+    { id:'move:trace', n:'Busy fingers: trace shapes', ic:'', e:'✏️', big:1 },
+    { id:'move:letters', n:'Busy fingers: trace letters', ic:'', e:'🔤', big:1 },
+    { id:'move:numbers', n:'Busy fingers: trace numbers', ic:'', e:'🔢', big:1 },
+    { id:'move:hunt', n:'Explore: a noticing hunt', ic:'', e:'🔎', big:1 },
     /* the Art Gallery's rooms (artists.js loads first): one per artist or style */
     ...((window.FabArt && window.FabArt.acts) || []),
     /* a booklet (Patrick, 27 Nov: "being able to assign booklet activities as opposed to relying on flightpaths alone"). The teacher
@@ -99,6 +112,7 @@
       else if(k === 'code'){ window.fabCodeFrom = 'screen-me'; showScreen('screen-code'); document.getElementById('codeFrame').src = 'code.html?embed=1&back=app&learner=' + encodeURIComponent(code) + '&project=' + encodeURIComponent(v); }
       else if(k === 'sanct'){ fabOpenSanct(); window.fabSanctFrom = 'screen-me'; }
       else if(k === 'studio'){ window.fabWorldOpen = 'studio'; showScreen('screen-world'); }
+      else if(k === 'move'){ window.fabWorldOpen = 'studiomove:' + v; showScreen('screen-world'); }
       else if(k === 'world') showScreen('screen-world');
       else if(k === 'canvas') FabBoard.open({ id:'workbook', title:'My workbook', back:'screen-me' });
       else if(k === 'music') FabMusic.open(null, { back:'screen-me' });
