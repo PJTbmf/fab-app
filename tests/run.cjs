@@ -2613,7 +2613,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/Art Gallery: Antoni Gaudí/.test(s.today) && /Try the mosaic creature/.test(s.today) && s.open === 'screen-art|gaudi|true', 'a room set as work shows in Today and opens that room: ' + JSON.stringify([s.today, s.open]));
     assert(/^screen-world\|studiocreate\|In the style of Gaudí: draw a curvy creature.*\|function\|screen-art$/.test(s.studio) && s.back === 'screen-art|2|true|true||true' && s.done === 'art:gaudi:1' && s.pic, 'the Studio opens on the artist’s idea, a kept picture comes back to the room and onto the card, and the set work is ticked: ' + JSON.stringify(s));
     const world = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
-    assert(/id:\\"artists\\",e:\\"🎨\\",n:\\"Artists and styles\\"/.test(world) && /artists:\(\)=>\{try\{window\.parent\.FabArt\.open\(\\"screen-world\\",null\)/.test(world) && /w===\\"studiocreate\\"\)\{mStudio\(\\"create\\"\)/.test(world) && /window\.parent\.fabArtIdea/.test(world), 'the Studio has an Artists and styles card, and opens its paper on the artist’s idea');
+    assert(/id:\\"artists\\",e:\\"🎨\\",n:\\"Featured Artists\\"/.test(world) && /artists:\(\)=>\{MX\.gal=false;artistsMenu\(\);\}/.test(world) && /window\.parent\.FabArt\.open\(\\"screen-world\\",null\)/.test(world) && /w===\\"studiocreate\\"\)\{mStudio\(\\"create\\"\)/.test(world) && /window\.parent\.fabArtIdea/.test(world), 'the Studio has a Featured Artists card, and opens its paper on the artist’s idea');
   });
   await test('Round 40: A Christmas Carol booklet, reading and writing pages, confidence that fits the subject, marks behind a cover, early signs, Carry on, named World Explorers pieces, EYFS work and the teacher’s pointer link', async () => {
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
@@ -3211,7 +3211,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       const f2 = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await f2.waitForFunction(() => !!window.WORLD);
       for(const mode of ['build', 'draw']){
         const r = await f2.evaluate(async mode => { const wait = ms => new Promise(res => setTimeout(res, ms)); try{ WORLD.closeScene(true); }catch(e){} window.dispatchEvent(new Event('resize')); await wait(150); mStudio('make'); await wait(500);
-          const el = WORLD.scene().el; el.querySelector('[data-make="mix"]').click(); await wait(300); const pick = el.querySelectorAll('[data-mxmode]').length; el.querySelector('[data-mxmode="' + mode + '"]').click(); await wait(700);
+          const el = WORLD.scene().el; el.querySelector('[data-make="artists"]').click(); await wait(300); el.querySelector('[data-artist="picasso"]').click(); await wait(300); const pick = el.querySelectorAll('[data-mxmode]').length; el.querySelector('[data-mxmode="' + mode + '"]').click(); await wait(700);
           if(mode === 'build'){ ART.mx.add('face-oval'); await wait(300); }
           const box = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
           const vis = [...el.querySelectorAll('.arttop button, .tgrp .tb, .tgrp .sw, .mxpart, .mxtab')].filter(b => b.offsetParent), rs = vis.map(box); let over = 0, small = 0;
@@ -3225,7 +3225,86 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     }
     await ctx.close();
     const world = fs.readFileSync(path.join(ROOT, 'games.js'), 'utf8');
-    assert(/id:\\"mix\\",e:\\"🎭\\",n:\\"Picasso’s Mixed Up Faces\\",d:\\"Draw a face, or build one from funky pieces\\"/.test(world) && /w===\\"studiomixup\\"/.test(world) && !/mxBtn\([^)]*Picture/.test(world), 'the Studio card, the gallery hand-off and no picture button are in the build');
+    assert(/ARTISTS=\[\\"picasso\\"/.test(world) && /w===\\"studiomixup\\"/.test(world) && !/mxBtn\([^)]*Picture/.test(world), 'Picasso is first in Featured Artists, the gallery hand-off and no picture button are in the build');
+  });
+  await test('Round 53: Featured Artists (one Make tile, Build it for every artist, gallery Build it), and Discover and Explore with movement (sit, move or watch, gentle moves, the board)', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:800 });
+    c.on('pageerror', e => errors.push('featured artists: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-953&class=1&quiet=1'); await c.waitForFunction(() => window.FabArt && window.FabBurrow && document.querySelector('#screen-art')); await c.waitForTimeout(300);
+    await c.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} });
+    let fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD); await c.waitForTimeout(400);
+    const a = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; try{ WORLD.closeScene(true); }catch(e){} mStudio('make'); await wait(500); const el = WORLD.scene().el;
+      out.make = [...el.querySelectorAll('.mcard[data-make]')].map(b => b.dataset.make).join() + '|' + el.querySelector('[data-make="artists"] b').textContent;
+      el.querySelector('[data-make="artists"]').click(); await wait(300); out.artists = [...el.querySelectorAll('[data-artist]')].map(b => b.dataset.artist).join() + '|' + !!el.querySelector('[data-mx="gallery"]');
+      out.kits = {}; const bad = [];
+      for(const id of ['vangogh', 'munch', 'kahlo', 'gaudi', 'banksy', 'wiltshire']){ const K = KITS[id];
+        artistStart(id); await wait(150); const pick = [...el.querySelectorAll('[data-mxmode]')].map(b => b.dataset.mxmode).join() + '|' + !!el.querySelector('[data-mx="meet"]');
+        artBuild(K, 1); await wait(250); const M = ART.mx;
+        const ids = Object.values(K.T).flat(); ids.forEach(p => { if(!MXP[p]) bad.push(id + ':' + p); else try{ mxThumb(p, 20); }catch(e){ bad.push(id + ':' + p + ' ' + e.message); } });
+        K.shows(1).concat(K.shows(3)).forEach(R => R.items.forEach(it => { if(!MXP[it.p]) bad.push(id + ' show ' + R.n + ':' + it.p); }));
+        const tabs = el.querySelectorAll('.mxtab').length, l1 = el.querySelectorAll('.mxparts .mxpart:not(.mxnone)').length, labels = [...el.querySelectorAll('.mxparts .mxpart')].every(b => /^Add an? |^No /.test(b.getAttribute('aria-label')));
+        const back = el.querySelector('.mback').textContent, canvas = M.c.getAttribute('aria-label');
+        el.querySelector('[data-mxshow="0"]').click(); await wait(id === 'gaudi' ? 4500 : 4200); const shown = M.items.length; const R0 = K.shows(1)[0].items.length;
+        el.querySelector('[data-k="keep"]').click(); await wait(100); const kept = JSON.parse(localStorage.getItem('fabworld-v2-test-953')).makes[0].k;
+        out.kits[id] = [pick, K.tabs.length === tabs, l1 <= 3 && l1 >= 1, labels, back, canvas, shown === R0, kept].join('|'); }
+      out.bad = bad.join(';');
+      /* Level 1 snaps: a sunflower above the vase, a tile into the lizard, a house onto the ground, a leaf beside the portrait */
+      const snaps = {};
+      for(const [id, anchor, part] of [['vangogh', 'vg-vase-round', 'vg-sf-open'], ['gaudi', 'ga-lizard', 'ga-t-quad'], ['wiltshire', null, 'wi-house'], ['kahlo', 'face-plain', 'ka-leaf-big']]){
+        artBuild(KITS[id], 1); await wait(150); const M = ART.mx; if(anchor) M.add(anchor); const it = M.add(part); const i = M.items.indexOf(it); const sp = M.spots(it)[0]; M.items.forEach(x => x.t = 1);
+        M.drop(i, sp[0] + 30, sp[1] + 25); await wait(700); snaps[id] = Math.round(id === 'wiltshire' ? Math.abs(it.y - sp[1]) : Math.hypot(it.x - sp[0], it.y - sp[1])); }
+      out.snaps = snaps;
+      /* Wiltshire: look, then build from memory */
+      artBuild(KITS.wiltshire, 2); await wait(150); el.querySelector('[data-mx="memory"]').click(); await wait(4500); const M = ART.mx;
+      out.mem = M.items.length + '|' + !el.querySelector('[data-mx="hide"]').classList.contains('hide'); el.querySelector('[data-mx="hide"]').click(); await wait(60);
+      out.mem += '|' + M.items.length + '|' + M.memory.length + '|' + !el.querySelector('[data-mx="peek"]').classList.contains('hide'); el.querySelector('[data-mx="peek"]').click(); out.mem += '|' + M.peek;
+      /* Gaudí: Fab builds it with you, several tiles a tap */
+      artBuild(KITS.gaudi, 1); await wait(150); el.querySelector('[data-mx="withyou"]').click(); await wait(60); let taps = 0; while(!el.querySelector('[data-mx="next"]').classList.contains('hide') && taps < 40){ el.querySelector('[data-mx="next"]').click(); taps++; await wait(20); }
+      out.withYou = taps + '|' + ART.mx.items.length + '|' + KITS.gaudi.shows(1)[0].items.length;
+      /* Draw on top for a non-Picasso kit */
+      artBuild(KITS.banksy, 1); await wait(150); ART.mx.add('bn-heart'); el.querySelector('[data-mx="drawtop"]').click(); await wait(300); out.top = ART.mx.mode + '|' + ART.mx.kit + '|' + !!el.querySelector('[data-tool="pen"]');
+      return out; });
+    assert(!/(^|,)mix(,|\|)/.test(a.make) && /\|Featured Artists$/.test(a.make) && a.artists === 'picasso,vangogh,gaudi,wiltshire,kahlo,munch,banksy|true', 'one Featured Artists tile on the Make board opens all seven artists: ' + JSON.stringify([a.make, a.artists]));
+    assert(a.bad === '' && Object.keys(a.kits).every(k => a.kits[k] === 'build,draw|true|true|true|true|← ' + ({vangogh:'Vincent van Gogh',munch:'Edvard Munch',kahlo:'Frida Kahlo',gaudi:'Antoni Gaudí',banksy:'Banksy',wiltshire:'Stephen Wiltshire'})[k] + '|' + ({vangogh:'Your sunflowers',munch:'Your feeling sky',kahlo:'Your portrait',gaudi:'Your mosaic creature',banksy:'Your stencil wall',wiltshire:'Your city skyline'})[k] + '|true|build-' + k), 'every artist has Build it with drawn parts, labels, Fab shows you, and keeps its picture: ' + JSON.stringify(a.kits) + a.bad);
+    assert(Object.values(a.snaps).every(d => d < 3) && /^8\|true\|0\|8\|true\|true$/.test(a.mem) && /^(\d+)\|(\d+)\|\2$/.test(a.withYou) && +a.withYou.split('|')[0] < +a.withYou.split('|')[1] && a.top === 'draw|banksy|true', 'Level 1 snaps for each kit, Look then build from memory, several tiles a tap, and Draw on top: ' + JSON.stringify([a.snaps, a.mem, a.withYou, a.top]));
+    /* the gallery: every room has Draw it and Build it; Build it opens that artist's kit and the kept picture comes back */
+    const g = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      out.rooms = FabArt.rooms.map(r => { FabArt.open('screen-learn', r.id, 2); return [...document.querySelectorAll('.art-roompage [data-art="studio"]')].map(b => b.dataset.mode).join('+'); }).join();
+      FabArt.open('screen-learn', 'vangogh', 2); await wait(200); document.querySelector('[data-art="studio"][data-mode="build"]').click(); await wait(200);
+      out.open = window.fabWorldOpen + '|' + window.fabArtRoom + '|' + document.querySelector('.screen.active').id; try{ fabGameMount('screen-world'); }catch(e){} return out; });
+    fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame();
+    await fr.waitForFunction(() => typeof ART !== 'undefined' && ART.mx && ART.mx.kit === 'vangogh' && ART.mx.c && ART.mx.c.isConnected && /gallery/.test(WORLD.scene().el.querySelector('.mback').textContent), null, { timeout:15000 });
+    const stars0 = await c.evaluate(() => +localStorage.getItem('fabworld-pending-test-953') || 0);
+    await fr.evaluate(async () => { const el = WORLD.scene().el; ART.mx.add('vg-vase-round'); ART.mx.add('vg-sf-open'); el.querySelector('[data-k="keep"]').click(); await new Promise(r => setTimeout(r, 100)); el.querySelector('.mback').click(); });
+    await c.waitForTimeout(700);
+    const back = await c.evaluate(() => document.querySelector('.screen.active').id + '|' + FabArt.state.room + '|' + !!document.querySelector('.art-mine') + '|' + ((+localStorage.getItem('fabworld-pending-test-953') || 0)));
+    assert(g.rooms.split(',').every(x => x === 'draw+build') && g.open === 'studioartbuild|vangogh|screen-world' && back === 'screen-art|vangogh|true|' + (stars0 + 1), 'every gallery room has Draw it and Build it; Build it opens that artist and the kept picture comes back with one star: ' + JSON.stringify([g, back, stars0]));
+    /* movement: sit, move or watch; gentle moves; the board; a rest; tracing */
+    await c.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} }); fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD && typeof MMFS !== 'undefined'); await c.waitForTimeout(300);
+    const m = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; try{ WORLD.closeScene(true); }catch(e){} MMFS.way = ''; MMFS.board = false; mvGentle(false); mStudio('discover'); await wait(400); const el = WORLD.scene().el;
+      out.ask = el.querySelector('.mvway .mq').textContent + '|' + [...el.querySelectorAll('[data-way]')].map(b => b.dataset.way).join() + '|' + !!el.querySelector('[data-mv="gentle"]');
+      el.querySelector('[data-way="sit"]').click(); await wait(100); out.discover = [...el.querySelectorAll('[data-mvgo]')].map(b => b.dataset.mvgo).join();
+      const seated = new Set(MV.filter(x => /s/.test(x[2])).map(x => x[1])), jumps = new Set(MV.filter(x => /j/.test(x[2])).map(x => x[1]));
+      el.querySelector('[data-mvgo="says"]').click(); await wait(100); out.sitSays = ART.mv.cards.length + '|' + ART.mv.cards.every(t => seated.has(t)) + '|' + ART.mv.tricks.length + '|' + [...el.querySelectorAll('.mvacts [data-mv]')].map(b => b.dataset.mv).join();
+      el.querySelector('[data-mv="rest"]').click(); await wait(60); out.rest = /Resting is always OK/.test(el.querySelector('.mvdone').textContent);
+      el.querySelector('[data-mv="back"]').click(); await wait(60); el.querySelector('[data-mv="change"]').click(); await wait(60); el.querySelector('[data-way="move"]').click(); await wait(60);
+      el.querySelector('[data-mv="gentle"]').click(); await wait(100); out.gentleOn = mvGentle() + '|' + el.querySelector('[data-mv="gentle"]').getAttribute('aria-checked');
+      let noJump = true; for(let r = 0; r < 6; r++){ mvSays(); if(ART.mv.cards.some(t => jumps.has(t))) noJump = false; } out.noJump = noJump;
+      mvGentle(false); let anyJump = false; for(let r = 0; r < 12; r++){ mvSays(); if(ART.mv.cards.some(t => jumps.has(t))) anyJump = true; } out.anyJump = anyJump;
+      MMFS.board = true; moveHome('discover'); await wait(60); el.querySelector('[data-mvgo="cross"]').click(); await wait(60);
+      out.board = !!el.querySelector('.mvboard') + '|' + [...el.querySelectorAll('.mvacts [data-mv]')].map(b => b.dataset.mv).join(); el.querySelector('[data-mv="next"]').click(); await wait(60); out.board += '|' + el.querySelectorAll('.slots .on').length;
+      MMFS.board = false; MMFS.way = 'watch'; moveHome('discover'); el.querySelector('[data-mvgo="fingers"]').click(); await wait(60); out.watch = el.querySelector('[data-mv="did"]').textContent + '|' + /imagine/.test(el.querySelector('.mv-t').textContent);
+      moveHome('discover'); el.querySelector('[data-mvgo="trace"]').click(); await wait(200); const T = ART.trace; T.pts.forEach(p => T.mark(p[0], p[1])); await wait(50); out.trace = /You traced/.test(el.querySelector('.mvtrace .mfb').textContent);
+      MMFS.way = 'move'; MMFS.tab = 'explore'; studioRender(); await wait(60); out.explore = [...el.querySelectorAll('[data-mvgo]')].map(b => b.dataset.mvgo).join();
+      el.querySelector('[data-mvgo="hunt"]').click(); await wait(60); out.hunt = [...el.querySelectorAll('.mex span')].map(s => s.textContent).every(t => MMF_EXPM.some(x => x[1] === t)) + '|' + !!el.querySelector('[data-mv="back"]');
+      moveHome('explore'); el.querySelector('[data-mvgo="dance"]').click(); await wait(60); el.querySelector('[data-mv="start"]').click(); await wait(200); out.dance = el.querySelector('.mv-t').textContent;
+      moveHome('explore'); el.querySelector('[data-mvgo="balance"]').click(); await wait(60); out.balance = ART.mv.cards.length + '|' + /holding on/.test(ART.mv.cards.join(' '));
+      out.sizes = Math.min(...[...el.querySelectorAll('.mvacts button, [data-mv]')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().height));
+      return out; });
+    assert(m.ask === 'Would you like to sit or move for this one?|sit,move,watch|true' && m.discover === 'puz,says,beat,cross,fingers,trace' && /^8\|true\|2\|say,did,still,rest,back$/.test(m.sitSays) && m.rest, 'the first question is sit, move or watch; sitting gives only seated moves; a rest is always there: ' + JSON.stringify(m));
+    assert(m.gentleOn === 'true|true' && m.noJump && m.anyJump && /^true\|say,prev,next,rest,back\|1$/.test(m.board) && m.watch === '👀 I watched|true' && m.trace, 'gentle moves leave out jumping; the board has Back and Next; watching is a real choice; tracing completes: ' + JSON.stringify(m));
+    assert(m.explore === 'hunt,animals,dance,balance' && m.hunt === 'true|true' && /^Dance!/.test(m.dance) && m.balance === '5|true' && m.sizes >= 44, 'Explore moves: a moving hunt, animal moves, dance and freeze, balance; buttons at least 44 px: ' + JSON.stringify(m));
+    await ctx.close();
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
