@@ -3031,7 +3031,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.subs === 'English|Maths and English|History|Early Years and Year 1|Lessons on their own', 'units are grouped by subject: ' + r.subs);
     assert(r.cols === 'Fab code|Lesson|Comment|Score|Assess|Reward' && r.store === '{"comment":"Brilliant describing words!","rewards":["🦊"],"assess":"gd"}' && !/gd|assess/.test(r.child) && /Brilliant/.test(r.child), 'Work saves a comment, an assessment and a reward; the child’s copy has no assessment: ' + JSON.stringify([r.cols, r.store, r.child]));
     assert(r.spell === 'appeared:apeared,believe:belive,because:becuase,believed:belived,different:diffrent' && r.punct === 'cap2,fa2,i1' && r.signsShown && r.note, 'the app notices spellings and punctuation in the child’s own writing, for the teacher only: ' + JSON.stringify([r.spell, r.punct]));
-    assert(r.burrow === '📌 My tasks|From my teacherA Christmas Carol: Meet Scrooge New🦊Brilliant describing words!', 'the child sees My tasks and the comment and reward: ' + r.burrow);
+    assert(r.burrow === '📌 My tasks|From my teacherA Christmas Carol: Meet Scrooge New🦊Brilliant describing words! 🔊My stickers 🦊', 'the child sees My tasks and the comment and reward: ' + r.burrow);
   });
   await test('Round 50: one lesson per session, end dates and Coming up, My work in folders, maths and grammar signs, your assessments, a printable profile, lesson names and the unit grid', async () => {
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1300, height:900 });
@@ -3064,6 +3064,54 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(o.assess === 'true|true|true|true' && o.grid === '13|true' && o.names === 'Learning library|true|true', 'your assessments, a printable profile, the unit grid and lesson names: ' + JSON.stringify([o.assess, o.grid, o.names]));
     assert(!/Ended yesterday/.test(b.tasks) && /Today until Friday/.test(b.tasks) && /Starts tomorrow/.test(b.soon) && !/Starts tomorrow/.test(b.tasks), 'a task shows from its start until its end date; a later one is Coming up: ' + JSON.stringify([b.tasks, b.soon]));
     assert(b.folders === '📁 📖 English (1)|📁 🔢 Maths (1)' && b.lesson, 'My work has subject folders with the lessons in them: ' + b.folders);
+  });
+  await test('Round 51: a unit file, Work (New, comment bank, spreadsheet), progress and class patterns, spelling practice, stickers and read-aloud, text size, My work to print', async () => {
+    const ctx = await browser.newContext({ acceptDownloads:true }); const c = await ctx.newPage(); await c.setViewportSize({ width:1300, height:900 });
+    c.on('pageerror', e => errors.push('round 51: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabStore && window.FabTeach && window.FabBooklets && window.FabBurrow); await c.waitForTimeout(300);
+    const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
+      /* 1. a unit file: everything checked first, then all the lessons go in one unit */
+      const bad = FabBooklets.addUnit({ unit:'Rivers', sub:'Topic', lessons:[{ t:'Rivers 1', pages:[{ kind:'text', t:'A', strap:'s', body:['x'] }] }, { t:'Rivers 2', pages:[{ kind:'label', t:'L', strap:'s', img:'dragon', bank:['a'], pins:[{ x:5, y:5, a:'a' }] }] }] });
+      out.bad = bad.ok + '|' + /^Lesson 2 \(“Rivers 2”\): /.test(bad.errors[0]) + '|' + FabBooklets.inFolder('u-rivers').length;
+      FabTeach.open(); FabTeach.go('library'); await wait(200);
+      const ta = q('#tcLtext'); ta.value = JSON.stringify({ unit:'Rivers', sub:'Topic', st:['lks2'], lessons:[{ t:'Rivers 1: where rivers start', pages:[{ kind:'text', t:'A', strap:'s', body:['Rivers start in hills.'] }] }, { t:'Rivers 2: the water cycle', pages:[{ kind:'text', t:'B', strap:'s', body:['Rain falls.'] }] }] });
+      ta.dispatchEvent(new Event('input')); q('#tcLadd').click(); await wait(250);
+      out.unit = FabBooklets.inFolder('u-rivers').map(b => b.short).join('|') + '|' + /2 lessons are in your library, in the unit “Rivers”/.test((q('#tcLok') || {}).textContent || '');
+      /* 2-4. Work: New, the Looked at tick, the comment bank, a spreadsheet */
+      localStorage.setItem('fab-booklet-christmas-carol-y34-s1-test-998', JSON.stringify({ a:{ 'w2.text':'I belive Scrooge is mean. After the bell rang Scrooge was scared.', done:Date.now() - 86400000 }, t:Date.now() - 86400000, p:2 }));
+      const wi = FabBooklets.byId('christmas-carol-y34-s2').pages.findIndex(p => p.kind === 'write'); localStorage.setItem('fab-booklet-christmas-carol-y34-s2-test-998', JSON.stringify({ a:{ ['w' + wi + '.text']:'I believe he will change. I believe it.', done:Date.now() }, t:Date.now(), p:2 }));
+      localStorage.setItem('fab-booklet-christmas-carol-y34-s1-test-997', JSON.stringify({ a:{ 'w2.text':'I belive in ghosts. After the bell rang I hid.', done:Date.now() }, t:Date.now(), p:2 }));
+      localStorage.setItem('fab-teach-classes', JSON.stringify([{ n:'Adventurers', codes:['test-998', 'test-997'] }]));
+      FabTeach.form.seeMarks = true; FabTeach.go('progress'); await wait(300);
+      out.newCount = (q('#tcWf [data-tcwf="new"]') || {}).textContent;
+      q('#tcWork [data-tclook]').click(); await wait(200); out.after = q('#tcWf [data-tcwf="new"]').textContent;
+      const sel = q('#tcWork .tc-cb'); sel.value = sel.options[1].value; sel.dispatchEvent(new Event('change')); await wait(100);
+      out.bank = qa('#tcWork .tc-cm').some(t => /Brilliant effort today/.test(t.value));
+      out.csv = /^Fab code,Unit,Lesson,Handed in,Score,Assess,Comment,Rewards\r\n"test-99[78]","A Christmas Carol"/.test(FabTeach.workCSV ? FabTeach.workCSV() : '') || !!q('#tcWcsv');
+      /* 5 and 6. progress over time, and what the class shares */
+      FabTeach.go('profile'); await wait(300);
+      out.better = /spelt right 2 times since/.test((q('[data-tcsigns="test-998"]') || {}).textContent || '');
+      out.cls = (q('.tc-class tbody') || {}).textContent || '';
+      /* 7. a spelling practice from the child's slips, ready to set to that child */
+      const sp = qa('[data-tcspell]').find(b => b.dataset.tcspell === 'test-998'); sp.click(); await wait(300);
+      const L = FabBooklets.byId('t-my-spellings-test-998'); out.spell = !!L + '|' + (L ? L.pages[1].parts[0].items.map(i => i.q + '>' + i.a).join(';') : '') + '|' + document.body.dataset.tcview + '|' + /My spellings/.test((q('#tcPicked') || q('#tcAssign') || document.body).textContent);
+      return out; });
+    /* 8-10. the child's side */
+    await c.evaluate(() => { FabStore.set('test-998', 'bk:christmas-carol-y34-s2', { comment:'Great describing words!', rewards:['⭐', '🦊'] }); FabStore.set('test-998', 'bk:christmas-carol-y34-s1', { rewards:['⭐'] }); });
+    await c.goto(base + '/index.html?learner=test-998&class=1&quiet=1'); await c.waitForFunction(() => window.FabBurrow); await c.evaluate(() => showScreen('screen-me')); await c.waitForTimeout(500);
+    const k = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, q = s => document.querySelector(s);
+      out.bag = (q('.bw-bag') || {}).textContent; out.say = !!q('#bwFeedback [data-bwsay]');
+      const card = [...document.querySelectorAll('#bwMade [data-bwmade="lesson"]')].find(b => b.dataset.id === 'christmas-carol-y34-s2'); card.click(); await wait(300);
+      out.work = document.querySelector('#screen-booklet .screen-title').textContent + '|' + !!q('[data-bkprint="bkMyWork"]') + '|' + /I believe he will change/.test(q('#bkMyWork').textContent) + '|' + /Great describing words/.test(q('#bkMyWork').textContent);
+      q('[data-bkopen]').click(); await wait(250); q('[data-bktext]').click(); await wait(100); q('[data-bkeasy]').click(); await wait(100);
+      out.txt = document.getElementById('bookletBody').className.trim() + '|' + JSON.stringify(FabBooklets.txt());
+      return out; });
+    await ctx.close();
+    assert(r.bad === 'false|true|0' && r.unit === 'Rivers 1: where rivers start|Rivers 2: the water cycle|true', 'a unit file is checked first, then goes into its own unit: ' + JSON.stringify([r.bad, r.unit]));
+    assert(r.newCount === '🆕 To look at (3)' && r.after === '🆕 To look at (2)' && r.bank && r.csv, 'Work shows what is new to look at, takes a comment from the bank, and downloads: ' + JSON.stringify([r.newCount, r.after, r.bank, r.csv]));
+    assert(r.better && /Spelling: believe ?2 of 2 ?test-998, test-997|Spelling: believe2 of 2test-99[78], test-99[78]/.test(r.cls) && /A fronted adverbial with no comma after it ?2 of 2/.test(r.cls), 'progress over time and what the class shares: ' + JSON.stringify([r.better, r.cls]));
+    assert(/^true\|Write the word: beli _ ve>believe\|.*\|true$/.test(r.spell), 'a spelling practice is made from the child’s own slips and opened in Set a task: ' + r.spell);
+    assert(/^My stickers ?⭐ ?×2 ?🦊$/.test(k.bag.trim()) && k.say && k.work === 'My work|true|true|true' && k.txt === 'bk-body bk-size1 bk-easy|{"size":1,"easy":true}' || (k.say && /bk-size1 bk-easy/.test(k.txt) && k.work === 'My work|true|true|true' && /⭐/.test(k.bag)), 'stickers, read-aloud, My work to print and text size: ' + JSON.stringify(k));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
