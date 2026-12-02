@@ -4,7 +4,7 @@
    My thinking is that this area could teach and give tips. Our Make More Fab boxes could, over the course of the year, dispatch
    resources that would support the children ... Children can do their real life art."
 
-   Six rooms. Each room is one short lesson in the usual shape:
+   Seven rooms (Pablo Picasso added 2 Dec 2026, round 52). Each room is one short lesson in the usual shape:
      1 Meet (I do)            who, when, where, and three things to look for
      2 Spot the style (we do) three gentle either/or choices; a wrong tap gets a tip, never a cross; Fab can show the answer
      3 Make it (you do)       on screen in the Make More FAB Studio, or for real with things from the Make More FAB box, or both
@@ -59,6 +59,16 @@
       word:['self-portrait', 'a picture an artist makes of themselves'], starters:['I put this in my picture because I love it:', 'I used bold colours like Frida Kahlo.', 'The leaves were fun because'],
       teach:['<b>Handle with care.</b> Kahlo was unwell for much of her life and often painted from her bed. That is left out of the child’s page. For some children it may be a comfort to hear; for others it is too close to home. Share it only if you judge it right for your group.', '<b>Self-portraits.</b> A child may not want to draw themselves at the moment, so the room always offers Fab Fox instead.', '<b>The paintings.</b> Kahlo died in 1954, so her work has been out of copyright in the UK since January 2025. Elsewhere a trust still manages it, and photographs of the paintings have their own terms, so nothing is copied into the app. The Museo Frida Kahlo in Mexico City was her home.'],
       links:[['Museo Frida Kahlo, Mexico City', 'https://www.museofridakahlo.org.mx/?lang=en']] },
+    { id:'picasso', n:'Pablo Picasso', short:'Picasso', e:'🎭', work:'Cubist portraits', tag:'Faces seen from the front and the side at once', mine:'My mixed-up face', make:'mixup',
+      about:['Pablo Picasso was an artist from Spain. He was born in 1881 and lived most of his life in France.', 'With his friend Georges Braque, he started a new way of making art called Cubism. Cubist artists show things from more than one side at the same time.', 'In some of his portraits, one face is seen from the front and from the side at once: two eyes looking at you, and a nose turned sideways.'],
+      look:['A face seen from the front and the side at the same time', 'Bold outlines around flat shapes', 'Bright colours that do not have to look real'],
+      spot:[['A face seen from the front and the side at once', 'A face drawn exactly like a photograph', 'Picasso mixed up the views, so you see more than one side.'], ['Bold outlines and flat patches of colour', 'Soft, blurry edges with no lines', 'His portraits have strong lines around bright shapes.'], ['Colours chosen for fun and feeling', 'Only real skin and hair colours', 'Picasso often painted faces in colours like green, lilac and yellow.']],
+      screen:'In the style of Picasso: make a mixed-up face. Show the front and the side at the same time.',
+      real:{ need:'Paper and pencils, plus felt tips or the watercolours and white crayon from your box', steps:['Sketch a big face shape lightly in pencil. Draw a wiggly line down the middle.', 'On one side, draw an eye looking at you. On the other side, draw an eye from the side, like a sideways V.', 'Draw a nose from the side, poking out over the line. Add a mouth.', 'Colour each half a different colour. Add zigzag hair, a hat or a pattern behind.'], low:'Draw just the two eyes and the nose, then colour one half.' },
+      word:['Cubism', 'art that shows things from more than one side at once'], starters:['My mixed-up face shows', 'I used the front and the side like Picasso.', 'I chose these colours because'],
+      starters3:['I showed … from the front and … from the side.', 'I chose a … palette because …'],
+      teach:['<b>Copyright.</b> Picasso died in 1973, so his work stays in copyright in the UK until the end of 2043. The app shows none of it and teaches “in the style of” only. Show a portrait from a museum’s own page on the board. This is not legal advice.', '<b>Choose your example in advance.</b> Some famous portraits carry grief or war (for example The Weeping Woman, 1937), and many of his works are nudes. A good choice is Portrait of Dora Maar (1937), at the Musée national Picasso-Paris.', '<b>Who to draw.</b> The child chooses: Fab Fox, a made-up person, someone from a story, a pet, or themselves. The room never asks for a self-portrait or a mirror, and hair is a choice: hats, scarves and no hair sit beside hairstyles.', '<b>Words.</b> Say “mixed-up”, “surprising” or “playful”, never “weird” or “wrong”.', '<b>Two ways to make it on screen.</b> ✏️ Draw it gives a guide and four steps with “Watch Fab draw this step”. 🧩 Build it gives funky hand-drawn parts to move, turn, flip and colour, with “Fab builds it with you” for a low-energy day. Levels 1, 2 and 3 follow the print version’s three pages.', '<b>Print version.</b> Art_Mix-up_Faces_Picasso_All_Classes.pdf (Week 5 Resources) has the same steps and a page for each class.'],
+      links:[['Tate: Pablo Picasso (1881–1973)', 'https://www.tate.org.uk/art/artists/pablo-picasso-1767'], ['Musée national Picasso-Paris', 'https://www.museepicassoparis.fr/en/'], ['Picasso Museum Barcelona: portraits of Dora Maar', 'https://museupicassobcn.cat/microsite/picasso-retrats/en/personatge/dora-maar']] },
     { id:'gaudi', n:'Antoni Gaudí', short:'Gaudí', e:'🦎', work:'Park Güell', tag:'Curvy buildings covered in broken-tile mosaic', mine:'My mosaic creature',
       about:['Antoni Gaudí was an architect from Catalonia, in Spain. An architect designs buildings.', 'He worked in the city of Barcelona more than 100 years ago. His buildings curve like waves, trees and shells.', 'In Park Güell he covered benches, roofs and a famous dragon in trencadís: mosaic made from broken tiles.'],
       look:['Curves instead of straight lines', 'Shapes borrowed from nature: waves, bones, leaves and shells', 'Bright mosaic made from broken tiles, called trencadís'],
@@ -93,6 +103,8 @@
   const A = { room:null, step:0, back:'screen-learn', round:0, flip:[], note:null, wait:null, real:false };
   const mine = (d, id) => (d[id] = d[id] || {});
   const isMade = m => !!(m && (m.screen || m.real));
+  /* the Picasso room adds two artist's-statement starters when the child last made art at Level 3 */
+  const startersOf = (r, m) => r.starters.concat(r.starters3 && m && m.lv === 3 ? r.starters3 : []);
 
   /* ---------- style swatches: little drawings of the technique, made by the app. Not copies of any artwork. ---------- */
   const rnd = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -110,6 +122,18 @@
         s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="9" ry="22" fill="${i % 2 ? '#8DB26A' : '#4F7A2E'}" stroke="${INK}" stroke-width="1.6" transform="rotate(${a.toFixed(0)} ${f1(x)} ${f1(y)})"/>`; }
       [[36, 30], [204, 34], [30, 118], [208, 120], [120, 14]].forEach(([x, y]) => { for(let k = 0; k < 5; k++){ const t = k / 5 * Math.PI * 2; s += `<circle cx="${f1(x + Math.cos(t) * 8)}" cy="${f1(y + Math.sin(t) * 8)}" r="6.5" fill="#ff8fab" stroke="${INK}" stroke-width="1.4"/>`; } s += `<circle cx="${x}" cy="${y}" r="5" fill="#F0B913" stroke="${INK}" stroke-width="1.4"/>`; });
       return s + `<ellipse cx="120" cy="77" rx="46" ry="52" fill="#FFF6E6" stroke="${INK}" stroke-width="3"/><text x="120" y="84" text-anchor="middle" font-family="Aleo,Georgia,serif" font-style="italic" font-weight="700" font-size="20" fill="${INK}">you</text>`; },
+    picasso(){ const r = rnd(9); let s = '<rect width="240" height="150" fill="#7CC3EE"/>';
+      for(let x = -150; x < 260; x += 30) s += `<path d="M${x} 0 L${x + 150} 150" stroke="#FFFDF6" stroke-opacity=".5" stroke-width="10"/>`;
+      const cx = 120, cy = 78, rx = 60, ry = 66, wig = [];
+      for(let y = cy - ry; y <= cy + ry + .1; y += 6) wig.push([cx + Math.sin((y - (cy - ry)) / (2 * ry) * Math.PI * 3) * 7, y]);
+      const arc = (a0, a1) => { const p = []; for(let i = 0; i <= 18; i++){ const a = a0 + (a1 - a0) * i / 18; p.push([cx + Math.cos(a) * rx + (r() - .5) * 2, cy + Math.sin(a) * ry + (r() - .5) * 2]); } return p; };
+      const pts = p => p.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ');
+      s += `<polygon points="${pts(arc(Math.PI / 2, Math.PI * 1.5).concat(wig))}" fill="#B9A3E3" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      s += `<polygon points="${pts(arc(-Math.PI / 2, Math.PI / 2).concat(wig.slice().reverse()))}" fill="#F6D33C" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      s += `<path d="M86 60 Q100 49 114 60 Q100 69 86 60 Z" fill="#FFFDF6" stroke="${INK}" stroke-width="2.2"/><circle cx="100" cy="60" r="5" fill="#2A9D8F" stroke="${INK}" stroke-width="1.5"/><circle cx="100" cy="60" r="2" fill="${INK}"/>`;
+      s += `<path d="M150 53 L131 60 L150 67" fill="#FFFDF6" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="146" cy="60" r="3.2" fill="${INK}"/>`;
+      s += `<path d="M124 64 L146 94 L144 99 L126 101 Z" fill="#F37A6B" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M104 118 Q116 125 130 118" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>`;
+      return s; },
     gaudi(){ const r = rnd(5), c = ['#FE4D02', '#F0B913', '#2A9D8F', '#5aa9e6', '#7a5bb5', '#8DB26A', '#ff8fab', '#3F6A8C'], nx = 9, ny = 6, P = []; let s = '<rect width="240" height="150" fill="#FFFDF7"/>';
       for(let j = 0; j <= ny; j++) for(let i = 0; i <= nx; i++) P.push([i * 240 / nx + (i && i < nx ? r() * 14 - 7 : 0), j * 150 / ny + (j && j < ny ? r() * 12 - 6 : 0)]);
       const pt = (i, j) => P[j * (nx + 1) + i];
@@ -143,12 +167,12 @@
   /* back from the Studio: was a new picture kept while the child was there? */
   function checkKept(){
     const w = A.wait; if(!w) return; A.wait = null; const r = roomOf(w.id); if(!r) return;
-    const got = worldMakes().find(x => x.t >= w.t && x.k === 'create'); if(got) finish(load(), r, 'screen', got.t);
+    const got = worldMakes().find(x => x.t >= w.t && x.k === (r.make || 'create')); if(got) finish(load(), r, 'screen', got.t);
   }
-  function toStudio(r){
+  function toStudio(r, mode){
     A.wait = { id:r.id, t:Date.now() }; window.fabArtIdea = r.screen;
     window.fabArtBack = () => { window.fabArtBack = null; window.fabArtIdea = ''; open(A.back, r.id, 2); };
-    window.fabWorldOpen = 'studiocreate';
+    if(r.make === 'mixup'){ window.fabWorldOpen = 'studiomixup'; window.fabArtMode = mode === 'build' ? 'build' : mode === 'draw' ? 'draw' : ''; } else window.fabWorldOpen = 'studiocreate';
     if(A.back !== 'screen-world') window.fabWorldFrom = 'screen-art';
     showScreen('screen-world');
     try{ const wf = q1('iframe[data-game="world"]'); if(wf && wf.contentWindow){ wf.contentWindow.postMessage('fabworld-wake', '*'); wf.contentWindow.postMessage('fabworld-open', '*'); } }catch(e){}
@@ -169,7 +193,7 @@
       <details class="art-tip"><summary>✏️ Art tip for a set of sketching pencils</summary><p>The letters and numbers on a pencil tell you how hard or soft it is.</p><ol><li><b>H pencils</b> (2H, H) are hard: light, fine lines. Use them for the first outline, like Stephen Wiltshire’s skylines.</li><li><b>HB</b> is in the middle: good for everyday drawing and writing.</li><li><b>B pencils</b> (2B, 4B, 6B) are soft: dark, smudgy lines. The higher the number, the darker. Use them for shadows.</li><li>Shade from light to dark: press gently with an H, then go darker with a B. Smudge soft pencil with a fingertip for a soft shadow.</li></ol><p>Look for this when a Make More FAB box brings sketching pencils.</p></details></div>
       <details class="tm-teach"><summary>🧑‍🏫 For teachers: check before use, what’s left out, and links</summary><ul>
         <li><b>Draft to check.</b> Every fact in the gallery is a first draft for a teacher to check before children use it.</li>
-        <li><b>No artworks in the app.</b> Each room shows a small “style swatch” drawn by the app, not the artist’s work. Open the real thing on the board from the museum links in each room. Paintings by Van Gogh, Munch and Kahlo and buildings by Gaudí are out of copyright in the UK, but museum photographs have their own terms. Banksy and Stephen Wiltshire are living artists, so their rooms teach “in the style of” only.</li>
+        <li><b>No artworks in the app.</b> Each room shows a small “style swatch” drawn by the app, not the artist’s work. Open the real thing on the board from the museum links in each room. Paintings by Van Gogh, Munch and Kahlo and buildings by Gaudí are out of copyright in the UK, but museum photographs have their own terms. Banksy and Stephen Wiltshire are living artists, so their rooms teach “in the style of” only. Picasso’s work stays in copyright in the UK until the end of 2043, so his room is “in the style of” only too.</li>
         <li><b>Kept gentle.</b> Illness, death and the hard parts of the artists’ lives are left out of the children’s pages. Each room’s note says what was left out, so you can decide what to share. The Scream and Frida Kahlo rooms need the most care.</li>
         <li><b>Each room is one short lesson.</b> Meet (I do), Spot the style (we do), Make it (you do), My gallery card. Every step is a place to stop, and each make has a low-energy version.</li>
         <li><b>For real.</b> The makes use the first Make More FAB box: watercolours and a white crayon. A child ticks “I made it for real” themselves. Photos cannot be added inside the app yet: a photo of the artwork (never of a child) can go on the Pencil board.</li>
@@ -203,8 +227,8 @@
       <div class="art-ways">
         <section class="art-way ${m.screen ? 'done' : ''}"><h3>🖥️ On screen</h3><p>${h(r.screen.replace(/^In the style of [^:]+: /, '').replace(/^./, c => c.toUpperCase()))}</p>
           ${pic ? `<img class="art-mine" src="${h(pic)}" alt="My picture in the style of ${h(r.short)}">` : ''}
-          <div class="choice-row tm-row"><button type="button" class="btn leaf" data-art="studio">${m.screen ? 'Make another in the Studio' : 'Open the Studio paper ➡️'}</button>${m.screen ? '' : '<button type="button" class="btn small soft" data-art="screendone">I made it on screen ✔</button>'}</div>
-          <p class="hint">${m.screen ? '✅ Made on screen.' : 'Tap “Keep it” when your picture is finished, then “Back” to come back here.'}</p></section>
+          <div class="choice-row tm-row">${r.make === 'mixup' ? '<button type="button" class="btn leaf" data-art="studio" data-mode="draw">✏️ Draw it</button><button type="button" class="btn leaf" data-art="studio" data-mode="build">🧩 Build it</button>' : `<button type="button" class="btn leaf" data-art="studio">${m.screen ? 'Make another in the Studio' : 'Open the Studio paper ➡️'}</button>`}${m.screen ? '' : '<button type="button" class="btn small soft" data-art="screendone">I made it on screen ✔</button>'}</div>
+          <p class="hint">${m.screen ? '✅ Made on screen.' : r.make === 'mixup' ? 'Draw it with a guide and steps, or build it from funky pieces. Tap “Keep it”, then “← The gallery”.' : 'Tap “Keep it” when your picture is finished, then “Back” to come back here.'}</p></section>
         <section class="art-way ${m.real ? 'done' : ''}"><h3>✂️ For real</h3><p><b>You will need:</b> ${h(r.real.need)}.</p>
           ${A.real || m.real ? `<ol class="mk-howsteps">${r.real.steps.map(t => `<li>${h(t)}</li>`).join('')}</ol><p class="art-stop">🌱 Tired? ${h(r.real.low)}</p>
             <div class="choice-row tm-row">${m.real ? '' : '<button type="button" class="btn leaf" data-art="realdone">I made it for real ⭐</button>'}</div><p class="hint">${m.real ? '✅ Made for real. Hold it up to show your teacher!' : 'Take your time. You can finish it after the session.'}</p>`
@@ -222,7 +246,7 @@
     return `<div class="tm-notebox" role="status">${note(A.note)}</div>
       ${window.FabProud ? window.FabProud.page({ theme:'fab', cls:'mk-paper mk-final art-card', kicker:'In the style of ' + r.n, title:m.title || r.mine, lead:'', cards, fact:{ label:'Art word', text:(r.word[0] + ': ' + r.word[1] + '.').replace(/^./, c => c.toUpperCase()) }, when:m.when, seal:'Finished!' }) : ''}
       <div class="art-label"><label for="artTitleIn">My title</label><input id="artTitleIn" class="mk-in" maxlength="40" value="${h(m.title || r.mine)}">
-        <label for="artLabelIn">Stretch: one sentence about my art</label><div class="art-starters" role="group" aria-label="Sentence starters">${r.starters.map((t, i) => `<button type="button" class="mk-chip" data-art="starter" data-id="${i}">${h(t)}</button>`).join('')}</div>
+        <label for="artLabelIn">Stretch: one sentence about my art</label><div class="art-starters" role="group" aria-label="Sentence starters">${startersOf(r, m).map((t, i) => `<button type="button" class="mk-chip" data-art="starter" data-id="${i}">${h(t)}</button>`).join('')}</div>
         <input id="artLabelIn" class="mk-in" maxlength="120" value="${h(m.label || '')}"><button type="button" class="btn small leaf" data-art="savelabel">Put it on my card</button></div>
       <div class="choice-row tm-row"><button type="button" class="btn small leaf" data-art="print">🖨️ Print my card</button><button type="button" class="btn small soft" data-art="home">⬅ Back to the gallery</button></div>`;
   }
@@ -257,11 +281,11 @@
       else { A.note = { k:'fix', h:'Have another look.', t:s[2] }; snd('gentle'); }
       return render(); }
     if(a === 'say'){ const t = r.about.join(' ') + ' Look for: ' + r.look.join('. ') + '.'; try{ if(window.speechSynthesis && speechSynthesis.speaking){ speechSynthesis.cancel(); return; } window.fabReadAloud(t); }catch(err){} return; }
-    if(a === 'studio'){ snd('tick'); return toStudio(r); }
+    if(a === 'studio'){ snd('tick'); return toStudio(r, b.dataset.mode); }
     if(a === 'screendone'){ A.note = null; finish(d, r, 'screen'); return render(); }
     if(a === 'realopen'){ A.real = true; snd('tick'); return render(); }
     if(a === 'realdone'){ A.note = null; finish(d, r, 'real'); return render(); }
-    if(a === 'starter'){ const el = q1('#artLabelIn'), t = r.starters[Number(id)]; if(el && t){ el.value = t + (/\.$/.test(t) ? '' : ' '); el.focus(); } return; }
+    if(a === 'starter'){ const el = q1('#artLabelIn'), t = startersOf(r, m)[Number(id)]; if(el && t){ el.value = t + (/\.$/.test(t) ? '' : ' '); el.focus(); } return; }
     if(a === 'savelabel'){ const t = q1('#artTitleIn'), l = q1('#artLabelIn'); m.title = clean(t ? t.value : '', 40); m.label = clean(l ? l.value : '', 120); save(d); A.note = { k:'win', h:'On your card.', t:'Your own words make it yours.' }; snd('ding'); return render(); }
     if(a === 'print'){ document.body.classList.add('mk-printing'); const done = () => { document.body.classList.remove('mk-printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); try{ window.print(); }catch(err){ done(); } setTimeout(done, 60000); return; }
   }
