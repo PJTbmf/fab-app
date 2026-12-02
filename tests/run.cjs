@@ -3431,9 +3431,13 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       const K = kitState(), it = KIT.by['ng-tube']; out.tube = it.slot + '|' + kitPrice(it) + '|' + !!K.own['ng-tube'] + '|' + (K.wear.tube || 'off');
       K.own['stripy-scarf'] = 1; K.own['round-glasses'] = 1; kitPutOn(K.wear, 'stripy-scarf'); kitPutOn(K.wear, 'round-glasses'); const off = kitPutOn(K.wear, 'ng-tube');
       out.worn = Object.values(K.wear).sort().join() + '|' + off.length; out.sprite = !!kitSprite(K.wear, 'mint');
+      /* round 57: the kit on his turned and back poses (the 3D view); from behind, the NG tube and glasses are on his face, so they are left off */
+      K.own['superhero-cape'] = 1; kitPutOn(K.wear, 'superhero-cape'); await wait(800); kitPoseSprite(K.wear, 'turn'); kitPoseSprite(K.wear, 'back'); await wait(300);
+      out.poses = Object.keys(KIT.pspr || {}).filter(k => /^(turn|back)\|/.test(k)).map(k => k.split('|')[0] + ':' + /ng-tube/.test(k) + ':' + /superhero-cape$/.test(k)).sort().join();
       try{ WORLD.closeScene(true); }catch(e){} save(); return out; });
     assert(w.den === 'Fab’s den|den' && /^d_dress,d_col,(d_pip,)?d_home,d_kind$/.test(w.cards) && w.kind, 'walking into Fab’s den opens Fab’s home, and the kind bubbles are still there: ' + JSON.stringify(w));
     assert(w.row === '8|Fab’s colour' && w.trying === 'mint|classic|true' && w.bought === 'mint|15|true' && w.back === 'classic|15' && w.mint, 'Fab’s colour in My stuff: try a colour, get it, swap back for free; the fur changes but not the white or the badge: ' + JSON.stringify(w));
+    assert(/back:false:true/.test(w.poses) && /turn:true:false/.test(w.poses), 'the 3D view shows his kit turned (with the NG tube) and from behind (cape over his back, nothing from his face): ' + w.poses);
     assert(w.tube === 'tube|0|true|off' && w.worn === 'ng-tube,round-glasses,stripy-scarf|0' && w.sprite, 'the NG tube is free, never worn unless chosen, and goes with everything else: ' + JSON.stringify(w));
     /* Fox Blocks draws Fab in his colour and with what he wears */
     await c.evaluate(() => { showScreen('screen-games'); fabOpenCode('bush'); });
