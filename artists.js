@@ -167,12 +167,14 @@
   /* back from the Studio: was a new picture kept while the child was there? */
   function checkKept(){
     const w = A.wait; if(!w) return; A.wait = null; const r = roomOf(w.id); if(!r) return;
-    const got = worldMakes().find(x => x.t >= w.t && x.k === (r.make || 'create')); if(got) finish(load(), r, 'screen', got.t);
+    const got = worldMakes().find(x => x.t >= w.t && (x.k === (r.make || 'create') || x.k === 'build-' + r.id)); if(got) finish(load(), r, 'screen', got.t);
   }
   function toStudio(r, mode){
     A.wait = { id:r.id, t:Date.now() }; window.fabArtIdea = r.screen;
     window.fabArtBack = () => { window.fabArtBack = null; window.fabArtIdea = ''; open(A.back, r.id, 2); };
-    if(r.make === 'mixup'){ window.fabWorldOpen = 'studiomixup'; window.fabArtMode = mode === 'build' ? 'build' : mode === 'draw' ? 'draw' : ''; } else window.fabWorldOpen = 'studiocreate';
+    if(r.make === 'mixup'){ window.fabWorldOpen = 'studiomixup'; window.fabArtMode = mode === 'build' ? 'build' : mode === 'draw' ? 'draw' : ''; }
+    else if(mode === 'build'){ window.fabWorldOpen = 'studioartbuild'; window.fabArtRoom = r.id; }
+    else window.fabWorldOpen = 'studiocreate';
     if(A.back !== 'screen-world') window.fabWorldFrom = 'screen-art';
     showScreen('screen-world');
     try{ const wf = q1('iframe[data-game="world"]'); if(wf && wf.contentWindow){ wf.contentWindow.postMessage('fabworld-wake', '*'); wf.contentWindow.postMessage('fabworld-open', '*'); } }catch(e){}
@@ -227,8 +229,8 @@
       <div class="art-ways">
         <section class="art-way ${m.screen ? 'done' : ''}"><h3>🖥️ On screen</h3><p>${h(r.screen.replace(/^In the style of [^:]+: /, '').replace(/^./, c => c.toUpperCase()))}</p>
           ${pic ? `<img class="art-mine" src="${h(pic)}" alt="My picture in the style of ${h(r.short)}">` : ''}
-          <div class="choice-row tm-row">${r.make === 'mixup' ? '<button type="button" class="btn leaf" data-art="studio" data-mode="draw">✏️ Draw it</button><button type="button" class="btn leaf" data-art="studio" data-mode="build">🧩 Build it</button>' : `<button type="button" class="btn leaf" data-art="studio">${m.screen ? 'Make another in the Studio' : 'Open the Studio paper ➡️'}</button>`}${m.screen ? '' : '<button type="button" class="btn small soft" data-art="screendone">I made it on screen ✔</button>'}</div>
-          <p class="hint">${m.screen ? '✅ Made on screen.' : r.make === 'mixup' ? 'Draw it with a guide and steps, or build it from funky pieces. Tap “Keep it”, then “← The gallery”.' : 'Tap “Keep it” when your picture is finished, then “Back” to come back here.'}</p></section>
+          <div class="choice-row tm-row"><button type="button" class="btn leaf" data-art="studio" data-mode="draw">✏️ Draw it</button><button type="button" class="btn leaf" data-art="studio" data-mode="build">🧩 Build it</button>${m.screen ? '' : '<button type="button" class="btn small soft" data-art="screendone">I made it on screen ✔</button>'}</div>
+          <p class="hint">${m.screen ? '✅ Made on screen.' : r.make === 'mixup' ? 'Draw it with a guide and steps, or build it from funky pieces. Tap “Keep it”, then “← The gallery”.' : 'Draw it on the Studio paper, or build it from hand-drawn pieces. Tap “Keep it”, then come back here.'}</p></section>
         <section class="art-way ${m.real ? 'done' : ''}"><h3>✂️ For real</h3><p><b>You will need:</b> ${h(r.real.need)}.</p>
           ${A.real || m.real ? `<ol class="mk-howsteps">${r.real.steps.map(t => `<li>${h(t)}</li>`).join('')}</ol><p class="art-stop">🌱 Tired? ${h(r.real.low)}</p>
             <div class="choice-row tm-row">${m.real ? '' : '<button type="button" class="btn leaf" data-art="realdone">I made it for real ⭐</button>'}</div><p class="hint">${m.real ? '✅ Made for real. Hold it up to show your teacher!' : 'Take your time. You can finish it after the session.'}</p>`
