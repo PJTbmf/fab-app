@@ -766,6 +766,28 @@
   function writingOf(b, A){ const out = []; b.pages.forEach((p, i) => { if(p.kind !== 'write') return; const k = 'w' + i, t = String(A[k + '.text'] || '').trim(), bx = (p.boxes || []).map((x, n) => [x, String(A[k + '.b' + n] || '').trim()]).filter(x => x[1]);
       if(t || bx.length) out.push({ i, h:p.t.replace(/^Write: /, ''), text:t, boxes:bx }); }); return out; }
   function writing(code){ return known(code).map(x => ({ b:x.b, w:writingOf(x.b, x.d.a), done:x.d.a.done })).filter(x => x.w.length).map(x => ({ id:x.b.id, t:x.b.short || x.b.t, n:x.w.length, done:x.done })); }
+  /* text size and letters for this viewer (2 Dec) */
+  function txt(){ const v = ls.json('fab-bk-text', {}); return { size:[0, 1, 2].includes(v && v.size) ? v.size : 0, easy:!!(v && v.easy) }; }
+  function txtClass(){ const t = txt(); return ' bk-size' + t.size + (t.easy ? ' bk-easy' : ''); }
+  /* 10. My work: one lesson's drawings, writing and gap-fills on one page, with the teacher's comment and stickers, to print for home or school */
+  function showWork(id, code, back){
+    const b = byId(id); if(!b || !window.FabProud) return false; build(); const A = read(id, code).a || {}, O = openItems(b, A).filter(o => !/^Ticked for themselves|: chose$/.test(o.label));
+    const W = writingOf(b, A); let fb = null; try{ fb = window.FabStore ? FabStore.forChild(code).find(x => x.item === 'bk:' + id) : null; }catch(e){}
+    const cards = [];
+    O.filter(o => o.img).forEach(o => cards.push({ h:o.label.replace(/^Drawing: /, ''), html:`<img class="bk-wimg" src="${h(o.img)}" alt="${h(o.label)}">` }));
+    W.forEach(w => cards.push(w.boxes.length ? { h:w.h, html:`<div class="bk-boxes">${w.boxes.map(x => `<div><b>${h(x[0])}</b><p>${h(x[1])}</p></div>`).join('')}</div>` } : { h:w.h, html:`<p>${h(w.text)}</p>` }));
+    O.filter(o => !o.img && o.label === 'Gap-fill').forEach(o => cards.push({ h:'My words', html:`<p>${h(o.v.replace(/\[|\]/g, ''))}</p>` }));
+    if(fb) cards.push({ h:'From my teacher', html:`<p>${fb.rewards.map(h).join(' ')} ${h(fb.comment)}</p>` });
+    if(!cards.length) cards.push({ h:'My work', html:'<p>Nothing here yet. Your drawings and writing will show here.</p>' });
+    S.b = b; S.teach = false; S.code = code; S.back = back || 'screen-me'; const bk = document.querySelector('#screen-booklet .btn-back'); if(bk) bk.dataset.go = S.back;
+    showScreen('screen-booklet'); document.querySelector('#screen-booklet .screen-title').textContent = 'My work';
+    const box = document.getElementById('bookletBody');
+    box.innerHTML = FabProud.page({ theme:b.sub === 'English' ? 'english' : 'fab', cls:'mk-paper mk-final bk-mywriting', kicker:'My work', title:b.short || b.t, lead:A.done ? 'Handed in ' + new Date(A.done).toLocaleDateString('en-GB', { day:'numeric', month:'long' }) : '', cards })
+      + `<div class="st-row bk-nav"><button type="button" class="btn small leaf" data-bkprint="bkMyWork">🖨️ Print my work</button><button type="button" class="btn small soft" data-bkopen>Open the lesson</button><button type="button" class="btn small soft" data-bkstop>Back to my Burrow</button></div>`;
+    const pg = box.querySelector('.mk-paper'); if(pg) pg.id = 'bkMyWork';
+    notesWire(box); box.querySelectorAll('[data-bkstop]').forEach(x => x.addEventListener('click', () => close()));
+    box.querySelectorAll('[data-bkopen]').forEach(x => x.addEventListener('click', () => open(id, 1, { code, back:S.back }))); return true;
+  }
   function showWriting(id, code, back){
     const b = byId(id); if(!b || !window.FabProud) return false; build(); const W = writingOf(b, read(id, code).a); if(!W.length) return false;
     S.b = b; S.teach = false; S.code = code; S.back = back || 'screen-me'; const bk = document.querySelector('#screen-booklet .btn-back'); if(bk) bk.dataset.go = S.back;
@@ -794,6 +816,9 @@
   /* the unit a booklet belongs to, session by session, for the teacher */
   const unitHTML = b => b && b.unit ? `<details class="bk-run bk-unit"><summary>The whole unit: ${b.unit.rows.length} sessions</summary><div style="overflow-x:auto"><table class="st-table"><thead><tr>${b.unit.head.map(c => `<th>${h(c)}</th>`).join('')}</tr></thead><tbody>${b.unit.rows.map(r => `<tr>${r.map(c => `<td>${h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${b.unit.note ? `<p>${h(b.unit.note)}</p>` : ''}<p class="hint">A draft for a teacher to check and adapt. The curriculum wording needs checking against the National Curriculum programme of study.</p></details>` : '';
   const EXTRA_CSS = `
+.bk-size1{font-size:1.15em}.bk-size2{font-size:1.32em}.bk-size1 .bk-say,.bk-size2 .bk-say{line-height:1.55}
+.bk-easy{font-family:Verdana,Tahoma,'Trebuchet MS',sans-serif!important;letter-spacing:.03em;word-spacing:.12em}.bk-easy *{font-family:inherit!important}.bk-easy .bk-poem{line-height:1.8}
+.bk-wimg{display:block;max-width:100%;border:2px solid #2B1A12;border-radius:12px}
 .bk-mt{display:inline-block;background:#FFD483;border:2px solid #2B1A12;border-radius:999px;padding:2px 14px;font-weight:700;margin:0 0 8px}
 .bk-try .bk-trygrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}.bk-try .bk-trygrid.one{grid-template-columns:1fr}
 @media (max-width:760px){.bk-try .bk-trygrid{grid-template-columns:1fr}}
@@ -995,6 +1020,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   }
   function render(){
     const box = document.getElementById('bookletBody'); if(!box || !S.b) return;
+    box.className = (box.className || '').replace(/\s*bk-size\d|\s*bk-easy/g, '') + txtClass();
     const N = S.b.pages.length; S.i = Math.max(0, Math.min(N, S.i));
     document.querySelector('#screen-booklet .screen-title').textContent = S.b.short;
     if(S.i === N){ box.innerHTML = `<div class="bk-page"><div class="bk-band"><h2>All done!</h2></div><div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Handed in. Brilliant thinking!</b>That is the whole lesson. Your teacher will look at it with you.</div></div>${S.b.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(S.b.fin)}</div>` : ''}
@@ -1010,7 +1036,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       ${p.fin ? `<div class="bk-card bk-fin"><b>⭐ If you finish</b> ${h(p.fin)}</div>` : ''}
       ${S.teach && !S.carpet ? tnoteHTML(S.i) : ''}
       <div class="st-row bk-nav">${S.i ? `<button type="button" class="btn soft" data-bkgo="${S.i - 1}">◀ Back a page</button>` : ''}<span class="bk-count">Page ${S.i + 1} of ${N}</span><button type="button" class="btn leaf" data-bkgo="${S.i + 1}">${S.i === N - 1 ? 'Hand it in ⭐' : 'Next page ▶'}</button></div>
-      <p class="bk-rest"><button type="button" class="btn small soft" data-bkstop>Stop here for today</button> <button type="button" class="btn small soft" data-bkone aria-pressed="${oneOn()}">${oneOn() ? 'Show the whole page' : 'One part at a time'}</button> <span>It is fine to stop after any page. Your place is kept${CODE_RE.test(S.code) ? '' : ' only while this page is open'}.</span></p></div>`;
+      <p class="bk-rest"><button type="button" class="btn small soft" data-bkstop>Stop here for today</button> <button type="button" class="btn small soft" data-bkone aria-pressed="${oneOn()}">${oneOn() ? 'Show the whole page' : 'One part at a time'}</button> <button type="button" class="btn small soft" data-bktext aria-label="Text size">Aa ${['', '+', '++'][txt().size]}</button> <button type="button" class="btn small soft" data-bkeasy aria-pressed="${txt().easy}">${txt().easy ? 'Usual letters' : 'Easier letters'}</button> ${!S.teach && CODE_RE.test(S.code) && Object.keys(S.A).length ? '<button type="button" class="btn small soft" data-bkwork>🖨️ My work</button>' : ''} <span>It is fine to stop after any page. Your place is kept${CODE_RE.test(S.code) ? '' : ' only while this page is open'}.</span></p></div>`;
     wire(box);
   }
   /* one part at a time: a long page in a small viewer shows one part, with "Next part" (stress test: "one part per screen") */
@@ -1027,6 +1053,9 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     oneApply(box);
     box.querySelectorAll('[data-bkpart]').forEach(b => b.addEventListener('click', () => { S.part = Number(b.dataset.bkpart); snd('tick'); sayStop(); render(); try{ window.scrollTo(0, 0); }catch(e){} }));
     box.querySelectorAll('[data-bkone]').forEach(b => b.addEventListener('click', () => { ls.set('fab-bk-one', !oneOn()); S.part = 0; snd('tick'); render(); }));
+    box.querySelectorAll('[data-bktext]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.size = (t.size + 1) % 3; ls.set('fab-bk-text', t); snd('tick'); render(); }));
+    box.querySelectorAll('[data-bkeasy]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.easy = !t.easy; ls.set('fab-bk-text', t); snd('tick'); render(); }));
+    box.querySelectorAll('[data-bkwork]').forEach(b => b.addEventListener('click', () => { showWork(S.b.id, S.code, S.back); }));
     box.querySelectorAll('[data-bksnd]').forEach(b => b.addEventListener('click', () => { const D = saidOf(S.i), n = Number(b.dataset.bksnd), at = D.indexOf(n); if(at >= 0) D.splice(at, 1); else D.push(n); S.A['s' + S.i] = D.sort((x, y) => x - y).join(','); snd(at >= 0 ? 'tick' : 'ding'); save(); render(); }));
     box.querySelectorAll('[data-bkgive]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.bkgive, v = Math.max(0, Math.min(10, (Number(S.A[k]) || 0) + Number(b.dataset.d))); S.A[k] = String(v); snd('tick'); save(); render(); }));
     box.querySelectorAll('[data-bkcarpet]').forEach(b => b.addEventListener('click', () => { S.carpet = !S.carpet; snd('tick'); render(); if(S.carpet){ try{ window.FabSpot && FabSpot.show(true); }catch(e){} } }));
@@ -1200,20 +1229,20 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   const lev = (a, b) => { if(Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length:b.length + 1 }, (x, i) => i); for(let i = 1; i <= a.length; i++){ let pr = d[0]; d[0] = i; for(let j = 1; j <= b.length; j++){ const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, pr + (a[i - 1] === b[j - 1] ? 0 : 1)); pr = t; } } return d[b.length]; };
   function textsOf(code){
     const out = []; known(code).forEach(x => { const A = x.d.a || {}; Object.keys(A).forEach(k => { const v = A[k]; if(typeof v !== 'string' || /^data:/.test(v) || v.length < 3 || !/[a-z]/i.test(v)) return;
-      if(/\.lv$|^c\d+\./.test(k)) return; out.push({ t:v, from:x.b.short || x.b.t }); }); });
+      if(/\.lv$|^c\d+\./.test(k)) return; out.push({ t:v, from:x.b.short || x.b.t, at:Number(x.d.t) || 0 }); }); });
     return out;
   }
   function signs(code){
     const T = textsOf(code), sp = {}, pu = {}; let words = 0, pieces = 0;
     const addP = (k, what, ex, from) => { const r = pu[k] = pu[k] || { what, n:0, ex:[] }; r.n++; if(r.ex.length < 3) r.ex.push({ t:ex.slice(0, 120), from }); };
-    T.forEach(({ t, from }) => {
+    T.forEach(({ t, from, at }) => {
       const W = t.match(/[A-Za-z’']+/g) || []; words += W.length; if(W.length >= 4) pieces++;
       W.forEach(w0 => { const w = w0.toLowerCase().replace(/[’']/g, ''); if(w.length < 3) return; let right = MISS[w];
         if(!right && w.length >= 7 && !STAT.has(w) && !/(ed|ing|s|ly|er|est)$/.test(w)){ const t2 = STATUTORY.find(z => z[0] === w[0] && lev(w, z) <= (z.length >= 10 ? 2 : 1)); if(t2) right = t2; }
         /* the same with an ending: apeared → appeared, belived → believed (but not centred, which is centre + d) */
         if(!right){ const m = /^(.{4,}?)(ed|ing|s|ly)$/.exec(w); const mm = m && (MISS[m[1]] || MISS[m[1] + 'e']); if(mm && /^[a-z]+$/.test(mm)) right = mm + (m[2] === 'ed' ? (/e$/.test(mm) ? 'd' : 'ed') : m[2] === 'ing' ? '' : m[2]); if(mm && m[2] === 'ing') right = (/e$/.test(mm) ? mm.slice(0, -1) : mm) + 'ing';
           if(!right && m && m[1].length >= 5 && !STAT.has(m[1]) && !STAT.has(w)){ const t3 = STATUTORY.find(z => z[0] === w[0] && w.indexOf(z) !== 0 && z.indexOf(m[1]) !== 0 && lev(m[1], z) === 1); if(t3) right = t3 + (m[2] === 'ed' ? (/e$/.test(t3) ? 'd' : 'ed') : m[2] === 'ing' ? '' : m[2]); if(t3 && m[2] === 'ing') right = (/e$/.test(t3) ? t3.slice(0, -1) : t3) + 'ing'; } }
-        if(right){ const r = sp[right] = sp[right] || { right, wrote:{}, n:0, from:new Set() }; r.n++; r.wrote[w] = (r.wrote[w] || 0) + 1; r.from.add(from); } });
+        if(right){ const r = sp[right] = sp[right] || { right, wrote:{}, n:0, from:new Set(), first:Infinity }; r.n++; r.wrote[w] = (r.wrote[w] || 0) + 1; r.from.add(from); r.first = Math.min(r.first, at || 0); } });
       if(W.length < 4) return;
       /* sentences: capitals, I, fronted adverbials with no comma */
       const S = t.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => (x.match(/[A-Za-z]+/g) || []).length >= 3);
@@ -1242,9 +1271,28 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
       else if(a && [10, 100, 1000].some(t => v === a * t || v * t === a)) addM('mp', 'Answer out by a power of ten (place value)', q, it.v, it.a, from);
       else if(String(v).length === String(a).length && String(v).split('').sort().join('') === String(a).split('').sort().join('')) addM('mr', 'The right digits in the wrong order', q, it.v, it.a, from); }); });
     const maths = Object.keys(ma).map(k => ma[k]).sort((x0, y0) => y0.n - x0.n);
-    const spelling = Object.keys(sp).map(k => ({ right:k, n:sp[k].n, wrote:Object.keys(sp[k].wrote), from:[...sp[k].from] })).sort((a, b) => b.n - a.n);
+    /* written right later on: the slip may be closing (a sign, not proof) */
+    const rightLater = k => T.filter(x => x.at > sp[k].first).reduce((n, x) => n + ((x.t.toLowerCase().match(new RegExp('\\b' + k.replace(/[^a-z ]/g, '') + '\\b', 'g')) || []).length), 0);
+    const spelling = Object.keys(sp).map(k => ({ right:k, n:sp[k].n, wrote:Object.keys(sp[k].wrote), from:[...sp[k].from], later:rightLater(k) })).sort((a, b) => b.n - a.n);
     const punct = Object.keys(pu).map(k => Object.assign({ k }, pu[k])).sort((a, b) => b.n - a.n);
     return { code, words, pieces, spelling, punct, maths, thin:words < 80 };
+  }
+  /* 2 Dec: practice for the gaps (Patrick: flightpaths and practice close gaps). Look, say, cover, write, check, with the letters
+     the child found tricky taken out. Kept in the teacher's library like any lesson made with Claude, then set with Set a task. */
+  function clueOf(right, wrote){ let a = 0, z = 0; while(a < right.length && right[a] === wrote[a]) a++; while(z < right.length - a && right[right.length - 1 - z] === wrote[wrote.length - 1 - z]) z++;
+    if(a + z >= right.length) { a = Math.max(1, Math.floor(right.length / 2) - 1); z = right.length - a - 2; }
+    return right.slice(0, a) + ' ' + '_ '.repeat(right.length - a - z).trim() + ' ' + right.slice(right.length - z); }
+  function spellingLesson(code){
+    const g = signs(code), W = g.spelling.filter(x => /^[a-z]+$/.test(x.right)).slice(0, 8); if(!W.length) return { ok:false, errors:['There are no spellings to practise yet.'] };
+    const items = W.map(x => ({ q:'Write the word: ' + clueOf(x.right, x.wrote[0]).replace(/\s+/g, ' '), a:x.right }));
+    return add({ t:'My spellings (' + code + ')', unit:'Spelling practice', sub:'English', st:['ks1', 'lks2', 'uks2'], time:'About 10 minutes',
+      about:'Practice made from the spellings this child found tricky in their own writing. Look, say, cover, write, check.',
+      notes:['Made by the app from the writing profile. Check the words before you set it.'],
+      pages:[
+        { kind:'text', t:'My spellings', strap:'Look, say, cover, write, check.', watch:'Watch me. I look at the word, say it, cover it, write it, then check it letter by letter.', together:'Let’s do the first one together: say it slowly and clap the parts.',
+          body:['These are your words to practise: ' + W.map(x => x.right).join(', ') + '.', 'Look at each word. Say it out loud. Cover it. Write it. Then check it.'], sc:['I said each word out loud', 'I checked each letter'] },
+        { kind:'steps', t:'Write the words', strap:'Fill in the missing letters to write each word.', s:'Spelling', parts:[{ h:'My turn', items }], fin:'If you finish: use two of your words in a sentence.' }
+      ] });
   }
   /* a short note for the school and family, in plain words: the teacher reads and edits it before sending */
   function signsNote(sg){
@@ -1334,7 +1382,19 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     if(LIB.some(b => b.id === id)) return { ok:false, errors:['A lesson with that name is already built into the app.'] };
     const def = { id, t, short:t.slice(0, 42), sub:SUBS.includes(v.sub) ? v.sub : '', st:(Array.isArray(v.st) ? v.st : []).filter(x => STK.includes(x)), app:true, mine:true, time:String(v.time || '').slice(0, 40), about:String(v.about || 'A lesson made by a BMF teacher.').slice(0, 400), care:String(v.care || '').slice(0, 200), notes:(Array.isArray(v.notes) ? v.notes : []).filter(x => typeof x === 'string').map(x => x.slice(0, 400)).slice(0, 8), pages:v.pages };
     const un = String(v.unit || '').replace(/[<>]/g, '').trim().slice(0, 40); if(un){ def.folder = unitKey(un); def.unitName = un; }
-    const L = mine().filter(b => b.id !== id); L.push(def); ls.set(DK, L.slice(-20)); return { ok:true, id, def };
+    const L = mine().filter(b => b.id !== id); L.push(def); ls.set(DK, L.slice(-40)); return { ok:true, id, def };
+  }
+  /* 2 Dec: a whole unit in one file: { "unit": "Castles", "sub": "History", "st": ["ks1"], "lessons": [ {…}, {…} ] } (or a list of lessons).
+     Every lesson is checked first; nothing is added unless they all pass. */
+  function addUnit(d){
+    const list = Array.isArray(d) ? d : d && Array.isArray(d.lessons) ? d.lessons : null;
+    if(!list || !list.length) return { ok:false, errors:['A unit file needs "lessons": [ … ] with at least one lesson.'] };
+    if(list.length > 12) return { ok:false, errors:['A unit file can hold up to 12 lessons. Split it into two files.'] };
+    const base = Array.isArray(d) ? {} : d, E = [], L2 = list.map((x, i) => { const v = Object.assign({}, x); ['unit', 'sub', 'st', 'time'].forEach(k => { if(v[k] == null && base[k] != null) v[k] = base[k]; });
+      const c = check(JSON.parse(JSON.stringify(v))); if(!c.ok) c.errors.forEach(e => E.push('Lesson ' + (i + 1) + (v.t ? ' (“' + String(v.t).slice(0, 40) + '”)' : '') + ': ' + e)); return v; });
+    if(E.length) return { ok:false, errors:E.slice(0, 12) };
+    const R = L2.map(v => add(v)), bad = R.filter(r => !r.ok); if(bad.length) return { ok:false, errors:[].concat(...bad.map(r => r.errors)) };
+    return { ok:true, ids:R.map(r => r.id), defs:R.map(r => r.def), unit:R[0].def.unitName || '' };
   }
   function remove(id){ ls.set(DK, mine().filter(b => b.id !== id)); }
   /* put a teacher-made booklet into a unit folder, or take it out (an empty name) */
@@ -1373,6 +1433,8 @@ Page kinds (each page has "kind", "t" (title) and "strap" (one line for the chil
 - "sort": { "bins": ["Rich", "Poor"], "items": [ { "t": "rocking horse", "img": "rocking-horse", "a": "Rich" }, { "t": "spinning top", "a": ["Rich", "Poor"] } ], "note": "A short fact box." } each card goes in a group; with "a" it is marked, without it is for talk.
 - "draw": { "canvases": ["Rich child", "Poor child"], "low": "Tired? Draw one.", "lv": { "Mild": { "task": "Draw both homes.", "bank": ["nursery"] }, "Spicy": { "task": "Write two sentences.", "frame": ["A rich child had ___."], "bank": ["servants"] }, "Hot": { "task": "What was the same?", "stems": ["Both children"], "box": true } } } one or two canvases to draw on, then a challenge the child chooses: "frame" lines with ___ gaps, "stems", a "bank" and a writing "box". Not marked.
 The lesson shape (any page): "watch": "what you model first", "together": "one shared question", "pad": true (a canvas on the page to model on and try on), "sc": ["I can …"] (success criteria the child ticks). Use these to give every page I do, we do, you do.
+
+For a whole unit, give one file: { "unit": "Castles", "sub": "Topic", "st": ["ks1"], "lessons": [ { lesson 1 }, { lesson 2 } ] }, one lesson per session, in teaching order (up to 12).
 
 Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a code block, so I can save it as a .json file.`;
 
@@ -1429,6 +1491,6 @@ Write sums with spaces and these signs: + − × ÷. Give me the JSON only, in a
     document.head.appendChild(st); return true;
   }
   fromHash();
-  window.FabBooklets = { all, every, byId, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, signs, signsNote, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
+  window.FabBooklets = { all, every, byId, addUnit, spellingLesson, showWork, txt, act, open, read, known, codes, afl, teacherHTML, state:S, render, mark, profile, signs, signsNote, check, add, remove, mine, hashFor, brief:BRIEF, bands:BANDS, unitHTML, confRows, sayStop, notesHTML, notesWire, folders, folderHTML, inFolder, wordsOf, wordMatHTML, setUnit, folderOf:id => { const b = byId(id), f = b && b.folder ? fo(b.folder) : null; return f ? Object.assign({ k:b.folder }, f) : null; }, unitKey, sessionsOf, units:UNITS, writing, showWriting, started:(id, code) => { const d = read(id, code); return !!(d.t && !d.a.done && (d.p > 0 || Object.keys(d.a).length)); } };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();

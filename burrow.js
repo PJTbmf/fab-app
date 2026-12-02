@@ -239,7 +239,7 @@
     else if(k === 'explore'){ try{ FabExplore.open('screen-me', id); }catch(e){} }
     else if(k === 'art'){ try{ FabArt.open('screen-me', id, 3); }catch(e){} }
     else if(k === 'writing'){ try{ FabBooklets.showWriting(id, code, 'screen-me'); }catch(e){} }
-    else if(k === 'lesson'){ try{ const d = FabBooklets.read(id, code); FabBooklets.open(id, d.a && d.a.done ? 1 : Math.max(1, (d.p || 0) + 1), { code, back:'screen-me' }); }catch(e){} }
+    else if(k === 'lesson'){ try{ const d = FabBooklets.read(id, code); if(d.a && d.a.done && FabBooklets.showWork(id, code, 'screen-me')) return; FabBooklets.open(id, Math.max(1, (d.p || 0) + 1), { code, back:'screen-me' }); }catch(e){} }
     else if(k === 'dance'){ window.fabCodeFrom = 'screen-me'; showScreen('screen-code');
       document.getElementById('codeFrame').src = 'code.html?embed=1&back=app&learner=' + encodeURIComponent(code) + '&project=dance&play=' + encodeURIComponent(id); }
     else if(k === 'studio'){ window.fabWorldOpen = 'studio'; showScreen('screen-world'); }
@@ -298,9 +298,12 @@
     const pr = arr(b.praise).slice(-3).reverse();
     const praiseHTML = pr.length ? `<div class="me-card bw-shelf bw-praise" id="bwPraise"><h3 class="bw-h">${ic('star', '⭐')} Well done from your teacher</h3><ul>${pr.map(x => `<li>${h(x.t)}</li>`).join('')}</ul></div>` : '';
     /* 1 Dec: comments and rewards the teacher gave in Work (through FabStore). The assessment is never shown here. */
-    let fb = []; try{ fb = window.FabStore ? FabStore.forChild(code).slice(0, 4) : []; }catch(e){}
+    let fbAll = []; try{ fbAll = window.FabStore ? FabStore.forChild(code) : []; }catch(e){} const fb = fbAll.slice(0, 4);
+    /* every sticker the child has been given, gathered up (2 Dec) */
+    const bag = {}; fbAll.forEach(x => (x.rewards || []).forEach(r => { bag[r] = (bag[r] || 0) + 1; }));
+    const bagHTML = Object.keys(bag).length ? `<p class="bw-bag"><b>My stickers</b> ${Object.keys(bag).map(r => `<span>${h(r)}${bag[r] > 1 ? '<small>×' + bag[r] + '</small>' : ''}</span>`).join('')}</p>` : '';
     const fbName = it => { const m = /^bk:(.+)$/.exec(it), b0 = m && window.FabBooklets ? FabBooklets.byId(m[1]) : null; return b0 ? (b0.short || b0.t) : 'Your work'; };
-    const fbHTML = fb.length ? `<div class="me-card bw-shelf bw-praise" id="bwFeedback"><h3 class="bw-h">${ic('star', '⭐')} From my teacher</h3><ul class="bw-fb">${fb.map(x => `<li><b>${h(fbName(x.item))}</b>${x.seen ? '' : ' <i class="bw-new">New</i>'}${x.rewards.length ? `<span class="bw-rw" aria-label="Rewards">${x.rewards.map(h).join(' ')}</span>` : ''}${x.comment ? `<span>${h(x.comment)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
+    const fbHTML = fb.length ? `<div class="me-card bw-shelf bw-praise" id="bwFeedback"><h3 class="bw-h">${ic('star', '⭐')} From my teacher</h3><ul class="bw-fb">${fb.map(x => `<li><b>${h(fbName(x.item))}</b>${x.seen ? '' : ' <i class="bw-new">New</i>'}${x.rewards.length ? `<span class="bw-rw" aria-label="Rewards">${x.rewards.map(h).join(' ')}</span>` : ''}${x.comment ? `<span>${h(x.comment)} <button type="button" class="btn small soft bw-say" data-bwsay="${h(x.comment)}" aria-label="Listen to what my teacher said">🔊</button></span>` : ''}</li>`).join('')}</ul>${bagHTML}</div>` : '';
     if(fb.some(x => !x.seen)) setTimeout(() => { try{ FabStore.seen(code); }catch(e){} }, 4000);
     const soon = comingUp(code), soonHTML = soon.length ? `<div class="bw-soon" id="bwSoon"><b>Coming up</b><ul>${soon.map(x => { const a = actOf(x.a); return `<li>${h(extraTitle(x).replace(/^EYFS:\s*/, ''))}<small> · from ${h(dayName(x.d))}</small></li>`; }).join('')}</ul></div>` : '';
     return `${praiseHTML}${fbHTML}<div class="me-card bw-shelf" id="bwToday"><h3>📌 My tasks</h3>${say}${rows || xrows ? `<ol class="bw-list">${rows}${xrows}</ol>` : ''}${soonHTML}</div>
@@ -445,6 +448,7 @@
 .bw-sub{margin:14px 0 2px}.bw-xrow{border:2px dashed #e6d8b8}
 .bw-ideas{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:.95rem}
 .bw-xic{display:grid;place-items:center;width:52px;height:52px;flex:none;background:#FFD483;border:2.5px solid #2B1A12;border-radius:12px;font-size:1.6rem}.bw-xic svg{width:38px;height:38px}
+.bw-bag{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bw-bag span{font-size:1.7rem;background:#fff;border:2px solid #2B1A12;border-radius:12px;padding:2px 8px}.bw-bag small{font-size:.8rem;margin-left:2px}
 .bw-soon{margin-top:10px;background:#FFF6E6;border:2px dashed #E3C9A0;border-radius:12px;padding:8px 12px;text-align:left}.bw-soon ul{margin:4px 0 0;padding-left:1.2em}.bw-soon small{opacity:.75}
 .bw-folder{margin:8px 0;border:2px solid #E3C9A0;border-radius:14px;background:#FFFDF6;padding:6px 10px}.bw-folder summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:4px 0}.bw-folder small{font-weight:400;opacity:.7}
 .bw-fb{list-style:none;padding:0!important}.bw-fb li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border:2px solid #2B1A12;border-radius:12px;padding:8px 12px;margin:6px 0!important}.bw-fb li>span{font-weight:400;flex-basis:100%}.bw-fb .bw-rw{font-size:1.6rem;flex-basis:auto}.bw-new{font-style:normal;background:#E84432;color:#fff;border-radius:999px;padding:0 8px;font-size:.8rem}

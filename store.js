@@ -15,13 +15,15 @@
   const write = v => { try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} };
   const clean = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, n);
   /* one record: { comment, rewards:[…], assess:'wt'|'wa'|'gd'|'', t, seen } */
-  function get(code, item){ const D = read(); return Object.assign({ comment:'', rewards:[], assess:'', t:0, seen:0 }, D[code] && D[code][item] || {}); }
+  function get(code, item){ const D = read(); return Object.assign({ comment:'', rewards:[], assess:'', t:0, seen:0, looked:0 }, D[code] && D[code][item] || {}); }
   function set(code, item, patch){
     if(!CODE.test(code) || !item) return null; const D = read(), r = get(code, item);
     if(patch.comment != null) r.comment = clean(patch.comment, 400);
     if(patch.rewards != null) r.rewards = [].concat(patch.rewards).filter(x => REWARDS.includes(x)).slice(0, 6);
     if(patch.assess != null) r.assess = ASSESS[patch.assess] ? patch.assess : '';
     if(patch.comment != null || patch.rewards != null) r.seen = 0;
+    /* the teacher has looked at this work: any comment, assessment or reward counts, or the Looked at tick */
+    if(patch.looked === false) r.looked = 0; else r.looked = Date.now();
     r.t = Date.now(); (D[code] = D[code] || {})[item] = r; write(D); return r;
   }
   /* what the child may see: comments and rewards only, never the assessment */
