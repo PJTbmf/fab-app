@@ -205,14 +205,25 @@
   /* Fab wears what he wears in Fab Fox World: the kit stack (the plain fox, then each worn layer by z), read from the world's save on this device.
      code/fab.png is the plain fox cropped to the kit's fox box, so the stack is drawn with that box where fab.png would go. */
   const KITW = { spr:null, box:null, ids:'' };
+  /* Fab's fur colour from My stuff (round 56), as in the world: orange fur moves to the new colour; white, ink and the rainbow badge stay. */
+  const FURK = { golden:[40,1,.06], chocolate:[22,.7,-.16], arctic:[210,.1,.3], midnight:[222,.55,-.08], berry:[336,.9,.02], lilac:[268,.6,.1], mint:[158,.62,.04] };
+  function furBase(im, f, m){ const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, w, h), a = d.data, sx = w / m.canvas.width, sy = h / m.canvas.height;
+    const hsl = (r, gg, b) => { r /= 255; gg /= 255; b /= 255; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2; let H = 0, S = 0; if(mx !== mn){ const dd = mx - mn; S = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn); H = mx === r ? (gg - b) / dd + (gg < b ? 6 : 0) : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4; H /= 6; } return [H, S, l]; };
+    const rgb = (H, S, l) => { if(!S){ const v = Math.round(l * 255); return [v, v, v]; } const q = l < .5 ? l * (1 + S) : l + S - l * S, p = 2 * l - q, t = x => { x = (x % 1 + 1) % 1; return x < 1/6 ? p + (q - p) * 6 * x : x < .5 ? q : x < 2/3 ? p + (q - p) * (2/3 - x) * 6 : p; }; return [Math.round(t(H + 1/3) * 255), Math.round(t(H) * 255), Math.round(t(H - 1/3) * 255)]; };
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = (y * w + x) * 4; if(a[i + 3] < 8) continue; const X = x / sx, Y = y / sy;
+      if(Y <= 929 && Y >= 857 && X >= 472 && X <= 582 && (Y >= 912 || (X - 527) ** 2 + (Y - 912) ** 2 < 3025)) continue;
+      const [H, S, l] = hsl(a[i], a[i + 1], a[i + 2]); if(S < .32 || H > 52 / 360 || l < .12 || l > .94) continue;
+      const o = rgb(f[0] / 360 + (H - 25 / 360) * .5, Math.min(1, S * f[1]), Math.max(0, Math.min(1, l + f[2] * (1 - Math.abs(l - .5))))); a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2]; }
+    g.putImageData(d, 0, 0); return c; }
   (async () => { try{
-    const S = JSON.parse(localStorage.getItem('fabworld-v2-' + (who || 'local')) || 'null'), k = S && S.kit, wear = k && k.wear; if(!wear || !Object.keys(wear).length) return;
+    const S = JSON.parse(localStorage.getItem('fabworld-v2-' + (who || 'local')) || 'null'), k = S && S.kit, wear = (k && k.wear) || {}, fur = FURK[S && S.wear && S.wear.fur] ? S.wear.fur : ''; if(!Object.keys(wear).length && !fur) return;
     const m = await fetch('shop/manifest.json').then(r => r.json()), by = {}; m.items.forEach(it => { by[it.id] = it; });
-    const list = Object.keys(wear).map(sl => { const it = by[wear[sl]]; return it && it.slot === sl && k.own && k.own[it.id] ? it : null; }).filter(Boolean).sort((a, b) => a.z - b.z); if(!list.length) return;
+    const list = Object.keys(wear).map(sl => { const it = by[wear[sl]]; return it && it.slot === sl && ((k.own && k.own[it.id]) || it.price === 0) ? it : null; }).filter(Boolean).sort((a, b) => a.z - b.z); if(!list.length && !fur) return;
     const load = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'shop/' + src; });
     const ims = await Promise.all([m.base].concat(list.map(it => it.layer)).map(load));
     const c = document.createElement('canvas'); c.width = Math.round(m.canvas.width / 2); c.height = Math.round(m.canvas.height / 2); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-    ims.forEach(im => g.drawImage(im, 0, 0, c.width, c.height));
+    ims.forEach((im, i) => g.drawImage(i === 0 && fur ? furBase(im, FURK[fur], m) : im, 0, 0, c.width, c.height));
     KITW.spr = c; KITW.m = m; KITW.ids = list.map(it => it.id).join(); need = true; if(root.dataset.view === 'home') homeArt();
   }catch(e){} })();
   /* "My build": a build from Dad's Workshop, carried across with "Code with Fox Blocks" (the world keeps it under fabcode-build-<code>).
