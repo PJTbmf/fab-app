@@ -1099,7 +1099,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const map = await fr.evaluate(() => { const box = document.querySelector('.mapbox.v2'), ps = [...box.querySelectorAll('.mp')], f = getComputedStyle(ps[0].querySelector('.plq')), r = box.getBoundingClientRect();
       const lb = box.querySelector('.mphere b').getBoundingClientRect(), over = [...box.querySelectorAll('.plq')].some(q => { const o = q.getBoundingClientRect(); return !(o.right < lb.left || o.left > lb.right || o.bottom < lb.top || o.top > lb.bottom); });
       return { n:ps.length, den:ps.some(b => b.textContent === 'Fab’s den'), two:ps.some(b => b.querySelector('.plq br')), italic:f.fontStyle, px:parseFloat(f.fontSize), here:!!box.querySelector('.mphere canvas'), over, pins:box.querySelectorAll('.pin').length, wide:r.width / innerWidth, fits:r.bottom <= innerHeight + 1, tiny:box.classList.contains('tiny') }; });
-    assert(map.n === 16 && map.den && map.two && map.italic === 'italic' && map.px >= 13 && map.here && !map.over && map.pins === 0 && map.wide > .6 && map.fits && !map.tiny, 'the map: ' + JSON.stringify(map));
+    assert(map.n === 17 && map.den && map.two && map.italic === 'italic' && map.px >= 13 && map.here && !map.over && map.pins === 0 && map.wide > .6 && map.fits && !map.tiny, 'the map: ' + JSON.stringify(map));
     await fr.evaluate(() => { WORLD.S().go = 'pop'; document.querySelector('.mp[data-id="shed"]').click(); });
     await fr.waitForFunction(() => { const s = WORLD.scene(); return !!s && s.cls !== 'sc-map'; }, null, { timeout:12000 });
     await fr.evaluate(() => { try{ WORLD.closeScene(true); }catch(e){} });
@@ -1727,7 +1727,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       try{ localStorage.removeItem(C.key); }catch(e){} S.missions = 0;
       return out; });
     const j = JSON.stringify(r);
-    assert(/^The STEM Den\|1\|\d+\|16$/.test(r.place) && +r.place.split('|')[2] < 450 && r.art === '440x380', 'the STEM Den is a sixteenth place on Rainbow Hill, close to Dad’s Workshop, with its own drawing: ' + j);
+    assert(/^The STEM Den\|1\|\d+\|17$/.test(r.place) && +r.place.split('|')[2] < 450 && r.art === '440x380', 'the STEM Den is a sixteenth place on Rainbow Hill, close to Dad’s Workshop, with its own drawing: ' + j);
     assert(r.map === 'The STEM Den|true|true|true|true|true' && r.there, 'it is on the map under Dad’s Workshop with its building drawn in, and tapping it takes Fab there: ' + j);
     assert(r.title === 'The STEM Den' && r.stem === 'Fox Blocks: to the bramble bush:true:true|Fox Blocks: Fab’s dance:true:true|Fox Blocks: score a goal:true:true|Build it in 3D:true:true', 'the STEM Den offers the three Fox Blocks projects and the way to Dad’s Workshop, with drawn icons: ' + j);
     assert(r.shop === 'Dad’s Workshop|Design and build,Draw it in 3D,Fox Blocks,Tower drop' && r.cards === 'true|true|true|true', 'Dad’s Workshop has four benches as flat cards that fill the screen: ' + j);
@@ -2092,7 +2092,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       S.spk = keep; try{ localStorage.removeItem('fabsanct-v1-' + code); }catch(e){} save(); setTop(); return out; });
     assert(r.tile && r.src && r.label === 'Back to Fab Fox World', 'Fox’s Den has a Fab’s Sanctuary tile that opens it in the world: ' + JSON.stringify(r));
     assert(r.basket === 30 && r.moved === 10 && r.after === 'true||false', 'the 10 berries moved into the sanctuary leave Fab’s basket and the thank-you berry arrives when it closes: ' + JSON.stringify(r));
-    assert(r.mis === 'sanct:1/1:den:true sanctweek:1/7:den:true sanctsave:0/1:den:true', 'three sanctuary missions read the sanctuary’s save and have drawn icons: ' + r.mis);
+    assert(r.mis === 'sanct:1/1:sanct:true sanctweek:1/7:sanct:true sanctsave:0/1:sanct:true', 'three sanctuary missions read the sanctuary’s save and have drawn icons: ' + r.mis);
     await page.evaluate(() => showScreen('screen-hub'));
   });
 
@@ -3301,7 +3301,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       moveHome('explore'); el.querySelector('[data-mvgo="balance"]').click(); await wait(60); out.balance = ART.mv.cards.length + '|' + /holding on/.test(ART.mv.cards.join(' '));
       out.sizes = Math.min(...[...el.querySelectorAll('.mvacts button, [data-mv]')].filter(x => x.offsetParent).map(x => x.getBoundingClientRect().height));
       return out; });
-    assert(m.ask === 'Would you like to sit or move for this one?|sit,move,watch|true' && m.discover === 'puz,says,beat,cross,fingers,trace,letters,numbers' && /^8\|true\|2\|say,did,still,rest,back$/.test(m.sitSays) && m.rest, 'the first question is sit, move or watch; sitting gives only seated moves; a rest is always there: ' + JSON.stringify(m));
+    assert(m.ask === 'Would you like to sit or move for this one?|sit,move,watch|true' && m.discover === 'puz,says,beat,cross,fingers,trace,letters,capitals,numbers' && /^8\|true\|2\|say,did,still,rest,back$/.test(m.sitSays) && m.rest, 'the first question is sit, move or watch; sitting gives only seated moves; a rest is always there: ' + JSON.stringify(m));
     assert(m.gentleOn === 'true|true' && m.noJump && m.anyJump && /^true\|say,prev,next,rest,back\|1$/.test(m.board) && m.watch === '👀 I watched|true' && m.trace, 'gentle moves leave out jumping; the board has Back and Next; watching is a real choice; tracing completes: ' + JSON.stringify(m));
     assert(m.explore === 'hunt,animals,dance,balance,breathe' && m.hunt === 'true|true' && /^Dance!/.test(m.dance) && m.balance === '5|true' && m.sizes >= 44, 'Explore moves: a moving hunt, animal moves, dance and freeze, balance; buttons at least 44 px: ' + JSON.stringify(m));
     await ctx.close();
@@ -3335,7 +3335,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       moveHome('explore'); el.querySelector('[data-mvgo="balance"]').click(); for(let i = 0; i < 5; i++){ el.querySelector('[data-mv="did"]').click(); await wait(460); } out.calm = !!el.querySelector('.mvdone .mvcalm');
       return out; });
     const back = await c.evaluate(() => { const x = FabBurrow.read('test-954').extras; const L = FabImpact.read('test-954').filter(e => e.k === 'move'); return x.map(e => e.a + ':' + (e.dn ? 'done' : '')).join() + '|' + L.map(e => e.v + '/' + e.q).join(); });
-    assert(a.acts === 'says,beat,cross,animals,dance,balance,breathe,fingers,trace,letters,numbers,hunt' && a.tile && a.open === 'screen-world' && s.ask === 'true|says' && s.run === 'says' && s.done === 'true|true', 'a movement task opens after the sit, move or watch question and runs; sitting has no calm-finish card: ' + JSON.stringify([a, s]));
+    assert(a.acts === 'says,beat,cross,animals,dance,balance,breathe,fingers,trace,letters,capitals,numbers,hunt' && a.tile && a.open === 'screen-world' && s.ask === 'true|says' && s.run === 'says' && s.done === 'true|true', 'a movement task opens after the sit, move or watch question and runs; sitting has no calm-finish card: ' + JSON.stringify([a, s]));
     assert(/^move:says:done,move:letters:done\|.*says\/sit/.test(back) && /letters\/sit/.test(back), 'finishing ticks the task off and logs the move (with sitting) in the soft impact log: ' + back);
     assert(s.read === '1|true' && s.sets === '26|10|26|26' && /^the letter c\|4$/.test(s.l1) && s.fam === 'the letter r' && s.traced && /^the number 4\|true$/.test(s.num) && s.inside, 'letters in four families and numbers 0 to 9 fit the paper and can be traced: ' + JSON.stringify(s));
     assert(s.explore === 'hunt,animals,dance,balance,breathe' && s.breathe === 'true|true' && s.calm, 'calm breathing, and a slow breath to finish after moving: ' + JSON.stringify(s));
@@ -3362,6 +3362,48 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const brd = await fr.evaluate(async () => { const el = WORLD.scene().el; el.querySelector('[data-way="move"]').click(); await new Promise(r => setTimeout(r, 100)); el.querySelector('[data-mvgo="says"]').click(); await new Promise(r => setTimeout(r, 100)); return !!el.querySelector('.mvboard') + '|' + [...el.querySelectorAll('.mvacts [data-mv]')].map(b => b.dataset.mv).join(); });
     assert(t.gentle && /&gentle=1/.test(t.link) && /^true\|true$/.test(t.today) && t.starters === 'I used … different yellows.|My flowers look … because …' && t.tile && /^(studioboard)?\|screen-teach$/.test(t.open) && /^true\|say,prev,next,rest,back$/.test(brd), 'gentle class links, Today cards show moves, Level 3 artist statements for Van Gogh, and the board opens from the Teachers’ area: ' + JSON.stringify([t, brd]));
     const src = fs.readFileSync(path.join(ROOT, 'teacher.js'), 'utf8'); assert(/\['move', 'A move break'\]/.test(src), 'Plan a week can include a move break in Connect');
+    await ctx.close();
+  });
+  await test('Round 55: Fab’s Sanctuary as a place to walk into, ticks on label and sort pages, capital letters, gentle moves in Set a task, Featured Artists on the board, and the W A S D hint', async () => {
+    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:860 });
+    c.on('pageerror', e => errors.push('round 55: ' + e.message));
+    await c.goto(base + '/index.html?learner=test-955&class=1&quiet=1'); await c.waitForFunction(() => window.FabBooklets && window.FabBurrow); await c.waitForTimeout(300);
+    /* ticks on a label page and a sort page, after "Check my answers" */
+    const t = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      const L = FabBooklets.every().find(b => b.pages.some(p => p.kind === 'label')), i = L.pages.findIndex(p => p.kind === 'label'), pg = L.pages[i];
+      FabBooklets.open(L.id, i + 1, { code:'test-955', back:'screen-me' }); await wait(300); document.querySelectorAll('.bk-seg').forEach(x => x.hidden = false);
+      out.before = !!document.querySelector('[data-bkcheck]') && document.querySelector('[data-bkcheck]').disabled && !document.querySelector('.bk-tick');
+      pg.pins.forEach((pn, n) => { const s = document.querySelector('.bk-lslot[data-bklsel="' + n + '"]'); if(!s.classList.contains('on')) s.click(); const w = n === 1 ? pg.pins[2].a : n === 2 ? pg.pins[1].a : pn.a; document.querySelector('[data-bklw="' + w + '"]').click(); });
+      await wait(60); document.querySelector('[data-bkcheck]').click(); await wait(100);
+      out.label = document.querySelectorAll('.bk-lslot .bk-tick').length + '|' + document.querySelectorAll('.bk-lslot .bk-look').length + '|' + /have another look/.test(document.querySelector('.bk-checkmsg').textContent) + '|' + !/✗|❌|wrong/i.test(document.querySelector('.bk-label').textContent);
+      const S = FabBooklets.every().find(b => b.pages.some(p => p.kind === 'sort' && p.items.some(it => it.a != null))), j = S.pages.findIndex(p => p.kind === 'sort' && p.items.some(it => it.a != null)), sp = S.pages[j];
+      FabBooklets.open(S.id, j + 1, { code:'test-955', back:'screen-me' }); await wait(300); document.querySelectorAll('.bk-seg').forEach(x => x.hidden = false);
+      sp.items.forEach((it, n) => { if(it.a == null) return; const v = [].concat(it.a)[0]; const b = document.querySelector('.bk-bin[data-k="o' + j + '.' + n + '"][data-v="' + v + '"]'); if(b) b.click(); document.querySelectorAll('.bk-seg').forEach(x => x.hidden = false); });
+      await wait(60); document.querySelector('[data-bkcheck]').click(); await wait(100); document.querySelectorAll('.bk-seg').forEach(x => x.hidden = false);
+      out.sort = document.querySelectorAll('.bk-scard .bk-tick').length + '|' + sp.items.filter(it => it.a != null).length + '|' + /All right/.test(document.querySelector('.bk-checkmsg').textContent);
+      return out; });
+    assert(t.before && /^4\|2\|true\|true$/.test(t.label) && /^(\d+)\|\1\|true$/.test(t.sort), 'label and sort pages show ticks after Check my answers, and a gentle look-again, never a cross: ' + JSON.stringify(t));
+    /* gentle moves in Set a task, and the capitals task */
+    const g = await c.evaluate(() => ({ cap:!!FabBurrow.act('move:capitals'), link:FabBurrow.linkFor('test-955', [], [], { cls:true, gentle:true, extras:[{ a:'move:says', t:'', n:'', th:'', d:'' }] }), src:document.documentElement.innerHTML.length }));
+    assert(g.cap && /&gentle=1&burrow=/.test(g.link), 'a task link can carry gentle moves, and capital letters can be set: ' + g.link.slice(0, 120));
+    await c.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} });
+    const fr = await (await c.$('.game-frame[data-game="world"]')).contentFrame(); await fr.waitForFunction(() => !!window.WORLD && typeof PLACES !== 'undefined'); await c.waitForTimeout(400);
+    const w = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; try{ WORLD.closeScene(true); }catch(e){}
+      const p = PLACES.find(x => x.id === 'sanct'); out.place = !!p && p.z + '|' + p.n + '|' + (PCELL.sanct && /sanctuary\.png$/.test(PCELL.sanct[2].src)) + '|' + PCELL.sanct[2].naturalWidth;
+      out.missions = MISSIONS.filter(m => /^sanct/.test(m.id)).map(m => m.go).join() + '|' + !MISSIONS.some(m => /in Fox’s Den/.test(m.n));
+      doAct(p, p.act[0]); await wait(300); out.open = !!(WORLD.scene() && WORLD.scene().el.querySelector('iframe[src*="sanctuary.html"]')); try{ WORLD.closeScene(true); }catch(e){} await wait(200);
+      out.tip = document.getElementById('tip').textContent;
+      mStudio('discover'); await wait(300); MMFS.way = 'sit'; moveHome('discover'); out.cards = !!document.querySelector('[data-mvgo="capitals"]'); document.querySelector('[data-mvgo="capitals"]').click(); await wait(200);
+      out.caps = MV_SETS.capitals.length + '|' + ART.trace.name + '|' + Object.keys(MV_CAP).every(ch => { mvTrace('capitals', Object.keys(MV_CAP).indexOf(ch)); return ART.trace.pts.every(q => q[0] > 0 && q[0] < 1200 && q[1] > 0 && q[1] < 760); });
+      ART.trace.pts.forEach(q => ART.trace.mark(q[0], q[1])); await wait(50); out.traced = /You traced capital Z/.test(document.querySelector('.mvtrace .mfb').textContent);
+      mStudio('make'); await wait(300); artBuild(KITS.kahlo, 1); await wait(300); const el = WORLD.scene().el; el.querySelector('[data-mx="board"]').click(); await wait(200);
+      out.board = !!el.querySelector('.mxboard canvas') + '|' + [...el.querySelectorAll('[data-mxb]')].map(b => b.dataset.mxb).join();
+      el.querySelector('[data-mxb="with"]').click(); await wait(60); el.querySelector('[data-mxb="next"]').click(); el.querySelector('[data-mxb="next"]').click(); await wait(200); out.boardItems = ART.mx.items.length;
+      el.querySelector('[data-mxb="close"]').click(); await wait(60); out.closed = !el.querySelector('.mxboard') && !ART.mx.board();
+      return out; });
+    assert(/^0\|Fab’s Sanctuary\|true\|440$/.test(w.place) && w.missions === 'sanct,sanct,sanct|true' && w.open, 'Fab’s Sanctuary is a place on the map in Fab Meadow that children walk into, and its missions send them there: ' + JSON.stringify(w));
+    assert(/W A S D/.test(w.tip) && w.cards && /^26\|capital A\|true$/.test(w.caps) && w.traced, 'the W A S D hint on a laptop, and capital letters A to Z to trace: ' + JSON.stringify(w));
+    assert(/^true\|show0,show1,show2,with,next,close$/.test(w.board) && w.boardItems === 2 && w.closed, 'Featured Artists on the board: Fab shows you, build it together one piece at a time, then close: ' + JSON.stringify(w));
     await ctx.close();
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
