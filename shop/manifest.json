@@ -70,6 +70,11 @@
       "what": "Moustaches"
     },
     {
+      "slot": "tube",
+      "z": 8.5,
+      "what": "A feeding tube (an NG tube) with stickers on the cheek. Its own slot, so it can be worn with everything else. Free, and never worn unless a child chooses it"
+    },
+    {
       "slot": "eyes",
       "z": 9,
       "what": "Glasses and eye wear"
@@ -655,6 +660,19 @@
       "cannot_wear_with": [
         "satchel"
       ]
+    },
+    {
+      "number": 47,
+      "id": "ng-tube",
+      "name": "NG tube",
+      "category": "Glasses and face",
+      "slot": "tube",
+      "z": 8.5,
+      "price": 0,
+      "layer": "layers/47-ng-tube.png",
+      "icon": "icons/47-ng-tube.png",
+      "preview": "worn-previews/47-ng-tube.webp",
+      "cannot_wear_with": []
     }
   ]
 }
