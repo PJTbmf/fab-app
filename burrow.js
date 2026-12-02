@@ -64,6 +64,7 @@
     { id:'move:fingers', n:'Busy fingers: finger moves', ic:'', e:'✋', big:1 },
     { id:'move:trace', n:'Busy fingers: trace shapes', ic:'', e:'✏️', big:1 },
     { id:'move:letters', n:'Busy fingers: trace letters', ic:'', e:'🔤', big:1 },
+    { id:'move:capitals', n:'Busy fingers: trace capital letters', ic:'', e:'🔠', big:1 },
     { id:'move:numbers', n:'Busy fingers: trace numbers', ic:'', e:'🔢', big:1 },
     { id:'move:hunt', n:'Explore: a noticing hunt', ic:'', e:'🔎', big:1 },
     /* the Art Gallery's rooms (artists.js loads first): one per artist or style */
@@ -354,7 +355,7 @@
     const k = clean(opt.praise, 60); if(k) o.k = [[k]];
     if(opt.merge || k) o.m = 1;
     if(opt.week) o.w = 1;
-    return location.origin + location.pathname + '?learner=' + encodeURIComponent(code) + (opt.cls ? '&class=1&quiet=1' : '') + (opt.home ? '&home=burrow' : '') + (opt.little ? '&little=1' : '') + '&burrow=' + enc(o);
+    return location.origin + location.pathname + '?learner=' + encodeURIComponent(code) + (opt.cls ? '&class=1&quiet=1' : '') + (opt.home ? '&home=burrow' : '') + (opt.little ? '&little=1' : '') + (opt.gentle ? '&gentle=1' : '') + '&burrow=' + enc(o);
   }
   function staffHTML(){
     const P = pathPacks();

@@ -138,6 +138,7 @@
     /* a booklet a teacher added is not on the app's site, so it travels after the # in each child's link */
     const tail = T.kind === 'b' && p.lib && p.lib.mine ? FabBooklets.hashFor(p.lib.id) : '';
     if(usualStage(clsName()) === 'eyfs') opt.little = true;   /* Early Years classes get the picture-led Today */
+    if(T.gentle) opt.gentle = true;   /* round 55: gentle moves only (no jumping or floor moves); the link never says why */
     T.links = codes.map(c => ({ c, l:B().linkFor(c, rows, [], opt) + tail }));
     const K = KINDS.find(x => x.k === T.kind), log = arr(ls.json(LK, [])); log.unshift({ t:Date.now(), c:clsName(), w:whatName().slice(0, 90), l:T.kind === 'k' ? '' : T.label, n:codes.length, d:T.kind === 'k' ? today() : d, e, k:K ? K.n.replace(/^An? /, '') : '', sub:p ? [].concat(p.sub || '').filter(Boolean).join(', ') : '' }); ls.set(LK, log.slice(0, 60));
     return '';
@@ -517,6 +518,7 @@
         ${T.kind !== 'k' ? `<label><span>Half term or theme (optional)</span><input type="text" id="tcLabel" maxlength="30" list="tcLabels" value="${h(T.label)}" placeholder="Autumn 1"></label>
         <label><span>Shows from</span><input type="date" id="tcDay" value="${h(T.day || today())}"></label>
         <label><span>Until (optional)</span><input type="date" id="tcEnd" value="${h(T.end || '')}"></label>
+        <label class="tc-check"><input type="checkbox" id="tcGentle" ${T.gentle ? 'checked' : ''}> Gentle moves only (no jumping or floor moves). The link never says why</label>
         <label class="bw-note"><span>Note for the children (optional)</span><input type="text" id="tcNote" maxlength="80" value="${h(T.note)}"></label>` : ''}</div>
         <datalist id="tcLabels">${TERMS.concat(B() ? Object.keys(B().themes) : []).map(t => `<option value="${h(t)}">`).join('')}</datalist>
         ${ideas0 ? `<div class="tc-ideas0"><span>Ideas for ${h(T.label)}:</span>${ideas0.map((x, k) => `<button type="button" class="btn small soft" data-tcidea="${k}">${h(x[1])}</button>`).join('')}</div>` : ''}
@@ -710,6 +712,7 @@
     on('#tcLabel', 'input', e => { T.label = e.target.value.slice(0, 30); stale(); });
     on('#tcDay', 'change', e => { T.day = e.target.value; stale(); });
     on('#tcEnd', 'change', e => { T.end = e.target.value; stale(); });
+    on('#tcGentle', 'change', e => { T.gentle = e.target.checked; stale(); });
     on('#tcNote', 'input', e => { T.note = e.target.value.slice(0, 80); stale(); });
     on('#tcMake', 'click', () => { const err = makeLinks(); if(err){ T.links = []; T.msg = err; snd('gentle'); } else { T.msg = (T.links.length === 1 ? '1 link is ready.' : T.links.length + ' links are ready, one per child.') + ' Each holds the task and your words, and nothing else.'; snd('ding'); } redraw(); });
     on('#tcCopyAll', 'click', e => { const t = T.links.map(x => x.c + '\t' + x.l).join('\n'); try{ navigator.clipboard.writeText(t); e.target.textContent = 'Copied ✓'; }catch(err){ e.target.textContent = 'Copy each link below'; } });

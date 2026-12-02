@@ -829,7 +829,8 @@
 .bk-lgrid{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}@media (max-width:760px){.bk-lgrid{grid-template-columns:1fr}}
 .bk-lpic{position:relative;background:#FFF6E6;border:2px solid #2B1A12;border-radius:14px;padding:6px}.bk-lpic svg{display:block;width:100%;height:auto}
 .bk-pin{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;border:3px solid #2B1A12;background:#F3BB17;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer}
-.bk-pin.set{background:#DDF0CF}.bk-pin.on{outline:4px solid #E84432;outline-offset:2px}
+.bk-pin.set{background:#DDF0CF}
+.bk-tick{font-style:normal;margin-left:auto;color:#3B7A2A;font-weight:900;font-size:1.3rem}.bk-look{font-style:normal;margin-left:auto;font-size:1.1rem}.bk-scard b .bk-tick,.bk-scard b .bk-look{margin-left:6px}.bk-checkrow{margin:10px 0 0;text-align:center}.bk-checkmsg{font-weight:700}.bk-pin.on{outline:4px solid #E84432;outline-offset:2px}
 .bk-lslots{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.bk-lslot{display:flex;gap:10px;align-items:center;width:100%;font:inherit;font-size:1.1rem;border:2px solid #2B1A12;border-radius:12px;background:#fff;padding:6px 10px;cursor:pointer;text-align:left}
 .bk-lslot b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F3BB17;border:2px solid #2B1A12}.bk-lslot.on{outline:4px solid #E84432}
 .bk-chip.used{opacity:.55;text-decoration:line-through}
@@ -924,17 +925,29 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
   }
   /* label: tap a number, then its word */
   function labelSel(p, i){ const v = S.lsel[i]; if(v != null) return v; const n = p.pins.findIndex((x, m) => !S.A['l' + i + '.' + m]); return n < 0 ? 0 : n; }
+  /* ticks on label and sort pages (Patrick, 2 Dec: "yes children can see ticks"). After "Check my answers", a right answer gets a
+     green tick and the others a gentle "have another look", never a cross. Not shown in the carpet view. */
+  const okAns = (v, a) => !!v && [].concat(a).some(x => norm(x) === norm(v));
+  const checked = i => S.A['ck' + i] === '1' && !S.carpet;
+  const markOf = (i, v, a) => !checked(i) || a == null || !v ? '' : okAns(v, a) ? '<i class="bk-tick" aria-label="Right">✓</i>' : '<i class="bk-look" aria-label="Have another look">🔍</i>';
+  function checkHTML(i, filled, total, right, any){
+    if(S.carpet || !any) return '';
+    if(!checked(i)) return `<p class="bk-checkrow"><button type="button" class="btn small leaf" data-bkcheck="${i}" ${filled ? '' : 'disabled'}>✔ Check my answers</button>${filled ? '' : '<span class="bk-soft"> Fill them all in first.</span>'}</p>`;
+    return `<p class="bk-checkrow bk-checkmsg" aria-live="polite">${right === total ? '⭐ All right! Brilliant.' : `${right} of ${total} right. Lovely work: have another look at the ones with 🔍.`}</p>`;
+  }
   function labelHTML(p, i){
     const sel = labelSel(p, i), used = p.pins.map((x, n) => S.A['l' + i + '.' + n] || '');
+    const total = p.pins.length, right = p.pins.filter((pn, n) => okAns(used[n], pn.a)).length;
     return `<div class="bk-card bk-label bk-seg">${mt(p)}<div class="bk-lgrid"><div class="bk-lpic">${picOf(p.img, p.pic)}${p.pins.map((pn, n) => `<button type="button" class="bk-pin ${sel === n ? 'on' : ''} ${used[n] ? 'set' : ''}" style="left:${pn.x}%;top:${pn.y}%" data-bklsel="${n}" aria-label="Label ${n + 1}${used[n] ? ': ' + h(used[n]) : ''}">${n + 1}</button>`).join('')}</div>
       <div><div class="bk-chips bank bk-lbank" role="group" aria-label="Word bank"><b>Word bank</b>${p.bank.map(w => `<button type="button" class="bk-chip ${used.includes(w) ? 'used' : ''}" data-bklw="${h(w)}">${h(w)}</button>`).join('')}</div>
-      <ol class="bk-lslots">${p.pins.map((pn, n) => `<li><button type="button" class="bk-lslot ${sel === n ? 'on' : ''}" data-bklsel="${n}" aria-pressed="${sel === n}"><b>${n + 1}</b><span>${used[n] ? h(used[n]) : '…'}</span></button></li>`).join('')}</ol>
-      <p class="bk-soft">Tap a number, then tap its word. Tap a number again to change it.</p></div></div></div>`;
+      <ol class="bk-lslots">${p.pins.map((pn, n) => `<li><button type="button" class="bk-lslot ${sel === n ? 'on' : ''}" data-bklsel="${n}" aria-pressed="${sel === n}"><b>${n + 1}</b><span>${used[n] ? h(used[n]) : '…'}</span>${markOf(i, used[n], pn.a)}</button></li>`).join('')}</ol>
+      <p class="bk-soft">Tap a number, then tap its word. Tap a number again to change it.</p>${checkHTML(i, used.every(Boolean), total, right, true)}</div></div></div>`;
   }
   /* sort: each card goes in one group */
   function sortHTML(p, i){
+    const marked = p.items.filter(it => it.a != null), vals = p.items.map((it, n) => S.A['o' + i + '.' + n] || ''), right = p.items.filter((it, n) => it.a != null && okAns(vals[n], it.a)).length;
     return `<div class="bk-card bk-sort bk-seg">${mt(p)}<div class="bk-sgrid">${p.items.map((it, n) => { const k = 'o' + i + '.' + n;
-      return `<div class="bk-scard"><div class="bk-spic">${picOf(it.img, it.pic)}</div><b>${h(it.t)}</b><div class="bk-sbins">${p.bins.map((b, m) => { const on = S.A[k] === b; return `<button type="button" class="bk-opt bk-bin b${m} ${on ? 'on' : ''}" data-k="${k}" data-v="${h(b)}" aria-pressed="${on}">${h(b)}</button>`; }).join('')}</div></div>`; }).join('')}</div></div>
+      return `<div class="bk-scard"><div class="bk-spic">${picOf(it.img, it.pic)}</div><b>${h(it.t)}${markOf(i, vals[n], it.a)}</b><div class="bk-sbins">${p.bins.map((b, m) => { const on = S.A[k] === b; return `<button type="button" class="bk-opt bk-bin b${m} ${on ? 'on' : ''}" data-k="${k}" data-v="${h(b)}" aria-pressed="${on}">${h(b)}</button>`; }).join('')}</div></div>`; }).join('')}</div>${checkHTML(i, p.items.every((it, n) => it.a == null || vals[n]), marked.length, right, marked.length > 0)}</div>
       ${p.note ? `<div class="bk-card bk-fact bk-seg">${sayBtn(p.note)}<p>${h(p.note)}</p></div>` : ''}`;
   }
   /* draw: canvases first, then the child chooses Mild, Spicy or Hot */
@@ -1075,6 +1088,7 @@ body.bk-printing *{visibility:hidden!important}body.bk-printing .bk-print-on,bod
     box.querySelectorAll('[data-bkpart]').forEach(b => b.addEventListener('click', () => { S.part = Number(b.dataset.bkpart); snd('tick'); sayStop(); render(); try{ window.scrollTo(0, 0); }catch(e){} }));
     box.querySelectorAll('[data-bkone]').forEach(b => b.addEventListener('click', () => { ls.set('fab-bk-one', !oneOn()); S.part = 0; snd('tick'); render(); }));
     box.querySelectorAll('[data-bktext]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.size = (t.size + 1) % 3; ls.set('fab-bk-text', t); snd('tick'); render(); }));
+    box.querySelectorAll('[data-bkcheck]').forEach(b => b.addEventListener('click', () => { S.A['ck' + b.dataset.bkcheck] = '1'; save(); snd('ding'); render(); }));
     box.querySelectorAll('[data-bkmove]').forEach(b => b.addEventListener('click', () => { snd('tick'); moveBreak(); }));
     box.querySelectorAll('[data-bkeasy]').forEach(b => b.addEventListener('click', () => { const t = txt(); t.easy = !t.easy; ls.set('fab-bk-text', t); snd('tick'); render(); }));
     box.querySelectorAll('[data-bkwork]').forEach(b => b.addEventListener('click', () => { showWork(S.b.id, S.code, S.back); }));
