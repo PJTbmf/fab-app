@@ -67,7 +67,7 @@
   const lowToday = () => { try{ const e = JSON.parse(localStorage.getItem('fab-energy-' + ME) || 'null'); return !!e && e.d === dayNow() && e.v === 'low'; }catch(e){ return false; } };
   const helpHost = () => { let w = window; for(let i = 0; i < 5 && w; i++){ try{ if(typeof w.fabHelp === 'function') return w; }catch(e){} if(w === w.parent) break; w = w.parent; } return null; };
   const fresh = () => ({ v:1, level:2, box:20, jar:0, goal:null, shared:0, day:0, homes:{}, names:{}, extras:{}, price:3, tries:[], last:null,
-    week:{ inn:0, out:0, n:0 }, thanks:{ d:'', n:0 }, visitors:0, helped:0, moved:0, goalsMet:0, started:false, cele:{} });
+    week:{ inn:0, out:0, n:0 }, thanks:{ d:'', n:0 }, care:{ d:'', done:{} }, cared:0, visitors:0, helped:0, moved:0, goalsMet:0, started:false, cele:{} });
   let S = fresh();
   try{ const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if(j && j.v === 1){ S = Object.assign(fresh(), j); S.week = Object.assign(fresh().week, j.week || {}); S.thanks = Object.assign(fresh().thanks, j.thanks || {}); } }catch(e){}
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -184,6 +184,7 @@
   const EMPTY = () => P(blob(0, 8, 104, 68, 21), '#E6D3A4', 4, ' stroke-dasharray="14 12"') + R(-6, -12, 12, 62, 3, DARKWOOD) +
     P('M-74 -58H74L70 -6H-70Z', PAPER) + T(0, -38, 22, 'A home for') + T(0, -14, 22, 'an animal') + C(0, 44, 15, GOLD, 3.6) + P('M0 36v16M-8 44h16', 'none', 3.6);
   const SPOT = label => P(blob(0, 0, 100, 60, 23), '#E6D3A4', 4, ' stroke-dasharray="14 12"') + R(-5, -6, 10, 46, 3, DARKWOOD) + P('M-86 -48H86L82 -6H-82Z', PAPER) + T(0, -20, 21, label);
+  const MINI = label => P(blob(0, 6, 62, 30, 25), '#E6D3A4', 3.4, ' stroke-dasharray="10 9"') + R(-4, -10, 8, 34, 3, DARKWOOD, 3.4) + P('M-66 -40H66L63 -10H-63Z', PAPER, 3.4) + T(0, -19, 15, label);
   const CAFE = () => P(blob(0, 4, 112, 66, 31), '#EBD39A') + R(-90, -54, 150, 70, 6, CREAM) + R(-70, -36, 40, 30, 4, GLASS, 3.4) + R(-14, -40, 30, 56, 3, WOOD, 3.4) + R(28, -36, 26, 26, 4, GLASS, 3.4) +
     P('M-100 -54H70L64 -84H-94Z', ORANGE) + P('M-77 -54L-73 -84M-52 -54L-50 -84M-27 -54L-27 -84M-2 -54L-4 -84M23 -54L19 -84M48 -54L42 -84', 'none', 9, ` stroke="${CREAM}"`) + P('M-100 -54H70L64 -84H-94Z', 'none') +
     P('M-100 -54q12 12 24 0q12 12 24 0q12 12 24 0q12 12 24 0q12 12 24 0q12 12 24 0q12 12 22 0', 'none', 4) + R(-46, -110, 74, 26, 5, GOLD, 3.6) + T(-9, -90, 20, 'Café') +
@@ -217,10 +218,10 @@
     s += clump(hs, HEDGE);
     /* the paths: one up from the gate, one across, two short ones to the lower homes */
     const segs = [[[600, 860], [606, 720], [596, 600], [604, 440], [600, 300]], [[86, 300], [300, 292], [600, 302], [900, 294], [1114, 300]],
-      [[600, 488], [520, 484], [436, 490]], [[600, 488], [690, 492], [764, 486]]], W = [84, 74, 54, 54], ds = segs.map(p => smooth(p, false));
+      [[600, 488], [520, 484], [436, 490]], [[600, 488], [690, 492], [764, 486]], [[296, 668], [380, 640], [462, 606], [600, 598], [738, 606], [820, 640], [904, 668]]], W = [84, 74, 54, 54, 54], ds = segs.map(p => smooth(p, false));
     s += ds.map((d, i) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${W[i] + 2 * SW}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') +
       ds.map((d, i) => `<path d="${d}" fill="none" stroke="${SAND}" stroke-width="${W[i]}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-    [[580, 680], [622, 560], [585, 400], [300, 306], [880, 290], [1040, 304], [180, 296], [700, 300], [510, 488], [700, 494]].forEach((p, i) => { s += E(p[0], p[1], 7 + (i % 3) * 2, 5, STONE, 2.4); });
+    [[622, 560], [585, 400], [300, 306], [880, 290], [1040, 304], [180, 296], [700, 300], [510, 488], [700, 494], [420, 626], [790, 624]].forEach((p, i) => { s += E(p[0], p[1], 7 + (i % 3) * 2, 5, STONE, 2.4); });
     /* trees at the sides */
     s += g(70, 520, TREE(1, 2)) + g(1135, 520, TREE(.95, 3)) + g(40, 820, TREE(1.1, 4)) + g(1165, 830, TREE(1.05, 6));
     /* bunting (a want) */
@@ -228,16 +229,16 @@
       const cols = [ORANGE, GOLD, GLASS, GRASS, PINK]; let k = 0;
       for(let i = 0; i < 4; i++){ const a = pts[i], b = pts[i + 1]; for(let t = .08; t < 1; t += .17){ const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * 10; s += `<g class="flag">${P(`M${f1(x - 12)} ${f1(y)}L${f1(x + 12)} ${f1(y)}L${f1(x)} ${f1(y + 26)}Z`, cols[k++ % 5], 3)}</g>`; } } }
     /* the homes */
-    PLOTS.forEach(p => { const h = homeAt(p.id); s += g(p.x, p.y, h ? HOME[h.k]() : EMPTY(), ` data-plot="${p.id}"`); });
+    PLOTS.forEach(p => { const h = homeAt(p.id); s += g(p.x, p.y, h ? HOME[h.k]() : EMPTY(), ` data-plot="${p.id}"`) + (h && caredAll(h.k) ? g(p.x + 96, p.y - 60, P('M0 14C-12 6-16 0-16-6a7 7 0 0 1 16-3 7 7 0 0 1 16 3c0 6-4 12-16 20z', ORANGE, 3.4), ' class="sn-cared"') : ''); });
     /* the café and the gift stall, or the spots waiting for them */
     s += g(250, 690, S.extras.cafe ? CAFE() : SPOT('Café spot')) + g(950, 690, S.extras.stall ? STALL() : SPOT('Gift stall spot'));
-    if(S.extras.flowers) s += g(478, 632, FLOWERS(41)) + g(724, 632, FLOWERS(43));
-    if(S.extras.bench) s += g(702, 418, BENCH());
+    s += S.extras.flowers ? g(492, 546, `<g transform="scale(.8)">${FLOWERS(41)}</g>`) + g(708, 546, `<g transform="scale(.8)">${FLOWERS(43)}</g>`) : g(500, 548, MINI('Flower bed spot'));
+    s += S.extras.bench ? g(702, 418, BENCH()) : g(702, 424, MINI('Bench spot'));
     /* the fence and the gate, with the hut where visitors pay */
     const fence = (x0, x1) => { let f = R(x0, 772, x1 - x0, 10, 3, WOOD, 3.6) + R(x0, 794, x1 - x0, 10, 3, WOOD, 3.6); for(let x = x0 + 14; x < x1; x += 44) f += R(x - 6, 760, 12, 62, 3, DARKWOOD, 3.6); return f; };
     s += fence(-10, 532) + fence(668, 1210);
     s += R(412, 712, 104, 86, 6, WOOD) + P('M402 714L464 674L526 714Z', ORANGE) + R(426, 728, 76, 34, 4, CREAM, 3.4) + P('M440 752h48l-5 9h-38z', WOOD, 3) + berryDot(454, 746, 6.5) + berryDot(468, 746, 6.5) + berryDot(461, 737, 6.5) + R(428, 772, 72, 20, 3, GOLD, 3) + T(464, 788, 15, 'Pay here');
-    s += '<g id="snVis"></g>';
+    s += '<g id="snVis"></g><g id="snFab" aria-hidden="true"></g>';
     s += R(534, 700, 22, 122, 4, STONE) + R(644, 700, 22, 122, 4, STONE) + P('M526 704C560 672 640 672 674 704', 'none', 14) + P('M526 704C560 672 640 672 674 704', 'none', 7, ` stroke="${WOOD}"`) +
       R(500, 642, 200, 46, 8, GOLD) + T(600, 673, 22, 'Fab’s Sanctuary');
     s += '<g id="snPop"></g>';
@@ -300,16 +301,110 @@
       `<span class="sn-chip" title="Savings jar">${svg('jar')}<small>Savings</small> ${S.jar}${goal ? ' of ' + goal.cost : ''}</span>`;
     $('snMoney').setAttribute('aria-label', 'Money box ' + bry(S.box) + '. Savings jar ' + bry(S.jar) + (goal ? ' of ' + goal.cost + ' for the ' + goal.n.toLowerCase() : '') + '.');
   }
+  /* ---------- Fab walks the paths (2 Dec 2026, Patrick: "more like Fab Fox World"). Tap a place and Fab walks there along the paths, then it opens.
+     Arrow keys walk him from place to place, and Enter opens where he stands. He comes in through the gate and wears what he wears in Fab Fox World. ---------- */
+  const NODE = { gate:[600, 774], low:[600, 600], mid:[600, 488], top:[600, 300], e:[442, 490], f:[758, 488], a:[170, 300], b:[450, 298], c:[750, 298], d:[1030, 300],
+    cl:[462, 606], cafe:[378, 644], cr:[738, 606], stall:[822, 644], flw:[548, 560], bn:[650, 432] };
+  const EDGES = [['gate', 'low'], ['low', 'mid'], ['mid', 'top'], ['mid', 'e'], ['mid', 'f'], ['top', 'b'], ['b', 'a'], ['top', 'c'], ['c', 'd'], ['low', 'cl'], ['cl', 'cafe'],
+    ['low', 'cr'], ['cr', 'stall'], ['low', 'flw'], ['mid', 'flw'], ['mid', 'bn'], ['top', 'bn']];
+  const NB = {}; Object.keys(NODE).forEach(k => { NB[k] = []; }); EDGES.forEach(([a, b]) => { NB[a].push(b); NB[b].push(a); });
+  const far = (a, b) => Math.hypot(NODE[a][0] - NODE[b][0], NODE[a][1] - NODE[b][1]);
+  /* the shortest way along the paths, as a list of places from a to b */
+  function route(a, b){
+    if(!NODE[a] || !NODE[b]) return null; const dist = { [a]:0 }, prev = {}, todo = new Set(Object.keys(NODE));
+    while(todo.size){ let u = null; todo.forEach(k => { if(dist[k] != null && (u == null || dist[k] < dist[u])) u = k; }); if(u == null || u === b) break; todo.delete(u);
+      NB[u].forEach(v => { const d = dist[u] + far(u, v); if(dist[v] == null || d < dist[v]){ dist[v] = d; prev[v] = u; } }); }
+    if(dist[b] == null) return null; const r = [b]; while(r[0] !== a) r.unshift(prev[r[0]]); return r;
+  }
+  const routePts = (a, b) => (route(a, b) || [a]).map(k => NODE[k].slice());
+  /* every place Fab can walk to: where its button sits on the picture, what it is called, and what happens when he gets there */
+  function places(){
+    const L = {};
+    PLOTS.forEach(p => { const h = homeAt(p.id), nm = h && nameOf(h.k);
+      L[p.id] = { node:p.id, x:p.x, y:p.y + 4, w:236, h:168, label:h ? h.n + (nm ? ': ' + nm + ' the ' + h.a + ' lives here' : '') : 'A home for an animal: build here',
+        go:h ? 'Look after ' + (nm || 'the ' + h.a) : 'Build a home here', act:() => h ? careSheet(h, p) : buildSheet('homes', p.id) }; });
+    L.cafe = { node:'cafe', x:250, y:686, w:220, h:140, label:S.extras.cafe ? 'The café' : 'The café spot: build the café', go:S.extras.cafe ? 'Visit the café' : 'Build the café',
+      act:() => S.extras.cafe ? say('fab', 'The café is busy. One visitor in every two buys a drink, so it brings in more berries every day.') : buildSheet('make') };
+    L.stall = { node:'stall', x:950, y:686, w:220, h:140, label:S.extras.stall ? 'The gift stall' : 'The gift stall spot: build the gift stall', go:S.extras.stall ? 'Visit the gift stall' : 'Build the gift stall',
+      act:() => S.extras.stall ? say('fab', 'The gift stall sells badges. One visitor in every three buys one.') : buildSheet('make') };
+    L.flw = { node:'flw', x:500, y:540, w:150, h:80, label:S.extras.flowers ? 'The flower beds' : 'The flower bed spot: plant flowers', go:S.extras.flowers ? 'Smell the flowers' : 'Plant flowers here',
+      act:() => S.extras.flowers ? say('fab', 'Mmm, the flowers smell lovely. Visitors like them too: they bring one more visitor a day.') : buildSheet('make') };
+    L.bn = { node:'bn', x:702, y:416, w:140, h:84, label:S.extras.bench ? 'The bench' : 'The bench spot: put a bench here', go:S.extras.bench ? 'Sit on the bench' : 'Put a bench here',
+      act:() => S.extras.bench ? say('fab', 'Fab sits on the bench for a moment and watches the animals. A lovely spot for a rest.') : buildSheet('make') };
+    L.gate = { node:'gate', x:600, y:735, w:150, h:150, label:'The gate: open for the day', go:'Open for the day', act:() => { if(!DAY) startDay(); } };
+    return L;
+  }
+  const placeAt = node => { const L = places(); return Object.keys(L).map(k => L[k]).find(pl => pl.node === node) || null; };
+
+  const FAB = { x:600, y:868, at:'gate', face:1, raf:0, walk:null, pic:{ href:'code/fab.png', x:-42.8, y:-120, w:85.6, h:120 } };
+  function drawFab(){ const el = $('snFab'); if(!el) return; const p = FAB.pic;
+    el.innerHTML = `<ellipse cx="0" cy="0" rx="28" ry="7" fill="rgba(43,26,18,.2)"/><g class="sn-fabin"><image href="${esc(p.href)}" x="${f1(p.x)}" y="${f1(p.y)}" width="${f1(p.w)}" height="${f1(p.h)}"/></g>`; placeFab(0); }
+  function placeFab(bob){ const el = $('snFab'); if(!el) return; el.setAttribute('transform', `translate(${f1(FAB.x)} ${f1(FAB.y)})`);
+    const b = el.querySelector('.sn-fabin'); if(b) b.setAttribute('transform', `translate(0 ${f1(-(bob || 0))}) scale(${FAB.face} 1)`); }
+  /* walk Fab to a place along the paths, then do "then" */
+  function fabGo(node, then){
+    if(!NODE[node]) return false; chip(null);
+    const from = FAB.walk ? FAB.walk.next : FAB.at, r = route(from, node); if(!r) return false;
+    cancelAnimationFrame(FAB.raf); FAB.walk = null;
+    const pts = [[FAB.x, FAB.y]].concat(r.map(k => NODE[k])), L = [0]; for(let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const end = L[L.length - 1], arrive = () => { FAB.walk = null; FAB.at = node; FAB.x = NODE[node][0]; FAB.y = NODE[node][1]; placeFab(0); if(then) then(); };
+    if(REDUCED || end < 2){ arrive(); return true; }
+    const t0 = performance.now(), sp = 360; let lastStep = 0; FAB.walk = { next:r[0], to:node };
+    const tick = now => { const d = Math.min(end, (now - t0) / 1000 * sp); let i = 1; while(i < L.length - 1 && L[i] < d) i++;
+      const a = pts[i - 1], b = pts[i], k = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); FAB.x = a[0] + (b[0] - a[0]) * k; FAB.y = a[1] + (b[1] - a[1]) * k; FAB.walk.next = r[i - 1];
+      if(Math.abs(b[0] - a[0]) > 4) FAB.face = b[0] < a[0] ? -1 : 1;
+      placeFab(Math.abs(Math.sin(d / 18)) * 7); if(d - lastStep > 60){ lastStep = d; SFX.step(); }
+      if(d < end) FAB.raf = requestAnimationFrame(tick); else arrive(); };
+    FAB.raf = requestAnimationFrame(tick); return true;
+  }
+  /* tap a place: Fab walks there, then it opens */
+  function goPlace(id){ const pl = places()[id]; if(!pl) return; fabGo(pl.node, () => pl.act()); }
+  /* the arrow keys: one path at a time, then a button over Fab says what he can do there */
+  function fabStep(dx, dy){
+    const from = FAB.walk ? FAB.walk.next : FAB.at; let best = null, bs = .5;
+    NB[from].forEach(n => { const a = NODE[from], b = NODE[n], vx = b[0] - a[0], vy = b[1] - a[1], c = (vx * dx + vy * dy) / (Math.hypot(vx, vy) || 1); if(c > bs){ bs = c; best = n; } });
+    if(!best){ SFX.soft(); return false; }
+    fabGo(best, () => { const pl = placeAt(best); chip(pl); live(pl ? 'Fab is at ' + pl.label.replace(/:.*/, '').replace(/^A /, 'a ').replace(/^The /, 'the ') + '. Press Enter to ' + pl.go.charAt(0).toLowerCase() + pl.go.slice(1) + '.' : 'Fab is on the path.'); });
+    return true;
+  }
+  function chip(pl){ const old = $('snGo'); if(old) old.remove(); if(!pl) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'snGo'; b.className = 'sn-b gold sn-go'; b.innerHTML = '<span>' + esc(pl.go) + '</span>';
+    b.style.left = (FAB.x / 12) + '%'; b.style.top = ((FAB.y - 148) / 8.2) + '%'; b.onclick = () => { chip(null); pl.act(); }; $('snHot').appendChild(b); }
+  document.addEventListener('keydown', e => {
+    if(!$('snSheet').hidden || e.altKey || e.ctrlKey || e.metaKey) return; const t = e.target, inPark = t === document.body || t === document || (t && t.closest && t.closest('#snPark'));
+    if(!inPark) return;
+    const dir = { ArrowUp:[0, -1], ArrowDown:[0, 1], ArrowLeft:[-1, 0], ArrowRight:[1, 0] }[e.key];
+    if(dir){ e.preventDefault(); fabStep(dir[0], dir[1]); return; }
+    if((e.key === 'Enter' || e.key === ' ') && (t === document.body || t === document) && $('snGo')){ e.preventDefault(); $('snGo').click(); }
+  });
+  /* Fab in his kit: the plain fox, then each worn layer by z, read from Fab Fox World's save on this device (as Fox Blocks does) */
+  const FURK = { golden:[40, 1, .06], chocolate:[22, .7, -.16], arctic:[210, .1, .3], midnight:[222, .55, -.08], berry:[336, .9, .02], lilac:[268, .6, .1], mint:[158, .62, .04] };
+  function furBase(im, f, m){ const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const gg = c.getContext('2d'); gg.drawImage(im, 0, 0);
+    const d = gg.getImageData(0, 0, w, h), a = d.data, sx = w / m.canvas.width, sy = h / m.canvas.height;
+    const hsl = (r, g2, b) => { r /= 255; g2 /= 255; b /= 255; const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2; let H = 0, Sa = 0; if(mx !== mn){ const dd = mx - mn; Sa = l > .5 ? dd / (2 - mx - mn) : dd / (mx + mn); H = mx === r ? (g2 - b) / dd + (g2 < b ? 6 : 0) : mx === g2 ? (b - r) / dd + 2 : (r - g2) / dd + 4; H /= 6; } return [H, Sa, l]; };
+    const rgb = (H, Sa, l) => { if(!Sa){ const v = Math.round(l * 255); return [v, v, v]; } const q = l < .5 ? l * (1 + Sa) : l + Sa - l * Sa, p = 2 * l - q, t = x => { x = (x % 1 + 1) % 1; return x < 1/6 ? p + (q - p) * 6 * x : x < .5 ? q : x < 2/3 ? p + (q - p) * (2/3 - x) * 6 : p; }; return [Math.round(t(H + 1/3) * 255), Math.round(t(H) * 255), Math.round(t(H - 1/3) * 255)]; };
+    for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const i = (y * w + x) * 4; if(a[i + 3] < 8) continue; const X = x / sx, Y = y / sy;
+      if(Y <= 929 && Y >= 857 && X >= 472 && X <= 582 && (Y >= 912 || (X - 527) ** 2 + (Y - 912) ** 2 < 3025)) continue;
+      const [H, Sa, l] = hsl(a[i], a[i + 1], a[i + 2]); if(Sa < .32 || H > 52 / 360 || l < .12 || l > .94) continue;
+      const o = rgb(f[0] / 360 + (H - 25 / 360) * .5, Math.min(1, Sa * f[1]), Math.max(0, Math.min(1, l + f[2] * (1 - Math.abs(l - .5))))); a[i] = o[0]; a[i + 1] = o[1]; a[i + 2] = o[2]; }
+    gg.putImageData(d, 0, 0); return c; }
+  (async () => { try{
+    const W = world(), k = W.kit, wear = (k && k.wear) || {}, fur = FURK[W.wear && W.wear.fur] ? W.wear.fur : ''; if(!Object.keys(wear).length && !fur) return;
+    const m = await fetch('shop/manifest.json').then(r => r.json()), by = {}; m.items.forEach(it => { by[it.id] = it; });
+    const list = Object.keys(wear).map(sl => { const it = by[wear[sl]]; return it && it.slot === sl && ((k.own && k.own[it.id]) || it.price === 0) ? it : null; }).filter(Boolean).sort((a, b) => a.z - b.z); if(!list.length && !fur) return;
+    const load = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'shop/' + src; });
+    const ims = await Promise.all([m.base].concat(list.map(it => it.layer)).map(load));
+    const c = document.createElement('canvas'); c.width = Math.round(m.canvas.width / 4); c.height = Math.round(m.canvas.height / 4); const gg = c.getContext('2d'); gg.imageSmoothingQuality = 'high';
+    ims.forEach((im, i) => gg.drawImage(i === 0 && fur ? furBase(im, FURK[fur], m) : im, 0, 0, c.width, c.height));
+    const kk = 120 / (m.fox_box_in_canvas.bottom - m.fox_box_in_canvas.top);
+    FAB.pic = { href:c.toDataURL('image/png'), x:-m.feet_anchor.x * kk, y:-m.feet_anchor.y * kk, w:m.canvas.width * kk, h:m.canvas.height * kk, kit:list.map(it => it.id).join() || 'fur' }; drawFab();
+  }catch(e){} })();
+
   function paintScene(){
-    $('snSvg').innerHTML = sceneSVG();
-    const hot = $('snHot'); hot.innerHTML = '';
-    const spot = (x, y, w, h, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', label);
-      b.style.left = ((x - w / 2) / 12) + '%'; b.style.top = ((y - h / 2) / 8.2) + '%'; b.style.width = (w / 12) + '%'; b.style.height = (h / 8.2) + '%'; b.onclick = fn; hot.appendChild(b); };
-    PLOTS.forEach(p => { const h = homeAt(p.id);
-      spot(p.x, p.y + 4, 236, 168, h ? h.n + (nameOf(h.k) ? ': ' + nameOf(h.k) + ' the ' + h.a + ' lives here' : '') : 'A home for an animal: build here', () => h ? meet(h, p) : buildSheet('homes', p.id)); });
-    spot(250, 686, 220, 140, S.extras.cafe ? 'The café' : 'The café spot: build the café', () => S.extras.cafe ? say('fab', 'The café is busy. One visitor in every two buys a drink, so it brings in more berries every day.') : buildSheet('make'));
-    spot(950, 686, 220, 140, S.extras.stall ? 'The gift stall' : 'The gift stall spot: build the gift stall', () => S.extras.stall ? say('fab', 'The gift stall sells badges. One visitor in every three buys one.') : buildSheet('make'));
-    spot(600, 735, 150, 150, 'The gate: open for the day', () => { if(!DAY) startDay(); });
+    $('snSvg').innerHTML = sceneSVG(); drawFab();
+    const hot = $('snHot'); hot.innerHTML = ''; const L = places();
+    Object.keys(L).forEach(id => { const pl = L[id], b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', pl.label); b.dataset.place = id;
+      b.style.left = ((pl.x - pl.w / 2) / 12) + '%'; b.style.top = ((pl.y - pl.h / 2) / 8.2) + '%'; b.style.width = (pl.w / 12) + '%'; b.style.height = (pl.h / 8.2) + '%'; b.onclick = () => goPlace(id); hot.appendChild(b); });
   }
   /* tap a home: say hello to the animal */
   function meet(h, p){
@@ -318,6 +413,46 @@
     const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back' };
     if(!DAY) side('home', `<b>${esc(nm)}</b> ${lines[h.k]}. Happy and safe. ${esc(h.fact)}`);
     else live(nm + ' ' + lines[h.k] + '.');
+  }
+
+  /* ---------- looking after an animal: walk up to its home (2 Dec 2026). The animals are always fed and safe; this is a kind extra, never a chore.
+     Three small jobs each, once a day, and "Do it all for me". No berries for it, so it never becomes a grind. Animal care wording is a draft for a teacher to check. ---------- */
+  const CARE = {
+    hedgehog:[['food', 'Put out a dish of hedgehog food'], ['water', 'Fill the shallow water dish'], ['bed', 'Tuck dry leaves into the house']],
+    rabbit:[['food', 'Give hay and some fresh greens'], ['water', 'Fill up the water bottle'], ['bed', 'Hide a treat to dig for']],
+    owl:[['food', 'Put food on the feeding post'], ['water', 'Fill the bird bath'], ['bed', 'Check the box is dry and cosy']],
+    duck:[['food', 'Scatter some duck pellets'], ['water', 'Top up the pond'], ['bed', 'Fresh straw in the duck house']],
+    tortoise:[['food', 'Give leafy greens and flowers'], ['water', 'Fill the shallow water dish'], ['bed', 'Make a warm, sunny spot']],
+    otter:[['food', 'Give some fish'], ['water', 'Clear leaves from the pond'], ['bed', 'Check the slide is splashy']],
+  };
+  const careToday = () => { const d = todayStr(); if(!S.care || S.care.d !== d) S.care = { d, done:{} }; return S.care.done; };
+  const careOf = k => (careToday()[k] || []);
+  const caredAll = k => !!CARE[k] && careOf(k).length >= CARE[k].length;
+  function hearts(p){ const pop = $('snPop'); if(!pop || REDUCED) return; const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.innerHTML = [-34, 0, 34].map((x, i) => g(p.x + 30 + x, p.y - 30 - (i % 2) * 18, `<g class="sn-heart" style="animation-delay:${i * .12}s">${P('M0 12C-10 5-13 0-13-5a6 6 0 0 1 13-2.5 6 6 0 0 1 13 2.5c0 5-3 10-13 17z', ORANGE, 3)}</g>`)).join('');
+    pop.appendChild(el); setTimeout(() => el.remove(), 1500); }
+  let CARING = null;
+  function careSheet(h, p, again){
+    if(!again){ SFX.pop(); const el = $('snSvg').querySelector(`[data-plot="${p.id}"] .an`); if(el){ el.classList.remove('hop'); void el.getBBox(); el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 700); } }
+    CARING = { h, p }; const nm = nameOf(h.k), who = nm || 'the ' + h.a, done = careOf(h.k), jobs = CARE[h.k], all = done.length >= jobs.length, next = jobs.find(j => !done.includes(j[0]));
+    const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back' };
+    let h2 = `<div class="sn-cardtop"><h2 id="snCardTitle">Look after ${esc(who)}</h2><button type="button" class="sn-b" data-a="close"${all ? ' data-first' : ''}>${svg('back')}<span>Close</span></button></div>
+      <div class="sn-item">${thumb(h.k)}<div class="in"><p><b>${esc(nm || 'The ' + h.a)}</b> ${lines[h.k]}. ${esc(h.fact)}</p>
+      <p class="sn-note">The animals here are always fed and safe. Looking after them yourself is a kind extra.</p>
+      <div class="sn-acts sn-care">${jobs.map(j => { const ok = done.includes(j[0]); return `<button type="button" class="sn-b wide${ok ? ' done' : ''}" data-care="${j[0]}"${ok ? ' aria-disabled="true"' : ''}${next && next[0] === j[0] ? ' data-first' : ''}>${svg(ok ? 'tick' : j[0] === 'food' ? 'basket' : j[0] === 'water' ? 'jar' : 'heart')}<span>${esc(j[1])}${ok ? ' · done' : ''}</span></button>`; }).join('')}
+      ${all ? '' : `<button type="button" class="sn-b wide ${lowToday() ? 'gold' : 'leaf'}" data-careall="1">${svg('rounds')}<span>Do it all for me</span></button>`}</div>
+      ${all ? `<p><b>${esc(nm || 'The ' + h.a)} is happy and cosy.</b> Come back tomorrow and look after them again, if you like.</p>` : ''}</div></div>`;
+    if(CARING.cheer) h2 += sayHTML('elder', CARING.cheer);
+    openSheet(h2, true); CARING.cheer = '';
+  }
+  function careDo(job, byChild){
+    const c = CARING; if(!c) return false; const k = c.h.k, done = careToday()[k] = careOf(k).slice(), jobs = CARE[k];
+    const todo = job === 'all' ? jobs.map(j => j[0]).filter(j => !done.includes(j)) : (done.includes(job) || !jobs.some(j => j[0] === job) ? [] : [job]);
+    if(!todo.length) return false; todo.forEach(j => done.push(j)); S.cared = (S.cared || 0) + todo.length; save(); SFX.coin(); hearts(c.p);
+    const allNow = done.length >= jobs.length; if(allNow){ paintScene(); SFX.build(); }
+    const nm = nameOf(k) || 'the ' + c.h.a;
+    c.cheer = allNow && byChild ? celebrate([['care1', true, `You looked after ${esc(nm)} all by yourself. Kind and careful: just what a sanctuary needs.`]]) : '';
+    careSheet(c.h, c.p, true); live(allNow ? nm + ' is happy and cosy.' : 'Done. ' + (jobs.length - done.length) + ' more to do, if you like.'); return true;
   }
 
   /* ---------- talking: one friend at a time ---------- */
@@ -525,15 +660,18 @@
     const v = $('snVis'); if(v && !keep) v.innerHTML = ''; const p = $('snPop'); if(p) p.innerHTML = ''; }
   function walkIn(n, done){
     stopWalk(); const vis = $('snVis'), pop = $('snPop'); if(!vis){ done(); return; }
-    const plots = PLOTS.filter(p => S.homes[p.id]); const targets = plots.length ? plots : [{ x:420, y:165 }, { x:780, y:165 }];
+    const plots = PLOTS.filter(p => S.homes[p.id]); const targets = plots.length ? plots : [PLOTS[1], PLOTS[2]];
     const list = []; const gap = REDUCED ? 0 : Math.max(.22, Math.min(.5, 3.2 / n));
     const XS = [-50, 50, -10, 90, -90, 30, -60, 70];
     for(let i = 0; i < n; i++){ const t = targets[i % targets.length], j = Math.floor(i / targets.length) % 8, low = t.y > 400, y = (low ? 506 : 318) + (j % 2) * 12;
       const x = low ? (t.x < 600 ? 470 + j * 15 : 730 - j * 15) : t.x + XS[j];
-      const way = [[600, 870], [600, 752], [600, low ? 500 : 314], [x, y]];
+      /* in through the gate, along the paths to an animal, then (some of them) on to the café or the gift stall */
+      let way = [[600, 870]].concat(routePts('gate', t.id)).concat([[x, y]]);
+      const shop = S.extras.cafe && i % 2 === 0 ? 'cafe' : S.extras.stall && i % 3 === 1 ? 'stall' : '';
+      if(shop) way = way.concat(routePts(t.id, shop)).concat([[NODE[shop][0] + (shop === 'cafe' ? -24 - j * 9 : 24 + j * 9), NODE[shop][1] + 14 + (j % 2) * 10]]);
       const el = document.createElementNS('http://www.w3.org/2000/svg', 'g'), inner = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       inner.setAttribute('transform', `scale(${x > 600 ? -1.35 : 1.35} 1.35)`); inner.innerHTML = VIS[i % 3](SCARF[i % 5]); el.appendChild(inner); vis.appendChild(el); list.push({ el, way, t0:i * gap, paid:false }); }
-    const speed = 330, start = performance.now();
+    const speed = 400, start = performance.now();
     const segLen = w => { let L = [0]; for(let i = 1; i < w.length; i++) L.push(L[i - 1] + Math.hypot(w[i][0] - w[i - 1][0], w[i][1] - w[i - 1][1])); return L; };
     list.forEach(v => { v.L = segLen(v.way); });
     const popAt = (x, y, txt) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'g'); t.innerHTML = `<text x="${x}" y="${y}" font-size="30" text-anchor="middle" font-family="Aleo,Georgia,serif" font-weight="700" font-style="italic" fill="${INK}" stroke="${CREAM}" stroke-width="6" paint-order="stroke">${esc(txt)}</text>`; pop.appendChild(t); t._t = performance.now(); };
@@ -585,7 +723,7 @@
   /* ---------- building ---------- */
   let SHEET = null;
   function openSheet(html, small){ const s = $('snSheet'), c = $('snCard'); c.className = 'sn-card' + (small ? ' small' : ''); c.innerHTML = html; s.hidden = false; wire(c); setTimeout(() => { const f = c.querySelector('[data-first]') || c.querySelector('button'); f && f.focus(); }, 30); }
-  function closeSheet(){ $('snSheet').hidden = true; $('snCard').innerHTML = ''; SHEET = null; }
+  function closeSheet(){ $('snSheet').hidden = true; $('snCard').innerHTML = ''; SHEET = null; CARING = null; }
   function afford(cost){
     const b = S.box, ok = b >= cost;
     if(S.level === 1) return `<p class="sum">You have ${bry(b)}. It costs ${cost}. ${ok ? '<b>You have enough!</b>' : 'Not yet: keep saving.'}</p>`;
@@ -632,7 +770,7 @@
     if(!el || REDUCED){ ask(); return; }
     SFX.arrive(); el.style.opacity = '0';
     const vis = $('snVis'), walker = document.createElementNS('http://www.w3.org/2000/svg', 'g'); walker.innerHTML = `<g transform="scale(.8)">${ANIMAL[h.a]()}</g>`; vis.appendChild(walker);
-    const way = [[600, 860], [600, p.y > 400 ? 488 : 300], [p.x, p.y > 400 ? 488 : 300], [p.x + 40, p.y + 40]], L = [0]; for(let i = 1; i < way.length; i++) L.push(L[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+    const way = [[600, 860]].concat(routePts('gate', p.id)).concat([[p.x + 40, p.y + 40]]), L = [0]; for(let i = 1; i < way.length; i++) L.push(L[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
     const t0 = performance.now(), sp = 420;
     const tick = now => { const d = (now - t0) / 1000 * sp, end = L[L.length - 1], dd = Math.min(d, end); let i = 1; while(i < L.length - 1 && L[i] < dd) i++;
       const a = way[i - 1], b = way[i], k = (dd - L[i - 1]) / ((L[i] - L[i - 1]) || 1); walker.setAttribute('transform', `translate(${f1(a[0] + (b[0] - a[0]) * k)} ${f1(a[1] + (b[1] - a[1]) * k + Math.abs(Math.sin(d / 16)) * -6)})`);
@@ -673,6 +811,8 @@
     el.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = b.dataset.goal; save(); SFX.pop(); const it = thing(S.goal); closeSheet(); paintMoney();
       if(DAY && DAY.step === 'jars') side(); else side('home', `Your savings goal is the <b>${esc(it.n.toLowerCase())}</b>: ${bry(it.cost)}. Put a little in the savings jar at the end of each day.`); });
     el.querySelectorAll('[data-name]').forEach(b => b.onclick = () => setName(b.dataset.name));
+    el.querySelectorAll('[data-care]').forEach(b => b.onclick = () => { if(b.classList.contains('done')) return; careDo(b.dataset.care, true); });
+    el.querySelectorAll('[data-careall]').forEach(b => b.onclick = () => careDo('all', false));
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if(!b || !root.contains(b)) return; const a = b.dataset.a, D = DAY;
@@ -685,7 +825,7 @@
     else if(a === 'buildhomes') buildSheet('homes');
     else if(a === 'pickgoal') buildSheet('goal');
     else if(a === 'close') closeSheet();
-    else if(a === 'look'){ S.started = true; save(); side('home', 'Have a look around: tap a sign to build a home, or tap the gate to open for the day.'); }
+    else if(a === 'look'){ S.started = true; save(); side('home', 'Have a look around: tap a place and Fab walks there. Tap a sign to build a home, or the gate to open for the day. The arrow keys walk Fab too.'); }
     else if(a === 'basket') basketSheet();
     else if(a === 'moveless' || a === 'movemore'){ MOVE = clamp(1, MOVE + (a === 'movemore' ? 1 : -1), Math.max(1, basket())); const n = $('snMoveN'); if(n) n.textContent = MOVE; SFX.pop(); }
     else if(a === 'moveok'){ const n = moveBerries(MOVE); closeSheet(); SFX.coin(); side('home', n ? `${bry(n)} moved into the money box. Thank you, Fab!` : 'Fab’s basket is empty just now.'); }
@@ -723,6 +863,7 @@
   /* ---------- start ---------- */
   const back = $('snBack'); back.hidden = !EMBED; back.dataset.a = 'leave'; back.innerHTML = svg('back') + '<span>' + esc(BACKLABEL) + '</span>';
   paintTheme(); paintSound(); paintHelp(); paintScene(); side('home'); lay(); requestAnimationFrame(lay);
+  setTimeout(() => { if(FAB.at === 'gate' && !FAB.walk) fabGo('low'); }, 350);
 
   /* for the tests */
   window.FabSanct = {
@@ -732,6 +873,8 @@
     toGate:() => { if(DAY){ DAY.step = 'gate'; side(); } }, price:p => { if(DAY){ DAY.price = clamp(1, p, 5); side(); } }, gate:openGate, skip:() => { if(DAY && DAY.step === 'walk') toMoney(); },
     toJars:() => { if(DAY){ DAY.step = 'jars'; side(); } }, jars:(sv, sh) => { if(DAY){ DAY.save = sv; DAY.share = sh; side(); } }, putAway, end:endDay,
     build, goal:k => { S.goal = k; save(); paintMoney(); }, name:setName, level:l => { S.level = l; save(); side('home'); }, basket, move:moveBerries,
-    visitorsFor, sounds:() => SND.n, sheet:() => !$('snSheet').hidden, reset:() => { S = fresh(); save(); DAY = null; closeSheet(); paintScene(); side('home'); },
+    visitorsFor, sounds:() => SND.n, route, go:goPlace, step:fabStep, fab:() => ({ at:FAB.at, x:Math.round(FAB.x), y:Math.round(FAB.y), walking:!!FAB.walk, kit:FAB.pic.kit || '' }),
+    places:() => Object.keys(places()), care:(k, job) => { const p = PLOTS.find(q => S.homes[q.id] === k); if(!p) return false; if(!CARING || CARING.h.k !== k) careSheet(H(k), p, true); return careDo(job, true); },
+    cared:k => careOf(k).slice(), sheet:() => !$('snSheet').hidden, reset:() => { S = fresh(); save(); DAY = null; closeSheet(); paintScene(); side('home'); },
   };
 })();

@@ -38,6 +38,11 @@ button{font:inherit;color:inherit}
 .sn-hot{position:absolute;inset:0}
 .sn-hot button{position:absolute;background:transparent;border:0;border-radius:1em;cursor:pointer;padding:0}
 .sn-hot button:hover{background:rgba(255,246,230,.18)}
+/* walking Fab (2 Dec): the button over Fab that says what he can do where he stands, and hearts when an animal is looked after */
+.sn-hot button.sn-go{transform:translate(-50%,-100%);width:auto;height:auto;min-height:2.2em;padding:.2em .8em;background:var(--gold);border:.15em solid var(--ink);border-radius:.8em;font-size:.85em;white-space:nowrap;z-index:2;box-shadow:0 .15em 0 rgba(43,26,18,.25)}
+.sn-hot button.sn-go:hover{background:var(--gold)}
+.sn-care .sn-b.done{background:var(--grass);cursor:default}
+.sn-scene .sn-heart{transform-box:fill-box;transform-origin:50% 100%;opacity:0}
 .sn-side{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.75em;padding:.1em .15em .4em}
 
 /* speech: a friend and a bubble */
@@ -153,7 +158,10 @@ img.berry{width:1.25em;height:1.25em;vertical-align:-.25em}
   .sn-scene .an:nth-of-type(2n){animation-duration:3.9s;animation-delay:-1s}
   .sn-scene .an.hop{animation:snHop .6s ease-out 1}
   .sn-scene .flag{animation:snSway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+  .sn-scene .sn-heart{animation:snRise 1.2s ease-out both}
+  .sn-scene .sn-cared{animation:snBob 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 }
+@keyframes snRise{0%{opacity:0;transform:translateY(10px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-46px) scale(.9)}}
 @keyframes snBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scaleY(1.02)}}
 @keyframes snHop{0%{transform:translateY(0)}35%{transform:translateY(-26px)}70%{transform:translateY(0)}85%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 @keyframes snSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
