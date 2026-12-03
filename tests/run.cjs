@@ -3640,8 +3640,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const after = await pg.evaluate(() => { const v = !document.getElementById('airFrame').getAttribute('src'); localStorage.removeItem('fab-me'); return v; });
     await pg.close();
     assert(/Fab Air/.test(tile) && /ages 10 and up/.test(tile), 'the Games page has a Fab Air tile that says who it is for: ' + tile);
-    assert(/Pilot kestrel-611/.test(r.home) && /Missions/.test(r.home) && /Free flight/.test(r.home) && r.n === 5 && r.ac === 'kestrel,puffin' && r.ap === 6, 'the hangar greets the pilot by Fab code: 5 missions, 2 aircraft, 6 airports: ' + JSON.stringify(r));
-    assert(cards === 'first,thames,loch,lakes,belfast' && after, 'the five missions are listed, and Back returns to Games and closes the game: ' + cards);
+    assert(/Pilot kestrel-611/.test(r.home) && /Missions/.test(r.home) && /Free flight/.test(r.home) && r.n === 7 && r.ac === 'kestrel,puffin,skyliner' && r.ap === 6, 'the hangar greets the pilot by Fab code: 7 missions, 3 aircraft, 6 airports: ' + JSON.stringify(r));
+    assert(cards === 'first,thames,loch,lakes,belfast,giza,jet' && after, 'the seven missions are listed, and Back returns to Games and closes the game: ' + cards);
   });
   await test('Round 61: Fab Air flies kindly: Easy can’t stall, Normal can and recovers, the autopilot can finish every mission, and nothing shows a crash', async () => {
     const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
@@ -3673,7 +3673,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/^true\|true\|27[0-9]$/.test(r.takeoff) && r.easy === 'false|true|true', 'Easy: lifts off by itself and can never stall (it adds power instead): ' + JSON.stringify(r));
     assert(r.normal === 'true|false|true|true', 'Normal: too slow stalls, and power with a level stick recovers: ' + JSON.stringify(r));
     assert(r.oops === 'true|true|false', 'flying into a hill puts the aircraft back in the air and the mission carries on: ' + JSON.stringify(r));
-    assert(r.auto.length === 5 && r.auto.every(a => /:true:1:400:true:/.test(a)) && /^loch:.*:water:/.test(r.auto[2]) && /^belfast:.*:runway:/.test(r.auto[4]) && r.best === 5 && r.key === 'fabair-v1-kestrel-612', 'the autopilot finishes all five missions for one star each, landing on the water and on the runway; saved under the Fab code: ' + JSON.stringify(r.auto) + ' ' + r.key);
+    assert(r.auto.length === 7 && r.auto.every(a => /:true:1:400:true:/.test(a)) && /^loch:.*:water:/.test(r.auto[2]) && /^belfast:.*:runway:/.test(r.auto[4]) && /^giza:.*:7\/7:/.test(r.auto[5]) && /^jet:.*:4\/4:/.test(r.auto[6]) && r.best === 7 && r.key === 'fabair-v1-kestrel-612', 'the autopilot finishes all seven missions for one star each, landing on the water and on the runway; saved under the Fab code: ' + JSON.stringify(r.auto) + ' ' + r.key);
     assert(r.hand === 'true|3|false|5', 'flown by hand through every ring, a mission earns three stars: ' + r.hand);
   });
   await test('Round 61: Fab Air’s pilot points reach the Hall of Fame, and the 3D world either starts or says kindly that it can’t', async () => {
@@ -3691,6 +3691,56 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     if(process.env.ONLY) console.log('      (3D world in this test browser: ' + w + ')');
     assert(outside.length === 0, 'until BMF decides, Fab Air asks no other website for anything (the map pack comes with the app): ' + [...new Set(outside)].join(', '));
     assert(w === 'flying|true|true' || w === 'sorry|true', 'the 3D world starts with its credits on screen, or the game says kindly that it can’t: ' + w);
+  });
+  /* ---------- Round 62 (3 Dec): Fab Air after Patrick's first flight: sharper mission areas, Giza, the Skyliner, landmarks, sound and radio ---------- */
+  await test('Round 62: Fab Air has sharp map pieces for its mission areas and Giza, a Skyliner that the autopilot can land, and landmarks to see', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    pg.on('response', r => { if(r.status() >= 400 && !/\/favicon\.ico$/.test(r.url())) errors.push(`/fabair.html: missing ${r.url()} (${r.status()})`); });
+    await pg.goto(base + '/fabair.html?learner=kestrel-621'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir, H = { headless:true };
+      const t = (lat, lon, z) => [Math.floor((lon + 180) / 360 * 2 ** z), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z)], m = (la, lo, z) => { const [x, y] = t(la, lo, z); return F.mos(x, y, z); };
+      /* which map piece answers: 10 m detail over Tower Bridge and the pyramids, the 88 m pack between missions, nothing far out at sea */
+      out.mos = [m(51.5055, -.0754, 13), m(51.5055, -.0754, 16), m(55.95, -3.37, 13), m(52.5, -1.5, 13), m(29.9792, 31.1342, 14), m(29.9792, 31.1342, 9), m(40, 10, 9)].join();
+      const pic = async n => { const q = await fetch('fabair/pack/' + n); return q.ok && (await q.blob()).size > 20000; };
+      out.files = [await pic('s11_1023_681.jpg'), await pic('s12_2402_1690.jpg'), await pic('s6_37_26.jpg'), await pic('t6_37_26.png')].join();
+      await F.mission('giza', H); out.giza = [Math.round(F.packElev(29.9792, 31.1342)) > 30, Math.round(F.packElev(29.9792, 31.1342)) < 90, F.surface(29.9792, 31.1342)].join('|');
+      out.lm = F.landmarks().length + '|' + ['Tower Bridge', 'London Eye', 'Forth Bridge', 'Great Pyramid of Giza', 'Great Sphinx'].every(n => F.landmarks().some(x => x.replace('*', '') === n));
+      /* the Skyliner: takes off by itself on Easy without skipping back onto the runway, can't stall, and the autopilot lands it gently on a runway */
+      F.set('assist', 'easy'); const n0 = F.save().log.landings; await F.start({ ac:'skyliner', start:{ ap:'EGCC' }, tod:'day' }, H); let s = F.sim(45, { thr:1 }); out.jetUp = [!s.onGround, s.alt > 60, s.V > 70, F.save().log.landings - n0].join('|');
+      s = F.sim(25, { thr:.2, y:1 }); out.jetSlow = [s.stall, s.V > 55].join('|'); s = F.sim(40, { thr:.7, y:.05 }); F.auto(true); for(let i = 0; i < 150; i++){ s = F.sim(5); if(s.onGround && s.V < 1) break; }
+      out.jetLand = [s.onGround, s.land && s.land.k, s.land && s.land.sink < 3, F.save().log.landings - n0].join('|');
+      /* free flight: the Skyliner is not offered the two short runways, and every aircraft can start over the pyramids */
+      F.show('free'); document.querySelector('[data-ff="ac:skyliner"]').click(); const pl = [...document.querySelectorAll('[data-ff^="place:"]')].map(b => b.textContent).join();
+      out.places = [/Edinburgh/.test(pl), /Dublin/.test(pl), !/London City/.test(pl), !/Belfast City/.test(pl), /Pyramids of Giza/.test(pl), /long runway/.test(document.getElementById('menu').textContent)].join('|');
+      document.querySelector('[data-ff="ac:kestrel"]').click(); out.places2 = /London City/.test(document.getElementById('menu').textContent); F.show('home');
+      return out; });
+    await pg.close();
+    assert(r.mos === '11,11,11,8,12,8,0' && r.files === 'true,true,true,true', 'sharp pieces answer over the missions and Giza, the wider pack elsewhere, and their files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.giza === 'true|true|land' && r.lm === '14|true', 'Giza has real ground height, and there are 14 landmarks to see: ' + JSON.stringify([r.giza, r.lm]));
+    assert(r.jetUp === 'true|true|true|0' && r.jetSlow === 'false|true' && r.jetLand === 'true|runway|true|1', 'the Skyliner lifts off cleanly, can’t stall on Easy, and the autopilot lands it gently on a runway: ' + JSON.stringify([r.jetUp, r.jetSlow, r.jetLand]));
+    assert(r.places === 'true|true|true|true|true|true' && r.places2, 'the Skyliner is kept off the short runways and Giza is offered: ' + r.places);
+  });
+  await test('Round 62: Fab Air’s radio and cabin lines are recorded, shown as words, calm, and can be switched off', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    await pg.goto(base + '/fabair.html?learner=kestrel-622'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir, H = { headless:true }, V = F.voices, keys = Object.keys(V);
+      out.n = keys.length; let ok = 0; for(const k of keys){ const q = await fetch('fabair/snd/' + k + '.mp3'); if(q.ok && (await q.blob()).size > 3000) ok++; } out.clips = ok;
+      out.calm = !keys.some(k => /mayday|emergency|crash|danger|warning|hospital|ambulance/i.test(V[k][0]));
+      out.def = F.snd().sound + '|' + F.snd().radio + '|' + document.getElementById('bSnd').textContent;
+      F.set('assist', 'easy'); await F.mission('first', H); out.cap = document.getElementById('hCap').textContent + '|' + document.getElementById('hCap').hidden;
+      document.getElementById('bAuto').click(); for(let i = 0; i < 100; i++){ if(F.sim(10).mission.over) break; } const log = F.snd().log.join(' ');
+      out.log = [/Radio:p_EGPH\+r_to/.test(log), /Radio:r_air/.test(log), /Radio:r_auto/.test(log), /Cabin:look_forth-bridge/.test(log), /Cabin:look_edinburgh-castle/.test(log), /Radio:r_done/.test(log), (log.match(/r_air/g) || []).length].join('|');
+      await F.mission('jet', H); out.jet = /Cabin:c_welcome Radio:p_EGPH\+r_to/.test(F.snd().log.join(' '));
+      /* the settings page has both switches; with voices off nothing is said or shown; the Sound button steps on, quiet, off */
+      F.show('settings'); const txt = document.getElementById('menu').textContent; out.set = [/Sound/.test(txt), /Radio and cabin voices/.test(txt), /always shown on screen/.test(txt)].join('|');
+      document.querySelector('[data-set="radio:off"]').click(); const n = F.snd().log.length; await F.mission('thames', H); F.sim(40, { thr:1 }); out.off = (F.snd().log.length === n) + '|' + document.getElementById('hCap').hidden;
+      const b = document.getElementById('bSnd'); b.click(); const a1 = b.textContent + '/' + F.snd().sound; b.click(); const a2 = b.textContent + '/' + F.snd().sound; b.click(); out.btn = a1 + '|' + a2 + '|' + b.textContent;
+      out.saved = JSON.parse(localStorage.getItem('fabair-v1-kestrel-622')).set.radio; return out; });
+    await pg.close();
+    assert(r.n === 43 && r.clips === 43 && r.calm, 'all 43 recorded lines are in the app, and none is alarming: ' + JSON.stringify([r.n, r.clips, r.calm]));
+    assert(r.def === 'on|on|Sound: on' && /^Radio · Edinburgh Tower: Fab Air One, the runway is clear\. Cleared for take-off\..*\|false$/.test(r.cap), 'sound and voices start on, and the first radio call is shown as words: ' + JSON.stringify([r.def, r.cap]));
+    assert(r.log === 'true|true|true|true|true|true|1' && r.jet, 'the tower clears the take-off once, the cabin points out the landmarks, and the Skyliner’s cabin crew say hello: ' + r.log + ' ' + r.jet);
+    assert(r.set === 'true|true|true' && r.off === 'true|true' && r.btn === 'Sound: quiet/quiet|Sound: off/off|Sound: on' && r.saved === 'off', 'voices can be switched off (nothing said or shown), and the Sound button steps through on, quiet and off: ' + JSON.stringify([r.set, r.off, r.btn, r.saved]));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
