@@ -3715,7 +3715,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('[data-ff="ac:kestrel"]').click(); out.places2 = /London City/.test(document.getElementById('menu').textContent); F.show('home');
       return out; });
     await pg.close();
-    assert(r.mos === '11,11,11,8,12,8,0' && r.files === 'true,true,true,true', 'sharp pieces answer over the missions and Giza, the wider pack elsewhere, and their files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.mos === '12,14,11,8,12,8,0' && r.files === 'true,true,true,true', 'sharp pieces answer over the missions and Giza, the wider pack elsewhere, and their files are in the app: ' + JSON.stringify([r.mos, r.files]));
     assert(r.giza === 'true|true|land' && r.lm === '14|true', 'Giza has real ground height, and there are 14 landmarks to see: ' + JSON.stringify([r.giza, r.lm]));
     assert(r.jetUp === 'true|true|true|0' && r.jetSlow === 'false|true' && r.jetLand === 'true|runway|true|1', 'the Skyliner lifts off cleanly, can’t stall on Easy, and the autopilot lands it gently on a runway: ' + JSON.stringify([r.jetUp, r.jetSlow, r.jetLand]));
     assert(r.places === 'true|true|true|true|true|true' && r.places2, 'the Skyliner is kept off the short runways and Giza is offered: ' + r.places);
@@ -3741,6 +3741,29 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.def === 'on|on|Sound: on' && /^Radio · Edinburgh Tower: Fab Air One, the runway is clear\. Cleared for take-off\..*\|false$/.test(r.cap), 'sound and voices start on, and the first radio call is shown as words: ' + JSON.stringify([r.def, r.cap]));
     assert(r.log === 'true|true|true|true|true|true|1' && r.jet, 'the tower clears the take-off once, the cabin points out the landmarks, and the Skyliner’s cabin crew say hello: ' + r.log + ' ' + r.jet);
     assert(r.set === 'true|true|true' && r.off === 'true|true' && r.btn === 'Sound: quiet/quiet|Sound: off/off|Sound: on' && r.saved === 'off', 'voices can be switched off (nothing said or shown), and the Sound button steps through on, quiet and off: ' + JSON.stringify([r.set, r.off, r.btn, r.saved]));
+  });
+  /* ---------- Round 63 (3 Dec): Fab Air's hero areas drawn from open laser-survey heights, and real tall buildings ---------- */
+  await test('Round 63: Fab Air draws London and Edinburgh from open laser-survey heights, with their real tall buildings, and credits the sources', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    const outside = []; pg.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await pg.goto(base + '/fabair.html?learner=kestrel-631'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir;
+      const t = (lat, lon, z) => [Math.floor((lon + 180) / 360 * 2 ** z), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z)], m = (la, lo, z) => { const [x, y] = t(la, lo, z); return F.mos(x, y, z); };
+      /* London: 1.5 m pieces close up, the 6 m overview from further off; Edinburgh: 3 m pieces; the wider pack everywhere else */
+      out.mos = [m(51.5055, -.0754, 17), m(51.5055, -.0754, 15), m(51.5055, -.0754, 14), m(51.5055, -.0754, 12), m(55.9486, -3.1999, 16), m(55.9486, -3.1999, 14), m(55.9486, -3.1999, 13), m(53.35, -2.27, 15), m(29.9792, 31.1342, 16)].join();
+      const pic = async n => { const q = await fetch('fabair/pack/' + n); return q.ok && (await q.blob()).size > 20000; };
+      const tb = t(51.5055, -.0754, 14), ob = t(51.5055, -.0754, 12), ec = t(55.9486, -3.1999, 13);
+      out.files = [await pic('s14_' + tb[0] + '_' + tb[1] + '.jpg'), await pic('s12_' + ob[0] + '_' + ob[1] + '.jpg'), await pic('s13_' + ec[0] + '_' + ec[1] + '.jpg')].join();
+      const tw = async id => { const d = await (await fetch('fabair/pack/towers_' + id + '.json')).json(); return [d.t.length, Math.round(Math.max(...d.t.map(x => x[5]))), d.t.every(x => x.length === 6 && x[5] >= 20 && x[5] < 340 && x[2] > 3 && x[3] > 3)]; };
+      const L = await tw('london'), E = await tw('edinburgh'); out.towers = [L[0] > 1500, L[1] > 200 && L[1] < 330, L[2], E[0] > 100, E[2], F.cities().join()].join('|');
+      F.show('credits'); const c = document.getElementById('menu').textContent; out.credit = [/Environment Agency copyright and\/or database right 2022/.test(c), /Scottish Government and Fugro \(2020\)/.test(c), /Open Government Licence v3\.0/.test(c)].join('|'); F.show('home');
+      return out; });
+    const hud = await pg.evaluate(() => /LiDAR © Environment Agency 2022/.test(document.querySelector('.h-credit').textContent));
+    await pg.close();
+    assert(r.mos === '14,14,12,11,13,13,11,11,12' && r.files === 'true,true,true', 'the sharpest pieces answer close up over London and Edinburgh, coarser ones further off, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.towers === 'true|true|true|true|true|london:0,edinburgh:0', 'the tall buildings of both cities are listed with sensible sizes and heights: ' + r.towers);
+    assert(r.credit === 'true|true|true' && hud, 'the laser-survey sources and their licence are credited, on the flying screen too: ' + r.credit + ' ' + hud);
+    assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
