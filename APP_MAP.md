@@ -1,6 +1,6 @@
 # Fab App map
 
-Made by `tools/appmap.cjs` from the code on 2026-12-02. Don't edit by hand: run it again.
+Made by `tools/appmap.cjs` from the code on 2026-12-03. Don't edit by hand: run it again.
 
 ## House rules
 
@@ -87,7 +87,7 @@ Four stages: 1. Set up once a term → 2. Plan once a week → 3. Teach every se
 | screen-wordle |  | index.html |
 | screen-world |  | index.html |
 
-## Saved data in the browser (75 kinds)
+## Saved data in the browser (76 kinds)
 
 Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or a teacher's computer). Online saving would replace these; the DPIA needs this list.
 
@@ -149,6 +149,7 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 | `fab-teach-plans` | teacher.js |
 | `fab-teach-tourneys` | scores.js |
 | `fab-theme` | theme.js |
+| `fab-turnpause` | turns.js |
 | `fab-upright` | index.html |
 | `fab-voice` | me.js |
 | `fab-wellbeing` | wellbeing.js |
@@ -173,6 +174,6 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 
 Fab’s den (`treehouse`) · Doctor McPhee’s Fix-it Shed (`shed`) · Nurse Willow’s Cosy Corner (`corner`) · Fox’s Den (`den`) · Mum’s Kitchen Garden (`garden`) · Dad’s Workshop (`workshop`) · Fab Says Field (`move`) · The Music Hut (`music`) · The Wobbly Sign (`sign`) · Bramble’s Playground (`playground`) · Moss’s Story Tent (`tent`) · The Little Harbour (`harbour`) · The Sliding Lane (`lane`) · Make More FAB Studio (`studio`) · Explorer Station (`time`) · The STEM Den (`stem`) · Fab’s Sanctuary (`sanct`)
 
-## Scripts the page loads (42)
+## Scripts the page loads (43)
 
-packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · games.js · treasure.js · kinds.js · bell-voices.js · me.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js
+packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · games.js · treasure.js · kinds.js · bell-voices.js · me.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · turns.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js

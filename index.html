@@ -98,6 +98,14 @@ main{ max-width:980px; margin:0 auto; padding:0 16px 60px; }
 body.bs-wide main{ max-width:1500px; }
 /* Fab Fox World uses the whole width of the window, however big the screen (the world then fills its frame and scales its own screens) */
 body.in-world main{ max-width:none; }
+.hof-hero{ display:flex; align-items:center; gap:16px; width:100%; margin:6px 0 14px; padding:14px 20px; text-align:left; cursor:pointer; font:inherit; color:#2B1A12;
+  background:linear-gradient(100deg,#F0B913,#FFD483); border:3px solid #2B1A12; border-radius:22px 26px 22px 24px; box-shadow:0 5px 0 rgba(43,26,18,.22); }
+.hof-hero:hover{ transform:translateY(-2px); } .hof-hero:active{ transform:translateY(1px); box-shadow:0 2px 0 rgba(43,26,18,.22); }
+.hof-hero:focus-visible{ outline:4px solid #FE4D02; outline-offset:4px; }
+.hof-cup{ font-size:2.6rem; line-height:1; } .hof-txt{ flex:1; display:flex; flex-direction:column; gap:2px; }
+.hof-txt b{ font-family:'Fredoka','Aleo',Georgia,serif; font-size:1.6rem; } .hof-txt small{ font-size:1rem; }
+.hof-go{ background:#FFF6E6; border:3px solid #2B1A12; border-radius:999px; padding:6px 14px; font-weight:700; white-space:nowrap; }
+@media (max-width:640px){ .hof-go{ display:none; } }
 .hub-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; margin-top:10px; }
 .category-grid{ grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); max-width:820px; margin-left:auto; margin-right:auto; }
 .category-tile{ padding-top:26px; padding-bottom:26px; }
@@ -1216,6 +1224,8 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     <button class="btn-back" data-go="screen-hub">← Back</button>
     <h1 class="screen-title">🎲 Games</h1>
   </div>
+  <!-- 3 Dec 2026 (Patrick): the Hall of Fame is its own button, not one of the games -->
+  <button type="button" class="hof-hero" id="gamesHofBtn" data-go="screen-scores"><span class="hof-cup" aria-hidden="true">🏆</span><span class="hof-txt"><b>Hall of Fame</b><small>The best scores for Pinball, Shuffleboard, Space Mission, Pairs and Battleships. Can you beat your own best?</small></span><span class="hof-go" aria-hidden="true">See the scores ›</span></button>
   <div class="hub-grid">
     <button class="tile" data-go="screen-c4"><span class="emoji" data-fi="connect4"></span><h2>Connect 4</h2><p>Drop your counters and make four in a row</p></button>
     <button class="tile" data-go="screen-ttt"><span class="emoji" data-fi="ttt"></span><h2>Noughts &amp; Crosses</h2><p>The classic three in a row</p></button>
@@ -1228,7 +1238,6 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     <button class="tile" data-sanct-open="" id="gamesSanctBtn"><span class="emoji" data-fi="hedgehog"></span><h2>Fab’s Sanctuary</h2><p>Give animals a home, open the gate to visitors and look after the money</p></button>
     <button class="tile" data-go="screen-pairs"><span class="emoji" data-fi="cards"></span><h2>Fab Fox Pairs</h2><p>Turn cards, remember, and match — times tables, words and more</p></button>
     <button class="tile" data-go="screen-invaders"><span class="emoji" data-fi="rocket"></span><h2>Fab Fox Space Mission</h2><p>A gentle space game: sparkle grumpy clouds into rainbows. Times tables and number bonds too</p></button>
-    <button class="tile" data-go="screen-scores"><span class="emoji" data-fi="star"></span><h2>🏆 Hall of Fame</h2><p>Best scores for Pinball, Shuffleboard and Space Mission. Can you beat your own best?</p></button>
     <button class="tile" data-go="screen-pinball"><span class="emoji" data-fi="fox"></span><h2>Fab Fox Pinball</h2><p>Bounce the ball off Fab Fox and the rainbows</p></button>
     <button class="tile" data-go="screen-shuffleboard"><span class="emoji" data-fi="puck"></span><h2>Fab Fox Shuffleboard</h2><p>Tap to aim, tap for power, and slide into the 3</p></button>
     <button class="tile" data-go="screen-checkers"><span class="emoji" data-fi="checkers"></span><h2>Checkers</h2><p>Jump, capture and crown a king</p></button>
@@ -8747,6 +8756,7 @@ if(!Live.start()) learnDeepLink();
 <script src="learnboard-hooks.js"></script>
 <script src="music.js"></script>
 <script src="gamecast.js"></script>
+<script src="turns.js"></script>
 <script src="home.js"></script>
 <script src="wellbeing.js"></script>
 <script src="checkpoint.js"></script>
