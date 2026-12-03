@@ -718,22 +718,11 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await page.locator('[data-pwact="view-child"]').click();
     await page.locator('[data-pwact="back"]').click();
   });
+  const FabCodeOk = c => /^[a-z]{2,12}-\d{3}$/.test(c);
   await test('the Burrow: staff make one link per Fab code; the child finds Today, starts on the set step and sees it done', async () => {
-    await page.evaluate(() => showScreen('screen-staff'));
-    await page.locator('#bwCode').fill('Sam');
-    await page.locator('#bwMake').click();
-    assert(/Never a name/.test(await page.locator('#bwMsg').innerText()) && await page.locator('#bwLink').count() === 0, 'a name is refused');
-    await page.locator('#bwCode').fill('otter-482');
-    await page.locator('[data-row="0"] [data-bwf="p"]').selectOption('maths-flightpath-multiplication-division');
-    await page.locator('[data-row="0"] [data-bwf="s"]').selectOption('5');
-    await page.locator('[data-row="0"] [data-bwf="n"]').fill('Start with the 4 times table');
-    await page.locator('#bwAdd').click();
-    await page.locator('[data-row="1"] [data-bwf="p"]').selectOption('science-flightpath-y56');
-    await page.locator('[data-row="1"] [data-bwf="s"]').selectOption('3');
-    await page.locator('.bw-freepick summary').click();
-    await page.locator('[data-bwfree="english-flightpath-word-power"]').check();
-    await page.locator('#bwMake').click();
-    const link = await page.locator('#bwLink').inputValue();
+    /* round 58: the old staff form is gone (work is set from the Teachers' area); the same link is made directly */
+    assert(!FabCodeOk('Sam'), 'a name is never a Fab code');
+    const link = await page.evaluate(() => FabBurrow.linkFor('otter-482', [{ p:'maths-flightpath-multiplication-division', s:5, n:'Start with the 4 times table' }, { p:'science-flightpath-y56', s:3 }], ['english-flightpath-word-power'], { cls:true }));
     assert(/\?learner=otter-482&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(link) && !/home=burrow/.test(link) && await page.locator('#bwHome').count() === 0, 'one link per child: the code, class mode and the work; the draft option stays hidden: ' + link);
     const ctx = await browser.newContext();
     const c = await newPage(link.slice(base.length), ctx);
@@ -1349,12 +1338,12 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const lines = JSON.parse(r.lines);
     assert(lines[0].j === 1 && lines[1].j === 2 && lines[2].j === 3 && lines[2].q === '5, 10, 15, …' && lines[3] === null && lines[4] === null && lines[5].q === 'I shaded 2/3 of the bar.' && lines[6].v && lines[6].v.bars.length === 1, 'answers are kept as lines a child can read back, with a picture only when it is a small one: ' + r.lines);
     assert(!r.before && /See my poster/.test(r.found) && /My poster/.test(r.side), 'the poster is offered once a step is climbed, after the step and in My flightpath: ' + j);
-    assert(/stars? today/.test(r.stars) && /berry/.test(r.stars) && !/sparkle/.test(r.stars), 'the lesson talks about stars that turn into berries: ' + r.stars);
+    assert(/berr(y|ies) for Fab’s basket today/.test(r.stars) && !/\bstars?\b/.test(r.stars) && !/sparkle/.test(r.stars), 'the lesson talks about berries (one reward name since round 58): ' + r.stars);
     assert(r.kept === '0,3|2|2', 'two right answers are kept for each step climbed: ' + r.best);
     assert(r.open && /Flown by Explorer poster-fox-7/.test(r.text) && /Multiplication and division flightpath/.test(r.text) && /I have climbed 2 steps\. Here is what I can do now\./.test(r.text), 'the poster opens with the Fab code, the flightpath and what I can do now: ' + j);
     assert(r.got === '2/23' && r.cards === 'My climb|Count in 2s, 5s and 10s|Times 0 and times 1|Treasures I found', 'the climb and one card for each step climbed: ' + j);
     assert(r.wantAnswers.split(/[|,]/).every(a => r.answers.includes(a)) && r.answers.split('|').length === 4, 'the cards show the child’s own right answers: ' + j);
-    assert(r.chips === 'Mushroom|Feather' && new RegExp(r.done + ' stars earned').test(r.text) && r.done === 6, 'treasures and stars are on the poster: ' + j);
+    assert(r.chips === 'Mushroom|Feather' && new RegExp(r.done + ' berries earned').test(r.text) && r.done === 6, 'treasures and berries are on the poster: ' + j);
     assert(/BeMoreFab Virtual School/.test(r.text) && r.text.includes(r.month) && /2 steps climbed!/.test(r.text) && !r.emoji && r.theme === '#1D5C7A', 'it is the school’s poster: the foot, the month, the seal, the maths colours and no emoji: ' + j);
     assert(r.bar === 'Back to my flightpath:true|Print my poster:true' && r.w >= 990, 'drawn buttons to go back and to print, and the poster fills a laptop screen: ' + j);
     await pp.keyboard.press('Escape');
@@ -1732,7 +1721,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.title === 'The STEM Den' && r.stem === 'Fox Blocks: to the bramble bush:true:true|Fox Blocks: Fab’s dance:true:true|Fox Blocks: score a goal:true:true|Build it in 3D:true:true', 'the STEM Den offers the three Fox Blocks projects and the way to Dad’s Workshop, with drawn icons: ' + j);
     assert(r.shop === 'Dad’s Workshop|Design and build,Draw it in 3D,Fox Blocks,Tower drop' && r.cards === 'true|true|true|true', 'Dad’s Workshop has four benches as flat cards that fill the screen: ' + j);
     assert(r.frame === 'true|true|true|true' && r.inside === 'Fox Blocks|true|true|true', 'Fox Blocks opens inside the world, full size, with its own Back to the world: ' + j);
-    assert(r.solved === 'true|true' && /^1\|\+1 berry\s*Your Fox Blocks stars turned into berries/.test(r.berries) && /\|true$/.test(r.berries), 'a puzzle solved there arrives as a berry when Fox Blocks is closed: ' + j);
+    assert(r.solved === 'true|true' && /^1\|\+1 berry\s*Fox Blocks earned berries/.test(r.berries) && /\|true$/.test(r.berries), 'a puzzle solved there arrives as a berry when Fox Blocks is closed: ' + j);
     await page.setViewportSize({ width:1280, height:800 }); await page.evaluate(() => showScreen('screen-hub'));
   });
   await test('Draw it in 3D has join-the-dots challenges: a model to aim for, a gentle hint, a low-energy route and “What next?”', async () => {
@@ -1965,7 +1954,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const sp = await sanctPage('?learner=sanct-t1');
     const r = await sp.evaluate(async () => { const F = FabSanct, wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, side = () => document.getElementById('snSide').textContent;
       F.reset(); localStorage.removeItem('fabworld-pending-sanct-t1');
-      out.first = /Welcome to Fab’s Sanctuary/.test(side()) && F.state().box === 20 && document.querySelectorAll('#snHot button').length === 9;
+      out.first = /Welcome to Fab’s Sanctuary/.test(side()) && F.state().box === 20 && document.querySelectorAll('#snHot button').length === 11;
       out.emoji = /\p{Extended_Pictographic}/u.test(document.body.innerText);
       document.querySelector('[data-a="buildhomes"]').click(); await wait(100);
       out.sheet = F.sheet() && document.querySelectorAll('.sn-item').length === 6 && /10 − 10 = 0|20 − 10 = 10/.test(document.getElementById('snCard').textContent);
@@ -1990,7 +1979,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.stop = [...document.querySelectorAll('#snSide [data-a]')].map(b => b.dataset.a).join();
       return out; });
     await sp.close();
-    assert(r.first && !r.emoji, 'a first visit: Fab says welcome, 20 berries from the Friends of the Sanctuary, nine places to tap in the park, no emoji: ' + JSON.stringify(r));
+    assert(r.first && !r.emoji, 'a first visit: Fab says welcome, 20 berries from the Friends of the Sanctuary, eleven places to tap in the park, no emoji: ' + JSON.stringify(r));
     assert(r.sheet && r.ask && r.built === '10|{"e":"hedgehog"}|Conker|true', 'building a home costs its berries, the animal walks in and the child chooses its name; Mr Elder celebrates: ' + JSON.stringify(r));
     assert(/You have 10 berries\. Food and bedding cost 1\./.test(r.q) && r.tip && r.paid === 9, 'needs first: a wrong answer gets Doctor McPhee’s tip and is set aside, the right one pays: ' + JSON.stringify(r));
     assert(r.walk && /^true\|2\|true\|true\|money$/.test(r.money) && r.total, 'visitors walk in through the gate and pay 2 berries each at Years 3–4: ' + JSON.stringify(r));
@@ -2180,7 +2169,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('[data-bwmade="explore"]').click(); await wait(400); out.explore = on() + '|' + FabExplore.state.era + '|' + FabExplore.state.back; showScreen('screen-me'); await wait(200);
       out.child = [!document.getElementById('bwMore'), !/More to explore/.test(document.getElementById('meBody').textContent), /^For teachers/.test(document.querySelector('#bwTeach [data-bwmore]').textContent)].join();
       document.querySelector('[data-bwmore]').click(); await wait(200); out.arm = on() + '|' + /tap again/.test(document.querySelector('[data-bwmore]').textContent);
-      document.querySelector('[data-bwmore]').click(); await wait(300); out.teach = on(); document.getElementById('tcAll').click(); await wait(300); out.more = on() + '|' + (document.getElementById('screen-learn').textContent.length > 400);
+      document.querySelector('[data-bwmore]').click(); await wait(300); out.teach = on(); FabBurrow.openAll(); await wait(300); out.more = on() + '|' + (document.getElementById('screen-learn').textContent.length > 400);
       const p = BUILT_IN_PACKS.find(x => x.id === 'science-flightpath-y34'); learnOpen(p); await wait(200); showScreen('screen-learn'); await wait(200); out.stay = on();
       showScreen('screen-hub'); await wait(100); showScreen('screen-learn'); await wait(200); out.again = on();
       out.link = FabBurrow.linkFor('test-303', [{ p:'christmas-flightpath', s:7, d:'', n:'' }], [], { cls:true, home:true });
@@ -2203,27 +2192,9 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
   });
   await test('Set work: a teacher sets an activity, a challenge in their own words and a theme; the child sees only those, starts the activity, and ticks “I did it”', async () => {
     const sp = await browser.newPage(); await sp.setViewportSize({ width:1366, height:900 }); await sp.goto(base + '/index.html'); await sp.waitForFunction(() => window.FabBurrow && document.getElementById('staffLink')); await sp.waitForTimeout(300);
-    const made = await sp.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
-      showScreen('screen-staff'); await wait(300);
-      const card = () => document.getElementById('bwStaff'), set = (el, v, ev) => { el.value = v; el.dispatchEvent(new Event(ev || 'input', { bubbles:true })); };
-      set(card().querySelector('#bwCode'), 'test-404');
-      set(card().querySelector('[data-row="0"] [data-bwf="p"]'), '', 'change'); await wait(150);
-      card().querySelector('#bwMake').click(); await wait(150); out.empty = card().querySelector('#bwMsg').textContent;
-      card().querySelector('#bwXAdd').click(); await wait(150);
-      set(card().querySelector('[data-xrow="0"] [data-bwx="th"]'), 'Anti-Bullying Week'); card().querySelector('[data-xrow="0"] [data-bwx="th"]').dispatchEvent(new Event('change', { bubbles:true })); await wait(200);
-      out.ideas = [...card().querySelectorAll('[data-bwidea]')].map(b => b.textContent).join('|');
-      card().querySelector('[data-bwidea="0:0"]').click(); await wait(200);
-      out.filled = card().querySelector('[data-xrow="0"] [data-bwx="a"]').value + '|' + card().querySelector('[data-xrow="0"] [data-bwx="t"]').value;
-      set(card().querySelector('[data-xrow="0"] [data-bwx="n"]'), 'Use your favourite colours');
-      card().querySelector('#bwXAdd').click(); await wait(150);
-      set(card().querySelector('[data-xrow="1"] [data-bwx="a"]'), 'explore:victorian', 'change');
-      card().querySelector('#bwXAdd').click(); await wait(150);
-      set(card().querySelector('[data-xrow="2"] [data-bwx="t"]'), 'Tell your teacher one thing you <b>enjoyed</b> today');
-      card().querySelector('#bwMake').click(); await wait(200);
-      out.link = card().querySelector('#bwLink').value; out.acts = FabBurrow.acts.length; return out; });
+    const made = await sp.evaluate(() => ({ link:FabBurrow.linkFor('test-404', [], [], { cls:true, extras:[{ a:'studio', t:'Make a kindness poster', n:'Use your favourite colours', th:'Anti-Bullying Week' }, { a:'explore:victorian' }, { a:'', t:'Tell your teacher one thing you <b>enjoyed</b> today' }] }), acts:FabBurrow.acts.length }));
     await sp.close();
-    assert(/Choose a flightpath, an activity or a challenge first/.test(made.empty), 'an empty set of work is not made into a link: ' + made.empty);
-    assert(/Make a kindness poster/.test(made.ideas) && made.filled === 'studio|Make a kindness poster' && made.acts >= 12, 'a theme offers gentle starters, and tapping one fills the activity and the challenge: ' + JSON.stringify(made));
+    assert(made.acts >= 12, 'the activities a teacher can set: ' + made.acts);
     assert(/\?learner=test-404&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(made.link), 'one link: ' + made.link);
     const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('set work child: ' + e.message));
@@ -2293,7 +2264,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.getElementById('tcStaff').click(); await wait(300); out.staff = on(); document.querySelector('#screen-staff .btn-back').click(); await wait(200); out.staffBack = on() + '|' + body().dataset.view;
       return out; });
     await tp.close();
-    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'Plan a week|Today’s session|Set a task|Set tasks|Learning library|Tournaments|Lead a move break|Work|Assessment profiles|Print achievements|Flightpaths and lessons|Suggest a resource|My classes|Fab codes and class links|Look here: the teacher’s pointer|Teachers’ area' && t.assign === 'assign|Set a task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in sections of drawn cards (Plan and teach, Children’s work and data, Resources and ideas, Admin): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
+    assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'My classes|Viewer links and the impact log|Plan a week|Set one task|Library|What I’ve set|Today’s session|Lead a move break|Look here pointer|Tournaments|Gather the work|Work|Assessment profiles|Print achievements|Suggest a resource|Teachers’ area' && t.assign === 'assign|Set one task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in four stages of drawn cards (round 58: Set up, Plan, Teach, Review): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
     assert(/Type a Fab code/.test(t.none) && t.clsView === 'classes' && /Not a Fab code: sam/.test(t.bad) && /Adventurers ?2 children: test-501, test-502 · usually Lower KS2/.test(t.cls) && !/sam/i.test(t.cls.split('|')[1]) && t.backHome === 'screen-teach|home', 'a class is a name and Fab codes; a name is refused; Back returns to the four cards: ' + JSON.stringify([t.none, t.bad, t.cls, t.backHome]));
     assert(t.usual === 'Lower KS2|14|true' && t.ks1 === 12 && t.phonics === 'Phonics flightpath' && t.nothing && t.all === '19|true', 'flightpaths are sorted by subject and key stage, with the class’s usual stage first and never forced: ' + JSON.stringify([t.usual, t.ks1, t.phonics, t.nothing, t.all]));
     assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
@@ -2349,7 +2320,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.arm === 'screen-hub|true' && r.in === 'screen-teach|home' && /test-501/.test(r.row) && /1 of 3 done/.test(r.row) && /\[?Autumn 2\]? ?Christmas and winter flightpath, the child’s own step ?Not started yet ; .*the Victorians ?Not done yet ; .*Lesson: Place value: Year 1: Pages 4 and 5 ?Done$/.test(r.tasks) && /Place value: Year 1: Pages 4 and 5 Autumn 2$/.test(r.earned), 'on a child’s viewer the door needs two taps; progress lists each task and whether it is done; a finished booklet can be celebrated: ' + JSON.stringify([r.arm, r.in, r.row, r.tasks, r.earned]));
     assert(/Certificate of Achievement/.test(r.cert) && /for super effort in every session/.test(r.cert) && /BeMoreFab Virtual School/.test(r.cert) && r.name === '' && r.closed, 'a certificate in the teacher’s own words, with the name left empty: ' + JSON.stringify(r.cert));
     assert(r.stem === 'screen-stem|4|2' && r.cover && r.cad === 'screen-world|Design and build in 3D' && r.coverGone && r.stemBack === 'screen-stem' && r.studio === 'screen-world|Make More FAB Studio' && r.studioBack === 'screen-hub|true', 'the STEM Den has its own page; the 3D builder and the Studio open behind a cover, and Back comes home: ' + JSON.stringify(r));
-    assert(r.cbn === '11|Level 1Numbers,Level 2Adding,Level 3Taking away' && r.sums === 'true|3|true' && r.animals === 'Fox · level 1,Owl · level 2,Hedgehog · level 3' && r.spot === 'true|true|true', 'colour by numbers has three levels and eleven pictures; three animals from shapes, with a shape spotter that is never “wrong”: ' + JSON.stringify([r.cbn, r.sums, r.animals, r.spot]));
+    assert(/^(11|21)\|Level 1Numbers,Level 2Adding,Level 3Taking away$/.test(r.cbn) && r.sums === 'true|3|true' && r.animals === 'Fox · level 1,Owl · level 2,Hedgehog · level 3' && r.spot === 'true|true|true', 'colour by numbers has three levels and eleven pictures (21 from 15 November to 31 December, with the Christmas ones); three animals from shapes, with a shape spotter that is never “wrong”: ' + JSON.stringify([r.cbn, r.sums, r.animals, r.spot]));
   });
   await test('Booklets: a library beside the flightpaths; one built into the app is never marked in front of the child; the teacher reads confidence, hinge letters and draft next steps', async () => {
     const tp = await browser.newPage(); await tp.setViewportSize({ width:1366, height:900 }); await tp.goto(base + '/index.html'); await tp.waitForFunction(() => window.FabTeach && window.FabBooklets && document.getElementById('teachDoor')); await tp.waitForTimeout(300);
@@ -2416,7 +2387,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       return out; });
     await ctx.close();
     assert(/^Marks: 10 of 15 answered \(20 questions are marked by the app\) · handed in /.test(r.marks) && /^Maths\/Adding\/2 of 4\/Early signs: developing ; Maths\/Subtracting\/3 of 4\/Early signs: developing ; Maths\/Multiplying\/3 of 3\/Early signs: secure ; Maths\/Dividing\/1 of 2\/Early signs: developing ; Maths\/Reasoning\/1 of 2\/Early signs: developing$/.test(r.prof) && r.nexts.split(' ; ').length === new Set(r.nexts.split(' ; ')).size && /test-601\|b:L:four-ops-y56/.test(r.nexts) && /test-601\|p:maths-flightpath-addition-subtraction/.test(r.nexts) && r.nextGo === 'assign|one|test-601|Four Operations Check-In: Year 5/6', 'a handed-in booklet is marked by the app, the marks build a profile by strand, and “set next” opens Assign a task for that child: ' + JSON.stringify([r.marks, r.prof, r.nexts, r.nextGo]));
-    assert(/^Four Operations Check-In \(Y3\/4\) ?Start ➡️ ?I did it \+start ; Year 4 Challenge: maths ?Start ➡️ ?I did it \+start$/.test(r.rows), 'Today lists both booklets in the app with Start, one of them from a folder: ' + r.rows);
+    assert(/^Four Operations Check-In \(Y3\/4\) ?Start ➡️ ?\+start ; Year 4 Challenge: maths ?Start ➡️ ?\+start$/.test(r.rows), 'Today lists both booklets in the app with Start, one of them from a folder: ' + r.rows);
     assert(r.open === 'screen-booklet|Page 1 of 8|true' && r.plain && /^screen-me\|/.test(r.stop) && r.resume === 'Page 3 of 8|C' && r.levels === '4|Mild' && r.keptLv === '513', 'the child answers without ticks, crosses or a score, can stop on any page and comes back to the same place, and can move between challenge levels: ' + JSON.stringify(r));
     assert(r.end === 'true|true|true' && r.back === 'screen-me' && /Four Operations Check-In \(Y3\/4\) ?⭐ Done/.test(r.after), 'finishing the booklet marks the task done in the Burrow: ' + r.end + r.back + r.after);
     assert(/Adding\/5\/✓\/✗\/C Carried to tens, not to hundreds\/4 ▼\/Developing ; .*Subtracting\/2\/✓\/✓\/C ✓ Correct\/4 ▲\/Secure ; .*Multiplying\/3\/✓\/✓\/D ✓ Correct\/–\/Secure ; .*Dividing\/2\/✗\/–\/B ✓ Correct\/–\/Developing$/.test(r.afl), 'the teacher sees confidence before and after, easier and harder questions, and what each hinge letter means: ' + r.afl);
@@ -2461,7 +2432,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await tp.close();
     assert(t.nt === '9|48 of 48|true|Counting,Number bonds to 10,Counting on,Counting back,Part-whole,Counting up,Adding,Subtracting' && t.aids === '3|4|Watch me,Let’s do it together,My turn', 'My Number Toolkit is nine pages of Watch me, together, my turn, with number lines; every box is marked: ' + JSON.stringify([t.nt, t.aids]));
     assert(/“6 \+ 6” is 12, not 13/.test(t.bad) && /“20 ÷ 4” is 5, but option B says 16/.test(t.bad) && /“video” is not one the app knows/.test(t.bad) && t.none === 'false|false' && /Paste the lesson first/.test(t.empty) && /^3\|0$/.test(t.refused), 'a booklet file is checked: wrong sums, a wrong hinge letter and unknown pages are refused with plain reasons: ' + JSON.stringify([t.bad, t.none, t.empty, t.refused]));
-    assert(/^Learning library\|9$/.test(t.libTitle) && /^“Halves and quarters” is in your library.*\|t-halves-and-quarters:Halves and quarters:ks1\|Made by a teacher\|2$/.test(t.added), 'a good booklet joins the library on this browser as plain words: ' + JSON.stringify([t.libTitle, t.added]));
+    assert(/^Library\|9$/.test(t.libTitle) && /^“Halves and quarters” is in your library.*\|t-halves-and-quarters:Halves and quarters:ks1\|Made by a teacher\|2$/.test(t.added), 'a good booklet joins the library on this browser as plain words: ' + JSON.stringify([t.libTitle, t.added]));
     assert(/^assign\|Halves/.test(t.assign) && t.all === 'Everyone (3)|true' && t.links === '3|true', 'Everyone sets a task for every child in every class once, and a teacher-made booklet travels after the # in each link: ' + JSON.stringify([t.assign, t.all, t.links]));
     assert(t.ideas === 'Solve a Fox Blocks puzzle|Code a dance for Fab|Make Fab do something when you tap' && t.idea === 'a|code:bush|Solve a Fox Blocks puzzle' && /^Future \(0\),Active \(2\),Past \(0\)\|Fox Blocks: To the bramble bush: Solve a Fox Blocks puzzle \[activity in the app,National Coding Week\] true ; Lesson: Halves.* \[lesson,Maths\] true$/.test(t.tasks), 'a theme week offers ideas, and Set tasks lists what was set with its tags: ' + JSON.stringify([t.ideas, t.idea, t.tasks]));
     assert(t.spot0 === 'true|true' && /^true\|translate\(.+\) scale\(1\.6\)\|true\|1\|2147483000$/.test(t.spot) && t.spotOff && t.spotBtn === 'true|true|true' && t.spotOn, 'Shift + L brings a cloud of light that follows the pointer and Esc puts it away; the button shows only when switched on: ' + JSON.stringify([t.spot0, t.spot, t.spotOff, t.spotBtn, t.spotOn]));
@@ -2506,7 +2477,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await tctx.close();
     assert(t.noClass && t.week === 'Week beginning Monday 30 November|Adventurers: usually 10:45 to 11:30|5|Monday 30 November' && /Nothing is planned/.test(t.empty) && t.kept === 'b:four-ops-y34|Draw Scrooge and label him|A Christmas Carol', 'a week is five days for a class, at its usual time, and saves as it is typed: ' + JSON.stringify([t.noClass, t.week, t.empty, t.kept]));
     assert(/^2 links are ready, one per child, for 3 days of work\.$/.test(t.msg) && t.links.length === 2 && /learner=test-901&class=1&quiet=1&burrow=/.test(t.links[0]) && t.log === 'Week plan: 3 days, A Christmas Carol', 'one link per child for the whole week: ' + JSON.stringify([t.msg, t.log]));
-    assert(/^Today: 1 December\|Explorers 9:00 to 9:30;Adventurers 10:45 to 11:30 · A Christmas Carol$/.test(t.today) && /^Connect \(15\) ?Today’s Hello and Energy today, then the children choose: Charades \| I do, we do \(10\) ?Read about bScrooge\/b; sort the words \| You do \(12\) ?Write two sentences about Scrooge \| Practise \(5\) ?None \| If you finish ?Draw Scrooge and label him \| Low energy; where to stop ?Say one sentence; stop there \| Goodbye \(3\) ?Goodbye Circle: one thing I can do now$/.test(t.rows) && t.plain && t.mon === 'true|true|true', 'Today’s session shows each class in timetable order with the session’s five parts: ' + JSON.stringify([t.today, t.rows, t.mon]));
+    assert(/^Today: 1 December\|Explorers 9:00 to 9:30;Adventurers 10:45 to 11:30 · A Christmas Carol$/.test(t.today) && /^Connect \(15\) ?Today’s Hello and Energy today, then the children choose: Charades \| I do, we do \(10\) ?Read about bScrooge\/b; sort the words \| You do \(12\) ?Write two sentences about Scrooge \| Practise \(5\) ?None \| If you finish ?Draw Scrooge and label him \| Low energy; where to stop ?Say one sentence; stop there \| Goodbye \(3\) ?Goodbye Circle: one thing I can do now\. Children who handed in a lesson tap 📤 Send to my teacher \| After the session ?Gather the work: paste the children’s work codes, then comment and reward in Work$/.test(t.rows) && t.plain && t.mon === 'true|true|true', 'Today’s session shows each class in timetable order with the session’s five parts: ' + JSON.stringify([t.today, t.rows, t.mon]));
     const ctx = await browser.newContext(); await ctx.clock.setFixedTime(new Date('2026-12-01T10:50:00')); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('week plan child: ' + e.message));
     await c.goto(t.links[0]); await c.waitForFunction(() => document.getElementById('screen-me') && document.getElementById('screen-me').classList.contains('active')); await c.waitForTimeout(300);
@@ -2517,7 +2488,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await ctx.clock.setFixedTime(new Date('2026-12-03T10:50:00')); await c.reload(); await c.waitForFunction(() => document.getElementById('screen-me') && document.getElementById('screen-me').classList.contains('active')); await c.waitForTimeout(300);
     const thu = await rows(); const again = await c.evaluate(async (l) => { const before = JSON.parse(localStorage.getItem('fab-burrow-test-901')).extras.length; return before; }, t.links[0]);
     await ctx.close();
-    assert(/^A Christmas Carol ?Write two sentences about Scrooge ?I did it ; From Monday, if you like ?A Christmas Carol ?Four Operations Check-In \(Y3\/4\) ?Your teacher says: Pages 1 to 5 ?Start ➡️ ?I did it \|\| One thing to do today/.test(tue), 'on Tuesday the child sees Tuesday’s main task, with Monday’s unfinished one marked “if you like”; no practice or extras from Monday: ' + tue);
+    assert(/^A Christmas Carol ?Write two sentences about Scrooge ?I did it ; From Monday, if you like ?A Christmas Carol ?Four Operations Check-In \(Y3\/4\) ?Your teacher says: Pages 1 to 5 ?Start ➡️ ?\|\| One thing to do today/.test(tue), 'on Tuesday the child sees Tuesday’s main task, with Monday’s unfinished one marked “if you like”; no practice or extras from Monday: ' + tue);
     assert(/Write two sentences about Scrooge ?⭐ Done ; If you finish ?Draw Scrooge and label him ?I did it ; From Monday, if you like.*\|\| All done for today/.test(tueDone), 'when the main task is done, “if you finish” appears and the day still counts as done: ' + tueDone);
     assert(/^A Christmas Carol ?the Victorians: Visit the schoolroom and ask Ada two questions|^A Christmas Carol ?Visit the schoolroom and ask Ada two questions/.test(thu) && /From Monday, if you like/.test(thu) && !/Draw Scrooge/.test(thu) && again === 6, 'Thursday brings Thursday’s topic by itself; Tuesday’s extras have gone: ' + thu + ' ' + again);
   });
@@ -2590,7 +2561,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('[data-bwmade="art"]').click(); await wait(300); out.reopen = document.querySelector('.screen.active').id + '|' + FabArt.state.room + '|' + FabArt.state.step;
       return out; });
     assert(r.ids === 'vangogh,munch,kahlo,picasso,gaudi,banksy,wiltshire' && r.data && r.gentle && r.living, 'seven rooms, each a full short lesson, gentle on the child’s page, and living artists are taught “in the style of” only: ' + JSON.stringify([r.ids, r.data, r.gentle, r.living]));
-    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:booklet$/.test(r.acts) && r.door === '7|3|true' && r.home === 'screen-art|7|7|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
+    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:(booklet|day:refugee)$/.test(r.acts) && r.door === '7|3|true' && r.home === 'screen-art|7|7|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
     assert(r.meet === '🎨 Edvard Munch: The Scream|true|true|true|_blanknoopener,_blanknoopener' && /^Have another look\..*\|0$/.test(r.wrong) && r.shown === '1|true' && r.spotted === 'true|1|true', 'The Scream is met with care, a wrong tap gets a tip and never a cross, and Fab can show one: ' + JSON.stringify([r.meet, r.wrong, r.shown, r.spotted]));
     assert(r.make0 === 'true|0|true' && r.steps === '4|true|true' && r.made === '{"spot":1,"real":1,"when":"x"}|1|true' && r.card0 === 'true|true|true', 'the real make uses the box, has a tired version, earns one star and gives a gallery card: ' + JSON.stringify([r.make0, r.steps, r.made, r.card0]));
     assert(r.starter === 'My sky feels ' && r.card === 'true|true|true|true' && r.both === 'true|1' && /Calm isky\/i ?In the style of Munch · on screen and for real ?See my card/.test(r.shelf) && r.reopen === 'screen-art|munch|3', 'the child’s own title and sentence go on the card as plain text, and the piece waits in Things I made: ' + JSON.stringify([r.starter, r.card, r.both, r.shelf, r.reopen]));
@@ -3061,7 +3032,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await ctx.close(); const o = r.out;
     assert(o.carol === '12|A Christmas Carol 1: Meet Scrooge|true|false', 'one lesson per session, and the old lesson still opens: ' + o.carol);
     assert(o.maths === 'mc,mr,ms,mz' && o.gram === 'of,their,there', 'maths slips and grammar slips are noticed: ' + JSON.stringify([o.maths, o.gram]));
-    assert(o.assess === 'true|true|true|true' && o.grid === '13|true' && o.names === 'Learning library|true|true', 'your assessments, a printable profile, the unit grid and lesson names: ' + JSON.stringify([o.assess, o.grid, o.names]));
+    assert(o.assess === 'true|true|true|true' && o.grid === '13|true' && o.names === 'Library|true|true', 'your assessments, a printable profile, the unit grid and lesson names: ' + JSON.stringify([o.assess, o.grid, o.names]));
     assert(!/Ended yesterday/.test(b.tasks) && /Today until Friday/.test(b.tasks) && /Starts tomorrow/.test(b.soon) && !/Starts tomorrow/.test(b.tasks), 'a task shows from its start until its end date; a later one is Coming up: ' + JSON.stringify([b.tasks, b.soon]));
     assert(b.folders === '📁 📖 English (1)|📁 🔢 Maths (1)' && b.lesson, 'My work has subject folders with the lessons in them: ' + b.folders);
   });
@@ -3445,6 +3416,153 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const fb = await W.evaluate(() => FabCode.state().wearing);
     assert(/ng-tube/.test(fb), 'Fox Blocks dresses Fab in the NG tube and his other things: ' + fb);
     await ctx.close();
+  });
+  await test('Round 58 journey: a teacher sets a lesson, the child hands it in and sends it, the teacher gathers and marks it, and the comment reaches the child', async () => {
+    const tctx = await browser.newContext(), cctx = await browser.newContext();
+    const tp = await tctx.newPage(), cp = await cctx.newPage(); await tp.setViewportSize({ width:1366, height:860 }); await cp.setViewportSize({ width:1024, height:768 });
+    tp.on('pageerror', e => errors.push('round 58 teacher: ' + e.message)); cp.on('pageerror', e => errors.push('round 58 child: ' + e.message));
+    const code = 'otter-958';
+    /* the teacher's own computer: the reshaped Teachers' area, then a link for the child */
+    await tp.goto(base + '/index.html?quiet=1'); await tp.waitForTimeout(500);
+    const home = await tp.evaluate(() => { FabTeach.open(); return { secs:[...document.querySelectorAll('#screen-teach .tc-sech')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), all:!!document.getElementById('tcAll'), gather:!!document.getElementById('tcGoGather'), codes:!!document.getElementById('tcStaff') }; });
+    assert(home.secs.length === 4 && /^1\. Set up/.test(home.secs[0]) && /^4\. Review/.test(home.secs[3]) && !home.all && home.gather && home.codes, 'the Teachers’ area is four stages: Set up, Plan, Teach, Review: ' + JSON.stringify(home));
+    const link = await tp.evaluate(c => FabBurrow.linkFor(c, [], [], { extras:[{ a:'bk:christmas-carol-y34', t:'', d:new Date().toISOString().slice(0, 10), r:'m' }], cls:true }), code);
+    /* the child's viewer: the lesson has Start but no "I did it", they work through it and hand it in */
+    await cp.goto(link); await cp.waitForTimeout(800);
+    const row = await cp.evaluate(() => { showScreen('screen-me'); const li = [...document.querySelectorAll('#screen-me .bw-x')].find(x => /Meet Scrooge|Christmas Carol/.test(x.textContent)); return li ? { start:!!li.querySelector('[data-bwxgo]'), did:!!li.querySelector('[data-bwxdone]') } : null; });
+    assert(row && row.start && !row.did, 'a lesson handed in through the app has Start and no “I did it”: ' + JSON.stringify(row));
+    const sent = await cp.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      document.querySelector('#screen-me .bw-x [data-bwxgo]').click(); await wait(800);
+      for(let i = 0; i < 12; i++){ const b = [...document.querySelectorAll('#screen-booklet button')].find(x => x.offsetParent && /^(Next page|Hand it in)/.test(x.textContent.trim())); if(!b) break; b.click(); await wait(250); }
+      const btn = document.querySelector('#screen-booklet [data-fssend]'); if(!btn) return { err:'no send button', txt:document.querySelector('#screen-booklet').innerText.slice(0, 200) };
+      btn.click(); let n = 0; while(!(document.querySelector('#fsCode') && /^FAB[01]\./.test(document.querySelector('#fsCode').value)) && n++ < 40) await wait(100);
+      const out = document.querySelector('#fsCode').value; document.querySelector('#fsClose').click(); return { out, len:out.length }; });
+    assert(sent.out && /^FAB[01]\.[A-Za-z0-9_-]+$/.test(sent.out), 'after handing in, “Send to my teacher” gives a work code: ' + JSON.stringify(sent).slice(0, 300));
+    /* back on the teacher's computer: gather it, mark it, comment */
+    const g = await tp.evaluate(async (w) => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      FabTeach.go('gather'); await wait(200); document.querySelector('#fsIn').value = 'Here you go: ' + w + ' thanks'; document.querySelector('#fsAdd').click(); await wait(900);
+      const msg = document.querySelector('#tcGather .fs-ok') ? document.querySelector('#tcGather .fs-ok').textContent : ''; document.querySelector('#fsMark').click(); await wait(500);
+      const ta = document.querySelector('[data-tccm="otter-958|bk:christmas-carol-y34"]'); if(!ta) return { msg, err:'no comment box' };
+      ta.value = 'Lovely thinking about Scrooge'; ta.dispatchEvent(new Event('change', { bubbles:true })); await wait(200);
+      return { msg, fresh:document.querySelector('#screen-teach').innerText.indexOf('otter-958') >= 0 }; }, sent.out);
+    assert(/otter-958: .*Christmas Carol/.test(g.msg) && g.fresh, 'the teacher gathers the work on their own computer and marks it in Work: ' + JSON.stringify(g));
+    const link2 = await tp.evaluate(c => FabBurrow.linkFor(c, [], [], { cls:true }), code);
+    assert(/&burrow=/.test(link2), 'the next link is made');
+    /* the child's next link carries the comment home (never the assessment) */
+    await cp.goto(link2); await cp.waitForTimeout(800);
+    const fb = await cp.evaluate(() => { showScreen('screen-me'); const c = document.getElementById('bwFeedback'); return c ? c.innerText : ''; });
+    assert(/Lovely thinking about Scrooge/.test(fb), 'the teacher’s comment reaches the child’s Burrow under From my teacher: ' + fb.slice(0, 200));
+    /* berries: one name and one number; energy asked once; special days in the Learning Hub */
+    const one = await cp.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      showScreen('screen-hub'); await wait(300); const hub = (document.querySelector('#fwHero .fw-stats') || {}).textContent || '';
+      showScreen('screen-me'); await wait(300); const bur = ([...document.querySelectorAll('#screen-me .me-tile')].find(t => /Fab Fox World/.test(t.textContent)) || {}).textContent || '';
+      fabSetEnergy('low'); showScreen('screen-wellbeing'); await wait(300); const low = document.querySelector('#screen-wellbeing [data-en="low"]');
+      showScreen('screen-learn'); await wait(200); const sd = !!document.getElementById('learnDaysBtn'); if(sd) document.getElementById('learnDaysBtn').click(); await wait(300);
+      return { hub, bur, star:/\bstars?\b/i.test(hub + bur), low:low && low.getAttribute('aria-pressed'), sd, days:FabDays.list.length, page:document.querySelector('.screen.active').id, tiles:document.querySelectorAll('#sdBody .sd-tile').length,
+        act:!!FabBurrow.act('day:remembrance') }; });
+    const hn = (/(\d+) berr/.exec(one.hub) || [])[1], bn = (/(\d+) berr/.exec(one.bur) || [])[1];
+    assert(!one.star && hn != null && hn === bn, 'the landing page and the Burrow both say berries, with the same number: ' + JSON.stringify(one));
+    assert(one.low === 'true', 'the energy chosen today shows in the Wellbeing Hub without asking again');
+    assert(one.sd && one.days >= 25 && one.page === 'screen-special' && one.tiles >= 25 && one.act, 'Special days open from the Learning Hub, and each can be set as a task: ' + JSON.stringify(one));
+    await tctx.close(); await cctx.close();
+  });
+  /* ---------- Round 59 (2 Dec): Fab walks the Sanctuary; Christmas colour by numbers; drums, guitar, cello and bells ---------- */
+  await test('Round 59: Fab walks the Sanctuary paths, in his kit, to look after an animal, build on an empty plot and open the gate; visitors walk the paths to the café', async () => {
+    const sp = await sanctPage('?learner=sanct-w1');
+    await sanctState(sp, 'sanct-w1', { box:30, homes:{ e:'hedgehog', b:'owl' }, names:{ hedgehog:'Conker' }, extras:{ cafe:1 } },
+      { 'fabworld-v2-sanct-w1':JSON.stringify({ spk:3, wear:{ fur:'mint' }, kit:{ own:{ 'ng-tube':1 }, wear:{ tube:'ng-tube' } } }) });
+    const r = await sp.evaluate(async () => { const F = FabSanct, wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, card = () => (document.getElementById('snCard').textContent || '');
+      let n = 0; while((F.fab().walking || F.fab().at === 'gate' || !F.fab().kit) && n++ < 60) await wait(100);
+      out.inside = F.fab().at + '|' + F.fab().kit + '|' + !!document.querySelector('#snFab image');
+      out.route = F.route('gate', 'a').join('>');
+      document.querySelector('#snHot [data-place="e"]').click(); n = 0; while(!/Look after Conker/.test(card()) && n++ < 60) await wait(100);
+      out.walked = F.fab().at + '|' + /Look after Conker/.test(card()) + '|' + document.querySelectorAll('[data-care]').length;
+      document.querySelector('[data-care="food"]').click(); await wait(100);
+      out.one = F.cared('hedgehog').join() + '|' + !!document.querySelector('[data-care="food"].done') + '|' + F.state().box;
+      document.querySelector('[data-careall]').click(); await wait(100);
+      out.all = F.cared('hedgehog').length + '|' + /happy and cosy/.test(card()) + '|' + !!document.querySelector('#snSvg .sn-cared') + '|' + F.state().box;
+      document.querySelector('[data-a="close"]').click();
+      document.querySelector('#snHot [data-place="a"]').click(); n = 0; while(!/Build and make it lovely/.test(card()) && n++ < 80) await wait(100);
+      out.plot = F.fab().at + '|' + !!document.querySelector('[data-build="rabbit"][data-plot="a"]');
+      document.querySelector('[data-build="rabbit"][data-plot="a"]').click(); n = 0; while(!document.querySelector('[data-name]') && n++ < 80) await wait(100);
+      document.querySelector('[data-name]').click(); await wait(100); out.built = JSON.stringify(F.state().homes);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowRight', bubbles:true })); n = 0; while(F.fab().walking || n++ < 3) await wait(100);
+      out.key = F.fab().at + '|' + (document.getElementById('snGo') || {}).textContent;
+      document.querySelector('#snHot [data-place="gate"]').click(); n = 0; while(!F.day() && n++ < 80) await wait(100);
+      out.gate = F.fab().at + '|' + !!F.day();
+      F.workout(); F.toGate(); F.gate(); await wait(300);
+      out.visitors = document.querySelectorAll('#snVis > g').length > 0; F.skip();
+      return out; });
+    await sp.close();
+    assert(/^low\|ng-tube\|true$/.test(r.inside) && r.route === 'gate>low>mid>top>b>a', 'Fab comes in through the gate wearing his kit, and the way to the far plot follows the paths: ' + JSON.stringify(r));
+    assert(r.walked === 'e|true|3' && r.one === 'food|true|30' && r.all === '3|true|true|30', 'walking up to Conker opens Look after Conker: three small jobs, Do it all for me, a heart on the home, and no berries spent or earned: ' + JSON.stringify(r));
+    assert(r.plot === 'a|true' && /"a":"rabbit"/.test(r.built), 'walking to an empty plot opens Build for that plot, and the home goes there: ' + JSON.stringify(r));
+    assert(r.key === 'b|Look after the owl', 'the arrow keys walk Fab along a path: ' + JSON.stringify(r));
+    assert(r.gate === 'gate|true' && r.visitors, 'walking to the gate opens for the day, and visitors walk in: ' + JSON.stringify(r));
+  });
+  await test('Round 59: Christmas colour by numbers show until the end of December and hide in January; the beat maker has a drum kit; the keyboard has guitar, cello and bells', async () => {
+    const pg = await newPage('/index.html');
+    await pg.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} });
+    const fr = await (await pg.$('.game-frame[data-game="world"]')).contentFrame();
+    await fr.waitForFunction(() => !!window.WORLD);
+    const w = await fr.evaluate(async () => { const out = {}, wait = ms => new Promise(r => setTimeout(r, ms));
+      mStudio('make'); await wait(300); const keep = MMFS.season;
+      MMFS.season = { xmas:true }; cbnMenu(); await wait(100);
+      const ids = [...document.querySelectorAll('[data-cbn]')].map(b => b.dataset.cbn);
+      out.on = [ids.filter(i => /^x/.test(i)).length, ids[0], !!document.querySelector('.cbnh'), ids.includes('tree')].join('|');
+      MMFS.season = { xmas:false }; cbnMenu(); await wait(100);
+      const ids2 = [...document.querySelectorAll('[data-cbn]')].map(b => b.dataset.cbn);
+      out.off = [ids2.filter(i => /^x/.test(i)).length, ids2.includes('tree'), !!document.querySelector('.cbnh'), ids2.length > 0].join('|');
+      MMFS.season = keep; WORLD.closeScene(true); await wait(100);
+      mMusicHut(); await wait(200); document.querySelector('[data-m="beat"]').click(); await wait(200);
+      const band = BEAT.rows.length; document.getElementById('bKit').click(); await wait(100);
+      out.kit = [band, BEAT.kit, BEAT.rows.length, BEAT.rows.map(r => r.k).join()].join('|'); WORLD.closeScene(true);
+      return out; });
+    const m = await pg.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+      FabMusic.open(); await wait(300); document.getElementById('muInst').click(); await wait(100);
+      const names = [...document.querySelectorAll('#muInstMenu button')].map(b => b.textContent.trim());
+      const cello = [...document.querySelectorAll('#muInstMenu button')].find(b => /Cello/.test(b.textContent)); cello && cello.click(); await wait(100);
+      return [names.length, names.some(n => /Guitar/.test(n)), names.some(n => /Bells/.test(n)), JSON.parse(localStorage.getItem('fab-music-opts') || '{}').inst, /Cello/.test(document.getElementById('muInst').textContent)].join('|'); });
+    await pg.close();
+    assert(/^10\|(x\w+|tree)\|true\|true$/.test(w.on), 'in December the Christmas pictures come first under their own heading, with the elf: ' + JSON.stringify(w));
+    assert(w.off === '0|false|false|true', 'in January the Christmas pictures (and the tree) are hidden, and the all-year ones stay: ' + JSON.stringify(w));
+    assert(/\|drums\|9\|crash,hat,shaker,cow,snare,tomhi,tomlo,kick,mine$/.test(w.kit), 'the beat maker switches to a drum kit with more drums: ' + JSON.stringify(w));
+    assert(/^\d+\|true\|true\|cello\|true$/.test(m) && +m.split('|')[0] >= 6, 'the keyboard’s sound chooser has guitar, cello and bells, and remembers the choice: ' + m);
+  });
+  await test('Round 59: one Christmas switch, Today is… on the landing page, Goodbye reminds a child to send work, a who-sent-what grid, and special days in Plan a week and Set one task', async () => {
+    const pg = await newPage('/index.html?quiet=1');
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, code = 'otter-959';
+      out.xmas = [FabDays.xmas(new Date(2026, 11, 2)), FabDays.xmas(new Date(2026, 10, 20)), FabDays.xmas(new Date(2027, 0, 5)), FabDays.xmas(new Date(2026, 9, 30)), /[?&]xmas=1$/.test(FabDays.xmasLink(true))].join('|');
+      localStorage.setItem('fab-xmas', 'off-' + new Date().getFullYear()); out.hidden = [FabDays.xmas(new Date()), FabDays.ordered().some(x => x.d.id === 'christmas')].join('|'); localStorage.removeItem('fab-xmas');
+      FabDays.hookHub(new Date(2026, 11, 25)); out.today = (document.getElementById('hubToday') || {}).textContent || '';
+      FabDays.hookHub(new Date(2026, 11, 7)); out.onNow = (document.getElementById('hubToday') || {}).textContent || '';
+      FabDays.hookHub(new Date(2026, 11, 2)); out.none = !document.getElementById('hubToday');
+      /* a child who handed in a lesson and hasn't sent it */
+      localStorage.setItem('fab-me', code); localStorage.setItem('fab-booklet-christmas-carol-y34-' + code, JSON.stringify({ a:{ done:Date.now() - 1000 }, p:5, t:Date.now() - 1000, n:5 }));
+      showScreen('screen-hub'); await wait(150); out.tile = (document.querySelector('#screen-hub .learn-tile p') || {}).textContent || '';
+      showScreen('screen-goodbye'); await wait(150); out.bye = !!document.querySelector('#fsBye [data-fssend]') + '|' + FabSend.unsent(code).length;
+      localStorage.setItem('fab-sent-' + code, String(Date.now())); showScreen('screen-hub'); showScreen('screen-goodbye'); await wait(150); out.byeGone = !document.getElementById('fsBye');
+      /* the teacher's side on the same computer: gather it, then the grid */
+      const w = await FabSend.build(code); await FabSend.gather(w);
+      localStorage.setItem('fab-teach-classes', JSON.stringify([{ n:'Robins', codes:[code, 'robin-317'] }]));
+      FabTeach.open(); FabTeach.go('gather'); await wait(200);
+      const grid = document.querySelector('[data-fsgrid="Robins"]'); out.grid = grid ? [grid.querySelectorAll('tbody tr').length, grid.querySelectorAll('td.y').length, grid.querySelectorAll('td.n').length].join('|') : 'none';
+      FabTeach.go('today'); await wait(150); out.todayGather = !!document.querySelector('#screen-teach .tt-card [data-tcview="gather"]') && /Gather the work/.test(document.querySelector('#screen-teach .tt-card').textContent);
+      FabTeach.form.pw = '2026-12-07'; FabTeach.form.pc = 0; FabTeach.go('plan'); await wait(200);
+      const sp = document.getElementById('tpSpecial'); out.plan = sp ? sp.textContent.replace(/\s+/g, ' ') : 'none';
+      const add = document.querySelector('[data-tpday^="hanukkah|"]'); if(add){ add.click(); await wait(150); }
+      out.added = (document.getElementById('tpMain0') || {}).value + '|' + /✓ Monday/.test((document.getElementById('tpSpecial') || {}).textContent || '');
+      FabTeach.choose('a:day:diwali'); await wait(150); const dg = document.getElementById('tcPicksDays');
+      out.assign = dg ? [dg.querySelectorAll('[data-tcpick^="day:"]').length, !!document.querySelector('#tcPicks [data-tcpick^="day:"]'), !!document.querySelector('#tcPicksDays [data-tcpick="day:diwali"].on')].join('|') : 'none';
+      FabTeach.form.pw = ''; localStorage.removeItem('fab-me'); return out; });
+    await pg.close();
+    assert(r.xmas === 'true|true|false|false|true' && r.hidden === 'false|false', 'Christmas things show 15 November to 31 December, a teacher’s link can hide them, and a hidden Christmas leaves the special days list: ' + JSON.stringify(r));
+    assert(/Today is Christmas/.test(r.today) && /On now: Hanukkah/.test(r.onNow) && r.none, 'the landing page says Today is… on a special day, and nothing on an ordinary day: ' + JSON.stringify(r));
+    assert(/Opens your Burrow/.test(r.tile), 'for a signed-in child the Learning Hub tile says it opens their Burrow: ' + JSON.stringify(r));
+    assert(r.bye === 'true|1' && r.byeGone, 'Goodbye Circle gently offers to send handed-in work, and stops once it has been sent: ' + JSON.stringify(r));
+    assert(r.grid === '2|1|1' && r.todayGather, 'Gather the work shows who has sent which lesson, class by class, and Today’s session has a Gather step: ' + JSON.stringify(r));
+    assert(/This week.*Hanukkah/.test(r.plan) && r.added === 'a:day:hanukkah|true', 'Plan a week suggests that week’s special day, and one tap sets it: ' + JSON.stringify(r));
+    assert(/^\d+\|false\|true$/.test(r.assign) && +r.assign.split('|')[0] >= 20, 'Set one task lists special days in their own group: ' + JSON.stringify(r));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
