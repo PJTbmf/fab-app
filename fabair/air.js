@@ -7,7 +7,10 @@
    - Nothing about a child leaves the device. Saved on this device only, under the Fab code: fabair-v1-<code>.
    The flying model (sim) is plain numbers with no drawing in it, so the tests can fly it without a screen.   window.FabAir
    Round 62 (3 Dec, after Patrick's first flight): sharper pictures for the mission areas inside the pack, landmarks in 3D, the Pyramids of Giza,
-   a BeMoreFab livery, a long-haul airliner of our own design, sound (engine, wind, radio and cabin voices), and a clearer sense of speed. */
+   a BeMoreFab livery, a long-haul airliner of our own design, sound (engine, wind, radio and cabin voices), and a clearer sense of speed.
+   Round 63 (3 Dec, "search high and low and improve the mapping"): England has open 1 m laser-survey heights (Environment Agency LIDAR, Open Government
+   Licence). From them the pack now carries pictures at about 1.5 m a dot for the hero areas, in which every building, tree and bridge is drawn from
+   real measurements over the satellite's colour, and the real tall buildings stand up in 3D. All map pictures are also brightened and the haze thinned. */
 (function(){
   'use strict';
   const Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
@@ -72,7 +75,7 @@
     { id:'jet', n:'Skyliner climb-out', where:'Edinburgh', mins:5, ac:'skyliner', tod:'evening', rr:180, blurb:'Take the big jet off from Edinburgh, climb out over the Firth of Forth and turn back past the Forth Bridge.',
       start:{ ap:'EGPH' }, end:'rings', rings:[[55.981, -3.28, 450], [56.035, -3.26, 800], [56.02, -3.4, 1000, 'Forth Bridge'], [55.99, -3.56, 1200]] }
   ];
-  const TOD = { morning:['Morning', 6.4], day:['Midday', 11.4], evening:['Golden evening', 18.4] };      /* hours by the sun at the place being flown, on a June day */
+  const TOD = { morning:['Morning', 7.2], day:['Midday', 11.4], evening:['Golden evening', 17.3] };      /* hours by the sun at the place being flown, on a June day */
 
   /* ---------- saved on this device only ---------- */
   const KEY = 'fabair-v1-' + (CODE || 'guest');
@@ -90,12 +93,16 @@
   /* picture mosaics by level (each holds the detail of two levels finer), as [x from, x to, y from, y to]. Levels 5 to 8 cover the UK and Ireland
      at about 88 m a dot; level 11 holds 10 m detail for the mission and airport areas; levels 6 to 12 near the end are Giza. */
   const MOS = { 5:[[15, 16, 9, 10]], 6:[[30, 32, 18, 21], [37, 37, 26, 26]], 7:[[60, 64, 37, 43]], 8:[[120, 129, 75, 87], [149, 150, 105, 105]], 10:[[600, 601, 421, 422]],
-    11:[[1022, 1024, 680, 681], [1004, 1006, 637, 638], [996, 998, 634, 638], [1004, 1007, 652, 654], [989, 991, 650, 652], [1010, 1011, 663, 664], [1004, 1005, 681, 682], [987, 988, 662, 663]], 12:[[2401, 2403, 1689, 1690]] };
+    11:[[1022, 1024, 680, 681], [1004, 1006, 637, 638], [996, 998, 634, 638], [1004, 1007, 652, 654], [989, 991, 650, 652], [1010, 1011, 663, 664], [1004, 1005, 681, 682], [987, 988, 662, 663]],
+    /* levels 13 and 14 hold 3 m and 1.5 m detail drawn from laser-survey heights (Edinburgh and London); level 12 is London again at 6 m, for looking across the city (the first rectangle of level 12 is Giza) */
+    12:[[2401,  2403,  1689,  1690],  [2045,  2049,  1361,  1362]], 13:[[4018,  4024,  2550,  2553]], 14:[[8183,  8196,  5447,  5450]] };
+  const MAXP = 14;
   const hasMos = (P, px, py) => { const R = MOS[P]; if(R) for(const r of R) if(px >= r[0] && px <= r[1] && py >= r[2] && py <= r[3]) return true; return false; };
   /* the best mosaic for one map square: one with enough detail if there is one, else the most detailed coarser one (0 = none) */
   function mosFor(x, y, z){
-    for(let P = Math.max(5, z - 2); P <= Math.min(12, z); P++) if(hasMos(P, x >> (z - P), y >> (z - P))) return P;
-    for(let P = Math.min(12, z - 3); P >= 5; P--) if(hasMos(P, x >> (z - P), y >> (z - P))) return P; return 0;
+    if(z === 13 && hasMos(12, x >> 1, y >> 1)) return 12;      /* level 12 may be drawn from the laser survey, which beats the satellite's own level-13 detail */
+    for(let P = Math.max(5, z - 2); P <= Math.min(MAXP, z); P++) if(hasMos(P, x >> (z - P), y >> (z - P))) return P;
+    for(let P = Math.min(MAXP, z - 3); P >= 5; P--) if(hasMos(P, x >> (z - P), y >> (z - P))) return P; return 0;
   }
   const BLOCKS = {}, GN = 65536;      /* the world as a grid of 65,536 height samples each way (about 350 m apart over the UK) */
   let rcv = null;
@@ -126,7 +133,7 @@
   const events = [];                                              /* things that happened this step, for the mission and the display */
   const emit = (k, d) => events.push([k, d || null]);
   function groundAt(lat, lon){
-    if(W){ CARTO.latitude = lat; CARTO.longitude = lon; CARTO.height = 0; const h = W.scene.globe.getHeight(CARTO); if(h !== undefined) return h; }
+    if(W){ CARTO.latitude = lat; CARTO.longitude = lon; CARTO.height = 0; const h = W.scene.globe.getHeight(CARTO), p = packElev(lat, lon); if(h !== undefined && h > -40 && !(p > 0 && Math.abs(h - p) > 160)) return h; return p; }      /* before the nearby ground has loaded, the globe can only answer from a very coarse shape that dips far below the real surface: trust the pack then */
     return packElev(lat, lon);
   }
   const rwInfo = (ap, end) => { const r = ap.rw, a = end ? [r[2], r[3]] : [r[0], r[1]], b = end ? [r[0], r[1]] : [r[2], r[3]];
@@ -327,7 +334,7 @@
   }
   /* satellite pictures for one map square: cut from the pack when it has them, else streamed */
   const PIMG = new Map();
-  const packPic = src => { let p = PIMG.get(src); if(!p){ p = loadImg(src); PIMG.set(src, p); if(PIMG.size > 24) PIMG.delete(PIMG.keys().next().value); } return p; };
+  const packPic = src => { let p = PIMG.get(src); if(!p){ p = loadImg(src); PIMG.set(src, p); if(PIMG.size > 30) PIMG.delete(PIMG.keys().next().value); } return p; };
   /* a fine grain laid over ground that has been enlarged, so low flying has texture to rush past instead of a smooth blur */
   let NZ = null;
   function grainTex(){ if(NZ) return NZ; NZ = document.createElement('canvas'); NZ.width = NZ.height = 512; const g = NZ.getContext('2d'), d = g.createImageData(512, 512), a = d.data; let sd = 12345;
@@ -363,7 +370,7 @@
         contextOptions:{ webgl:{ powerPreference:'high-performance', alpha:false } } });
       const sc = W.scene; sc.screenSpaceCameraController.enableInputs = false; sc.globe.depthTestAgainstTerrain = true; sc.globe.enableLighting = true; sc.highDynamicRange = false;
       sc.globe.baseColor = C.Color.fromCssColorString('#16324f'); sc.backgroundColor = C.Color.fromCssColorString('#8fc3ea'); if(sc.moon) sc.moon.show = false; sc.fog.enabled = true;
-      const live = new C.UrlTemplateImageryProvider({ url:EOX + '{z}/{y}/{x}.jpg', maximumLevel:16, credit:'Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)' });
+      const live = new C.UrlTemplateImageryProvider({ url:EOX + '{z}/{y}/{x}.jpg', maximumLevel:18, credit:'Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)' });
       const streamed = live.requestImage.bind(live);
       live.requestImage = function(x, y, z, req){
         const P = z >= 5 ? mosFor(x, y, z) : 0;
@@ -372,7 +379,10 @@
         if(z > 14) return liveUp(x, y, z).then(c => { netOk(); return c; }, e => { netFail(); if(P) return packImage(x, y, z, P); throw e; });
         const r = streamed(x, y, z, req); if(r) r.then(netOk, netFail); return r; };
       live.errorEvent.addEventListener(() => {});
-      sc.imageryLayers.addImageryProvider(live);
+      const lay = sc.imageryLayers.addImageryProvider(live);
+      /* the satellite's pictures are dark and flat, above all over towns: lift them so the ground and the landmarks on it can be seen */
+      lay.brightness = 1.3; lay.contrast = 1.16; lay.saturation = 1.3; lay.gamma = 1.06;
+      try{ sc.fog.density *= .45; if('visualDensityScalar' in sc.fog) sc.fog.visualDensityScalar *= .5; sc.globe.atmosphereLightIntensity = 12; }catch(e){}      /* thinner haze, so distant landmarks stand out */
       ['m', 'mm', 'a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach(k => { T[k] = V3(); }); sENU.m = new C.Matrix4(); T.r3 = new C.Matrix3(); T.mod = new C.Matrix4();
       LABELS.forEach(L => W.entities.add({ position:C.Cartesian3.fromDegrees(L[2], L[1], packElev(L[1] * D2R, L[2] * D2R) + 120), label:{ text:L[0], font:'600 15px sans-serif', fillColor:C.Color.WHITE, outlineColor:C.Color.fromCssColorString('#2B1A12'), outlineWidth:4,
         style:C.LabelStyle.FILL_AND_OUTLINE, distanceDisplayCondition:new C.DistanceDisplayCondition(0, 14000), scaleByDistance:new C.NearFarScalar(1500, 1, 14000, .6), disableDepthTestDistance:Number.POSITIVE_INFINITY } }));
@@ -453,8 +463,8 @@
     ['Big Ben', 51.5007, -0.1246, 5, 115, K => { K.box(0, 0, 29, 12, 12, 66, '#c9b88f'); K.box(0, 0, 68, 13.5, 13.5, 12, '#e8d9a0'); K.pyr(0, 0, 74, 13.5, 22, '#565c66');
       K.box(-125, -12, 9, 230, 42, 28, '#c9b88f'); K.box(-248, -14, 45, 22, 22, 100, '#c9b88f'); K.pyr(-125, -12, 23, 12, 62, '#565c66'); }],
     ['The Shard', 51.5045, -0.0865, 0, 330, K => { K.pyr(0, 0, -6, 62, 316, '#9fc4d8'); }],
-    ['Canary Wharf', 51.5049, -0.0195, 90, 260, K => { K.box(0, 0, 98, 54, 54, 204, '#c9ced3'); K.pyr(0, 0, 200, 54, 35, '#aeb6bd'); K.box(200, 90, 97, 55, 55, 206, '#a9b9c6'); K.box(210, -40, 97, 50, 60, 206, '#b4c2cc');
-      K.box(-150, -30, 72, 45, 45, 156, '#b9c4cc'); K.box(60, -150, 77, 40, 40, 166, '#aab8c4'); }],
+    ['Canary Wharf', 51.5049, -0.0195, 90, 260, K => { K.box(0, 0, 98, 54, 54, 204, '#c9ced3'); K.pyr(0, 0, 200, 54, 35, '#aeb6bd');      /* the towers around it now come from the laser survey */
+      }],
     ['Battersea Power Station', 51.482, -0.1446, 350, 125, K => { const br = '#8c4a36'; K.box(0, 0, 18, 165, 155, 48, br); [-62, 62].forEach(x => [-50, 50].forEach(y => { K.box(x, y, 26, 24, 24, 58, br); K.cyl(x, y, 79, 50, 4.5, 6, '#efe9da'); })); }],
     ['St Paul’s Cathedral', 51.5138, -0.0984, 75, 130, K => { const s = '#d6d2c4'; K.box(0, 0, 13, 155, 36, 34, s); K.box(8, 0, 13, 36, 76, 34, s); K.cyl(8, 0, 42, 26, 17, 17, s); K.ell(8, 0, 55, 17, 17, 22, '#93a3a6'); K.cyl(8, 0, 88, 24, 1.5, 3.5, s);
       [-13, 13].forEach(y => K.box(-70, y, 30, 10, 10, 68, s)); }],
@@ -506,6 +516,21 @@
     if(!W) return; for(const L of LMS){ if(L.done || distM(S.lat, S.lon, L[1] * D2R, L[2] * D2R) > 90000) continue; L.done = true; try{ await preloadPack(L[1] * D2R, L[2] * D2R); makeLandmark(L); }catch(e){ L.done = false; } }
   }
 
+  /* the real tall buildings of a city, as plain boxes with their measured heights (from the laser survey; made by towers.py). One file per city. */
+  const CITIES = [{"id": "london", "lat": 51.5055, "lon": -0.045}, {"id": "edinburgh", "lat": 55.955, "lon": -3.25}];
+  const TOWERCOL = ['#9fb4c4', '#b9c5cd', '#8ea5b8', '#c8cdd0', '#a9b3ad', '#b3a999', '#96a9bf'];
+  async function buildTowers(){
+    if(!W) return; for(const c of CITIES){ if(c.done || distM(S.lat, S.lon, c.lat * D2R, c.lon * D2R) > 60000) continue; c.done = true;
+      try{ const r = await fetch(PACKDIR + 'towers_' + c.id + '.json'); if(!r.ok) throw new Error('towers'); const d = await r.json(); await preloadPack(c.lat * D2R, c.lon * D2R);
+        const VF = C.PerInstanceColorAppearance.VERTEX_FORMAT, inst = [], la0 = c.lat * D2R, lo0 = c.lon * D2R, g0 = packElev(la0, lo0), cl = Math.cos(la0);
+        d.t.forEach((t, i) => { const la = t[0] * D2R, lo = t[1] * D2R, e = (lo - lo0) * cl * RE, n = (la - la0) * RE, g = packElev(la, lo) - g0 - (e * e + n * n) / (2 * RE), h = t[5] + 10;      /* the Earth curves away a few metres across a city */
+          const m = C.Matrix4.multiply(C.Matrix4.fromTranslation(new C.Cartesian3(e, n, g + h / 2 - 10)), C.Matrix4.fromRotationTranslation(C.Matrix3.fromRotationZ((90 - t[4]) * D2R)), new C.Matrix4());
+          inst.push(new C.GeometryInstance({ geometry:C.BoxGeometry.fromDimensions({ dimensions:new C.Cartesian3(t[2], t[3], h), vertexFormat:VF }), modelMatrix:m,
+            attributes:{ color:C.ColorGeometryInstanceAttribute.fromColor(C.Color.fromCssColorString(TOWERCOL[(i * 7 + Math.round(t[5])) % TOWERCOL.length])) } })); });
+        if(inst.length) W.scene.primitives.add(new C.Primitive({ geometryInstances:inst, modelMatrix:C.Transforms.eastNorthUpToFixedFrame(C.Cartesian3.fromRadians(lo0, la0, g0)), appearance:new C.PerInstanceColorAppearance({ translucent:false, closed:true }), asynchronous:false }));
+        c.n = inst.length;
+      }catch(e){ c.done = false; } }
+  }
   /* runways painted sharply on the ground: close up, the satellite picture of a runway is only a pale smudge */
   function runwayTex(ap){
     const H = 4096, c = document.createElement('canvas'); c.width = 128; c.height = H; const g = c.getContext('2d'), L = rwInfo(ap, 0).len, k = H / L, kx = 128 / ap.w;
@@ -813,7 +838,8 @@
     credits:() => `<div class="m-card"><div class="m-head">${backBtn('home', 'Hangar')}<h2>Credits</h2></div>
       <p><b>Satellite pictures:</b> Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 &amp; 2017. Licence: CC BY 4.0.</p>
       <p><b>Hills and mountains:</b> Mapzen terrain tiles on Amazon’s open data registry, built from open height data, including SRTM and GMTED2010 courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data and information funded by the European Union, ETOPO1 from U.S. National Oceanic and Atmospheric Administration, and Environment Agency LIDAR © Environment Agency copyright and/or database right 2015.</p>
-      <p><b>Airports and runways:</b> OurAirports (public domain). <b>3D globe:</b> CesiumJS (Apache 2.0). <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
+      <p><b>Airports and runways:</b> OurAirports (public domain). <b>3D globe:</b> CesiumJS (Apache 2.0).</p>
+      <p><b>Buildings, trees and bridges in the sharpest areas:</b> drawn from open laser-survey (LiDAR) heights. London: the Environment Agency’s LIDAR Composite surface and terrain models (1 m), © Environment Agency copyright and/or database right 2022. All rights reserved. Edinburgh and the Forth: Scottish Public Sector LiDAR Phase 5, Crown copyright Scottish Government and Fugro (2020). Both under the Open Government Licence v3.0.</p><p> <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
       <p><b>Aircraft and landmarks:</b> our own simple designs. The Skyliner is not a real make or model.</p>
       <p class="m-note">The pictures were taken in 2016 and 2017, so newer buildings and runways may be missing. Fab Air is a game: please never use it to plan a real flight.</p></div>`
   };
@@ -853,8 +879,8 @@
       try{ await world(n => bar(15 + n * 20)); }
       catch(e){ W = null; menu(`<div class="m-card small"><h2>Sorry, the 3D world can’t start here</h2><p>This device or browser couldn’t open the 3D picture. Another browser or device may work.</p><div class="m-row" style="justify-content:center"><button type="button" class="b" data-go="home" data-first>Back to the hangar</button></div></div>`); return false; }
       bar(60); W.useDefaultRenderLoop = true; if(FOX === null) FOX = await loadImg('code/fab.png').catch(() => false);
-      const hr = (cfg.tod === 'evening' && S.lat * R2D < 45 ? 17.5 : (TOD[cfg.tod] || TOD.day)[1]) - S.lon * R2D / 15, jd = C.JulianDate.fromIso8601('2026-06-21T00:00:00Z'); C.JulianDate.addSeconds(jd, hr * 3600, jd); W.clock.currentTime = jd;
-      place(cfg); buildPlane(S.spec); buildMotes(); await buildLandmarks(); camPsi = S.psi; camGam = 0; view = 'chase';
+      const hr = (cfg.tod === 'evening' && S.lat * R2D < 45 ? 16.6 : (TOD[cfg.tod] || TOD.day)[1]) - S.lon * R2D / 15, jd = C.JulianDate.fromIso8601('2026-06-21T00:00:00Z'); C.JulianDate.addSeconds(jd, hr * 3600, jd); W.clock.currentTime = jd;
+      place(cfg); buildPlane(S.spec); buildMotes(); await buildLandmarks(); await buildTowers(); camPsi = S.psi; camGam = 0; view = 'chase';
     }
     if(cfg.mission) missionStart(cfg.mission); if(!headless){ buildMarks(); buildClouds(); }
     flying = true; SAVE.log.flights += 0;
@@ -873,5 +899,5 @@
     start:(cfg, opt) => fly(cfg, opt), mission:(id, opt) => { const m = MISSIONS.find(x => x.id === id); return fly({ ac:m.ac, start:m.start, tod:m.tod, mission:m, station:m.station }, opt); },
     sim:(secs, inp) => { const n = Math.round(secs * 60); for(let i = 0; i < n; i++){ if(inp){ IN.x = inp.x || 0; IN.y = inp.y || 0; IN.kthr = 0; IN.brake = !!inp.brake; if(inp.thr !== undefined && !AP.on) S.thr = inp.thr; } simStep(1 / 60); missionStep(); handle(); } return window.FabAir.state(); },
     auto:on => apSet(on), poke:o => Object.assign(S, o), save:() => SAVE, packElev:(lat, lon) => packElev(lat * D2R, lon * D2R), surface:(lat, lon) => surface(lat * D2R, lon * D2R, packElev(lat * D2R, lon * D2R)).k,
-    world:() => W, net:() => NET, sharp:() => SHARP, AIR, mos:mosFor, voices:VO, landmarks:() => LMS.map(L => L[0] + (L.done ? '*' : '')), snd:() => ({ sound:SET.sound, radio:SET.radio, ctx:AU.ctx ? AU.ctx.state : '', eng:AU.eng ? (AU.eng.jet ? 'jet' : 'prop') : '', log:AU.log.slice() }), view:() => view, fov:() => fovS, quality:() => QN, screen:() => SCREEN, flying:() => flying && !paused, show };
+    world:() => W, net:() => NET, sharp:() => SHARP, AIR, cities:() => CITIES.map(c => c.id + ':' + (c.n || 0)), mos:mosFor, voices:VO, landmarks:() => LMS.map(L => L[0] + (L.done ? '*' : '')), snd:() => ({ sound:SET.sound, radio:SET.radio, ctx:AU.ctx ? AU.ctx.state : '', eng:AU.eng ? (AU.eng.jet ? 'jet' : 'prop') : '', log:AU.log.slice() }), view:() => view, fov:() => fovS, quality:() => QN, screen:() => SCREEN, flying:() => flying && !paused, show };
 })();
