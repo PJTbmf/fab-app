@@ -28,6 +28,7 @@
     invaders:{ n:'Fab Fox Space Mission', e:'🚀', unit:'rainbows', how:'Rainbows made before you stop. Each wave is a little faster than the last.' },
     pairs:{ n:'Fab Fox Pairs: memory ladder', e:'🃏', unit:'points', how:'One player, eight levels, more cards each time. Points for good remembering, never for speed.' },
     battleships:{ n:'Fab Fox Battleships', e:'⚓', unit:'points', how:'Us vs the computer. Win to score: trickier seas score more, and every shot you did not need is a bonus.' },
+    fabair:{ n:'Fab Air', e:'✈️', unit:'pilot points', how:'One pilot, five missions. Your best score in each mission adds up. Points are for rings and gentle landings, never for speed.' },
     other:{ n:'Another game', e:'🎲', unit:'points', how:'Any game with a score, kept by the teacher.' }
   };
   const KEY = 'fab-scores';

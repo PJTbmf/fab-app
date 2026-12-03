@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Fab Air</title>
+<link rel="stylesheet" href="fabair/air.css">
+</head>
+<body>
+<!-- Fab Air (3 Dec 2026): a flight simulator for children aged 10 and over. Purely for fun. Real satellite pictures and real hills,
+     the UK and Ireland first. A UK map pack comes with the app; sharper detail streams in when the internet allows.
+     No accounts, no adverts, no chat. Nothing about a child is sent anywhere: the map servers only ever see a request for map squares. -->
+<div id="globe" aria-hidden="true"></div>
+<div id="cesCred" hidden></div>
+<div id="hud" hidden>
+  <div class="h-top">
+    <button type="button" class="hb" id="bPause" aria-label="Pause">Pause</button>
+    <div class="h-compass" id="hHdg" aria-live="off">000° N</div>
+    <button type="button" class="hb" id="bCam">View</button>
+  </div>
+  <div class="h-msg" id="hMsg" role="status" aria-live="polite"></div>
+  <div class="h-gauge left"><small>Speed</small><b id="hSpd">0</b><i>knots</i></div>
+  <div class="h-gauge right"><small>Height</small><b id="hAlt">0</b><i>feet</i><span id="hVs"></span></div>
+  <div class="h-warn" id="hWarn" hidden></div>
+  <div class="h-next" id="hNext"></div>
+  <div class="h-stick" id="stick" aria-label="Flight stick: drag to steer"><span id="knob"></span></div>
+  <div class="h-btns">
+    <button type="button" class="hb" id="bAuto">Autopilot</button>
+    <button type="button" class="hb" id="bFlaps">Flaps</button>
+    <button type="button" class="hb" id="bBrake">Brakes</button>
+  </div>
+  <div class="h-thr" id="thr" aria-label="Power: drag up for more"><span id="thrFill"></span><b>Power</b></div>
+  <div class="h-toast" id="toast" hidden></div>
+  <div class="h-credit">Satellite pictures: Sentinel-2 cloudless by EOX (Copernicus Sentinel data 2016 &amp; 2017) · Hills: Mapzen terrain tiles</div>
+</div>
+<div id="fade" hidden><div id="fadeIn"></div></div>
+<div id="menu"></div>
+<script src="fabair/air.js"></script>
+</body>
+</html>

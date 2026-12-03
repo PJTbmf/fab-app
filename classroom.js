@@ -112,7 +112,7 @@
     tag = document.createElement('div'); tag.id = 'fabTag'; tag.className = 'fh-tag'; tag.hidden = true; (document.querySelector('header') || document.body).appendChild(tag);
     tag.addEventListener('click', e => { if(e.target.closest('#fabTagHelp')) fabHelp(); });
   }
-  const FULLWIN = ['screen-world', 'screen-code', 'screen-sanct'];
+  const FULLWIN = ['screen-world', 'screen-code', 'screen-sanct', 'screen-fabair'];
   function paint(){
     if(!banner) return;
     const c = who(), on = classOn(), up = on && raised(), act = (document.querySelector('.screen.active') || {}).id || '';
