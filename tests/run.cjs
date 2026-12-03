@@ -3760,9 +3760,39 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       return out; });
     const hud = await pg.evaluate(() => /LiDAR © Environment Agency 2022/.test(document.querySelector('.h-credit').textContent));
     await pg.close();
-    assert(r.mos === '14,14,12,11,13,13,11,11,12' && r.files === 'true,true,true', 'the sharpest pieces answer close up over London and Edinburgh, coarser ones further off, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
-    assert(r.towers === 'true|true|true|true|true|london:0,edinburgh:0', 'the tall buildings of both cities are listed with sensible sizes and heights: ' + r.towers);
+    assert(r.mos === '14,14,12,11,13,13,11,14,12' && r.files === 'true,true,true', 'the sharpest pieces answer close up over London and Edinburgh, coarser ones further off, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.towers === 'true|true|true|true|true|london:0,edinburgh:0,manchester:0,cardiff:0', 'the tall buildings of both cities are listed with sensible sizes and heights: ' + r.towers);
     assert(r.credit === 'true|true|true' && hud, 'the laser-survey sources and their licence are credited, on the flying screen too: ' + r.credit + ' ' + hud);
+    assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
+  });
+  /* ---------- Round 64 (3 Dec): more laser-drawn areas (Lake District, Manchester Airport, Cardiff Airport) and a drawn tile picture for Fab Air ---------- */
+  await test('Round 64: Fab Air has its own drawn tile picture, and the Lake District, Manchester and Cardiff are drawn from laser-survey heights too', async () => {
+    const ap = await browser.newPage(); ap.on('pageerror', e => errors.push(`/index.html: ${e.message}`));
+    await ap.goto(base + '/index.html?learner=kestrel-641'); await ap.waitForFunction(() => typeof showScreen === 'function');
+    const tile = await ap.evaluate(() => { showScreen('screen-games'); const e = document.querySelector('#gamesAirBtn .emoji'); return [e.dataset.fi, !!e.querySelector('svg'), e.querySelectorAll('svg path, svg circle').length > 5, /[\u{1F300}-\u{1FAFF}]/u.test(document.getElementById('gamesAirBtn').textContent)].join(); });
+    await ap.close();
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    const outside = []; pg.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await pg.goto(base + '/fabair.html?learner=kestrel-641'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir;
+      const t = (lat, lon, z) => [Math.floor((lon + 180) / 360 * 2 ** z), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z)], m = (la, lo, z) => { const [x, y] = t(la, lo, z); return F.mos(x, y, z); };
+      /* the Lake District at 3 m (Windermere's start, Ambleside, Scafell Pike); Manchester and Cardiff airports at 1.5 m close up and 6 m from further off; Loch Lomond is left as it was */
+      out.mos = [m(54.385, -2.934, 15), m(54.43, -2.96, 14), m(54.4542, -3.2115, 16), m(53.355, -2.27, 16), m(53.355, -2.27, 13), m(51.397, -3.34, 16), m(51.397, -3.34, 13), m(56.01, -4.6, 15)].join();
+      const pic = async n => { const q = await fetch('fabair/pack/' + n); return q.ok && (await q.blob()).size > 15000; };
+      const lk = t(54.43, -2.96, 13), mn = t(53.355, -2.27, 14), mo = t(53.355, -2.27, 12), cf = t(51.397, -3.34, 14), co = t(51.397, -3.34, 12);
+      out.files = [await pic('s13_' + lk[0] + '_' + lk[1] + '.jpg'), await pic('s14_' + mn[0] + '_' + mn[1] + '.jpg'), await pic('s12_' + mo[0] + '_' + mo[1] + '.jpg'), await pic('s14_' + cf[0] + '_' + cf[1] + '.jpg'), await pic('s12_' + co[0] + '_' + co[1] + '.jpg')].join();
+      const tw = async id => (await (await fetch('fabair/pack/towers_' + id + '.json')).json()).t, ok = a => a.every(x => x.length === 6 && x[5] >= 20 && x[5] < 340 && x[2] > 3 && x[3] > 3);
+      const M = await tw('manchester'), Cf = await tw('cardiff'), E = await tw('edinburgh'), top = a => Math.round(Math.max(...a.map(x => x[5])));
+      /* Manchester's tallest is its control tower (about 60 m); Cardiff's is the old power-station chimney along the coast; Edinburgh no longer lists the Forth bridges' cables as walls */
+      out.towers = [M.length > 20 && ok(M), top(M) > 45 && top(M) < 80, Cf.length > 30 && ok(Cf), top(Cf) > 100 && top(Cf) < 170, E.length > 80 && ok(E), top(E) < 100, !E.some(x => x[1] < -3.39 && x[0] > 55.99)].join('|');
+      F.show('credits'); const c = document.getElementById('menu').textContent; out.credit = [/London, Manchester and the Lake District/.test(c), /Contains Natural Resources Wales information © Natural Resources Wales and Database Right/.test(c), /All under the Open Government Licence v3\.0/.test(c)].join('|'); F.show('home');
+      return out; });
+    const hud = await pg.evaluate(() => /Natural Resources Wales \(OGL\)/.test(document.querySelector('.h-credit').textContent));
+    await pg.close();
+    assert(tile === 'plane,true,true,false', 'the Fab Air tile on the Games page shows a drawn aeroplane, not an emoji: ' + tile);
+    assert(r.mos === '13,13,13,14,12,14,12,11' && r.files === 'true,true,true,true,true', 'the new sharp pieces answer over the Lake District, Manchester and Cardiff, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.towers === 'true|true|true|true|true|true|true', 'the tall buildings are listed with sensible sizes and heights, and the bridge cables are gone: ' + r.towers);
+    assert(r.credit === 'true|true|true' && hud, 'the English and Welsh laser-survey sources are credited, on the flying screen too: ' + r.credit + ' ' + hud);
     assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
