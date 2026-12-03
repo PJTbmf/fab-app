@@ -186,3 +186,7 @@
   .mu-msg.show{ background:rgba(43,26,18,.94); color:#fff; box-shadow:none; }
 }
 @media (prefers-reduced-motion:reduce){ .mu-key.white.next, .mu-btn.rec.on{ animation:none; } }
+/* round 59: the sound chooser (piano, guitar, cello, bells, music box, organ) */
+.mu-instmenu{ position:fixed; z-index:10050; display:grid; grid-template-columns:repeat(2, minmax(140px, 1fr)); gap:8px; padding:10px; background:#FFF9EE; border:3px solid var(--ink, #2b1a12); border-radius:18px; box-shadow:0 6px 0 rgba(43,26,18,.18); }
+.mu-instmenu button{ min-height:52px; border:2px solid #e8d6b4; border-radius:14px; background:#fff; font:700 1.05rem var(--disp); color:var(--ink, #2b1a12); cursor:pointer; text-align:left; padding:6px 12px; }
+.mu-instmenu button[aria-pressed="true"]{ background:#FFE08A; border-color:var(--ink, #2b1a12); }

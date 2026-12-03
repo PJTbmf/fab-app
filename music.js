@@ -73,8 +73,18 @@
       about:'A traditional English carol. It starts with one note before the first bar.', bars:[
       'G4q:We',
       'C5q:wish C5e:you D5e:a C5e:mer- B4e:ry', 'A4q:Christ- A4q:mas, A4q:we', 'D5q:wish D5e:you E5e:a D5e:mer- C5e:ry', 'B4q:Christ- G4q:mas, G4q:we',
-      'E5q:wish E5e:you F5e:a E5e:mer- D5e:ry', 'C5q:Christ- A4q:mas G4e:and G4e:a', 'A4q:hap- D5q:py B4q:new', 'C5h.:year!'] }
+      'E5q:wish E5e:you F5e:a E5e:mer- D5e:ry', 'C5q:Christ- A4q:mas G4e:and G4e:a', 'A4q:hap- D5q:py B4q:new', 'C5h.:year!'] },
+    /* December only (the one Christmas switch, specialdays.js): carols that fit the keyboard, C to F, all white keys */
+    { id:'silent-night', title:'Silent Night', level:3, time:[3, 4], bpm:80, lines:[4, 4, 4, 4, 4, 3], noWords:true, christmas:true, season:'xmas',
+      about:'A carol from Austria, first sung on Christmas Eve 1818. Music by Franz Gruber. Sing the words as you play, if you know them.', bars:[
+      'G4q. A4e G4q', 'E4h.', 'G4q. A4e G4q', 'E4h.',
+      'D5h D5q', 'B4h.', 'C5h C5q', 'G4h.',
+      'A4h A4q', 'C5q. B4e A4q', 'G4q. A4e G4q', 'E4h.',
+      'A4h A4q', 'C5q. B4e A4q', 'G4q. A4e G4q', 'E4h.',
+      'D5h D5q', 'F5q. D5e B4q', 'C5h.', 'E5h.',
+      'C5q. G4e E4q', 'G4q. F4e D4q', 'C4h.'] }
   ];
+  const inSeason = s => !s.season || (s.season === 'xmas' ? (typeof window.fabXmas === 'function' ? !!window.fabXmas() : (new Date().getMonth() === 11)) : true);
   const LEVELS = { 1:'⭐ First songs', 2:'⭐⭐ Next songs', 3:'⭐⭐⭐ Bigger songs' };
   function parseBar(txt){
     return txt.trim().split(/\s+/).map(tok => {
@@ -221,7 +231,8 @@
 
   /* ---------- sound ---------- */
   const A = { ctx:null, out:null, inst:'piano' };
-  const INST = { piano:{ n:'Piano', ic:'🎹' }, box:{ n:'Music box', ic:'🎶' }, organ:{ n:'Organ', ic:'🎵' } };
+  /* round 59 (Patrick, 2 Dec: children asked for a guitar, a cello and bells) */
+  const INST = { piano:{ n:'Piano', ic:'🎹' }, guitar:{ n:'Guitar', ic:'🎸' }, cello:{ n:'Cello', ic:'🎻' }, bells:{ n:'Bells', ic:'🔔' }, box:{ n:'Music box', ic:'🎶' }, organ:{ n:'Organ', ic:'🎵' } };
   function audio(){
     if(!A.ctx){
       const C = window.AudioContext || window.webkitAudioContext; if(!C) return null;
@@ -239,7 +250,13 @@
   function voice(ctx, dest, m, t, inst, vel, dur){
     const f = hz(m), g = ctx.createGain(), oscs = [];
     let into = dest, release = .25;
-    if(inst === 'piano'){
+    if(inst === 'guitar' || inst === 'cello'){
+      /* a string: bright at the start, then mellow (guitar), or a warm bowed tone that swells (cello, an octave lower) */
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = inst === 'cello' ? .7 : 1.2;
+      if(inst === 'guitar'){ lp.frequency.setValueAtTime(Math.min(8000, f * 9), t); lp.frequency.setTargetAtTime(Math.min(2600, f * 2.4), t, .12); }
+      else lp.frequency.value = Math.min(2400, f * 5);
+      lp.connect(dest); into = lp;
+    } else if(inst === 'piano'){
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .4;
       lp.frequency.setValueAtTime(Math.min(9000, f * 10), t); lp.frequency.setTargetAtTime(Math.min(4200, f * 3.2), t, .3);
       lp.connect(dest); into = lp;
@@ -247,7 +264,20 @@
     g.connect(into);
     const add = (type, mult, gain, det) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f * mult; if(det) o.detune.value = det; const og = ctx.createGain(); og.gain.value = gain; o.connect(og); og.connect(g); oscs.push(o); };
     g.gain.setValueAtTime(0, t);
-    if(inst === 'box'){
+    if(inst === 'guitar'){
+      add('sawtooth', 1, .32); add('triangle', 1, .5, -4); add('sine', 2, .14, 3);
+      g.gain.linearRampToValueAtTime(.62 * vel, t + .003); g.gain.setTargetAtTime(.2 * vel, t + .01, .2); g.gain.setTargetAtTime(0, t + .3, .9); release = .2;
+    } else if(inst === 'cello'){
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 5.2; lg.gain.value = f / 2 * .006;
+      lfo.connect(lg); oscs.push(lfo);
+      const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = f / 2; lg.connect(o1.frequency); const g1 = ctx.createGain(); g1.gain.value = .42; o1.connect(g1); g1.connect(g); oscs.push(o1);
+      add('triangle', .5, .4, 5); add('sine', 1, .12);
+      g.gain.linearRampToValueAtTime(.42 * vel, t + .09); g.gain.setTargetAtTime(.34 * vel, t + .12, .4); release = .35;
+    } else if(inst === 'bells'){
+      /* a bell: partials that aren't whole multiples, ringing on */
+      add('sine', 1, .55); add('sine', 2.76, .22); add('sine', 5.4, .1); add('sine', 8.93, .05);
+      g.gain.linearRampToValueAtTime(.5 * vel, t + .002); g.gain.setTargetAtTime(0, t + .005, .9); release = .6;
+    } else if(inst === 'box'){
       add('sine', 1, .8); add('sine', 2, .08); add('sine', 4, .12);
       g.gain.linearRampToValueAtTime(.55 * vel, t + .004); g.gain.setTargetAtTime(0, t + .01, .38); release = .3;
     } else if(inst === 'organ'){
@@ -349,7 +379,13 @@
     $m('#muSlow').addEventListener('click', () => { M.slow = !M.slow; paintBar(); if(M.listen){ stopListen(true); listenPlay(); } });
     $m('#muAgain').addEventListener('click', () => { if(M.find){ setMode(M.mode); return; } stopListen(true); M.pos = 0; M.miss = 0; M.helps = 0; M.lastLine = 0; paintAll(); toast(''); });
     $m('#muClear').addEventListener('click', () => { M.free = []; renderSheet(); });
-    $m('#muInst').addEventListener('click', () => { const ks = Object.keys(INST); A.inst = ks[(ks.indexOf(A.inst) + 1) % ks.length]; saveOpts(); paintBar(); const c = audio(); if(c) voice(c, A.out, 67, c.currentTime + .01, A.inst, .7, .4); });
+    /* round 59: six sounds, so the button opens a small chooser (each one plays a note when picked) */
+    $m('#muInst').addEventListener('click', e => { e.stopPropagation(); let mn = document.getElementById('muInstMenu'); if(mn){ mn.remove(); return; }
+      mn = document.createElement('div'); mn.id = 'muInstMenu'; mn.className = 'mu-instmenu'; mn.setAttribute('role', 'group'); mn.setAttribute('aria-label', 'Choose a sound');
+      mn.innerHTML = Object.keys(INST).map(k => `<button type="button" data-inst="${k}" aria-pressed="${A.inst === k}"><b aria-hidden="true">${INST[k].ic}</b> ${esc(INST[k].n)}</button>`).join('');
+      document.body.appendChild(mn); { const r = $m('#muInst').getBoundingClientRect(); mn.style.top = Math.round(r.bottom + 6) + 'px'; mn.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - 330))) + 'px'; }
+      mn.addEventListener('click', ev => { const b = ev.target.closest('[data-inst]'); if(!b) return; ev.stopPropagation(); A.inst = b.dataset.inst; saveOpts(); paintBar(); mn.remove(); const c = audio(); if(c) voice(c, A.out, 67, c.currentTime + .01, A.inst, .7, .6); });
+      setTimeout(() => document.addEventListener('click', function off(ev){ if(!mn.contains(ev.target)){ mn.remove(); document.removeEventListener('click', off); } }), 0); });
     $m('#muRec').addEventListener('click', () => { if(M.rec) stopRec(); else openPanel('record'); });
     el.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { M.opt[b.dataset.opt] = !M.opt[b.dataset.opt]; saveOpts(); paintAll(); }));
     $m('#muOctDown').addEventListener('click', () => { M.oct = Math.max(-2, M.oct - 1); buildKb(); });
@@ -869,10 +905,12 @@
       return;
     }
     if(kind === 'songs'){
-      const groups = [1, 2, 3].map(lv => `<h3>${LEVELS[lv]}</h3><div class="mu-songs">${SONGS.filter(s => s.level === lv).map(s => {
-        const st = starsOf(s.id);
-        return `<button type="button" class="mu-songcard" data-song="${s.id}"><b>${esc(s.title)}${s.christmas ? ' <span aria-label="Christmas">🎄</span>' : ''}</b><span class="mu-uses">Notes: ${s.uses.join(' ')}</span><span class="mu-stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span>${'★'.repeat(3 - st)}</span></span></button>`;
-      }).join('')}</div>`).join('');
+      const card = s => { const st = starsOf(s.id);
+        return `<button type="button" class="mu-songcard" data-song="${s.id}"><b>${esc(s.title)}${s.christmas ? ' <span aria-label="Christmas">🎄</span>' : ''}</b><span class="mu-uses">Notes: ${s.uses.join(' ')}</span><span class="mu-stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span>${'★'.repeat(3 - st)}</span></span></button>`; };
+      /* in the Christmas season (15 November to 31 December, or a teacher's link) the carols come first; December-only ones hide in January */
+      const xm = SONGS.some(s => s.season === 'xmas' && inSeason(s));
+      const groups = (xm ? `<h3 id="muXmas">🎄 Christmas songs <small>(the carols are here until the end of December)</small></h3><div class="mu-songs">${SONGS.filter(s => s.christmas && inSeason(s)).map(card).join('')}</div>` : '') +
+        [1, 2, 3].map(lv => `<h3>${LEVELS[lv]}</h3><div class="mu-songs">${SONGS.filter(s => s.level === lv && !s.season && !(xm && s.christmas)).map(card).join('')}</div>`).join('');
       showPanel(`<div class="mu-card mu-wide"><div class="mu-ph"><h2>🎵 Choose a song</h2><button type="button" class="mu-btn" data-act="close" aria-label="Close">✕<span class="mu-lbl"> Close</span></button></div>
         <button type="button" class="mu-songcard free" data-song=""><b>🎹 Free play</b><span class="mu-uses">Play anything you like</span></button>
         ${groups}

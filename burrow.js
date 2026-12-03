@@ -80,7 +80,7 @@
     'how:papyrus':'the poster: how papyrus was made', 'how:cartouche':'the poster: how a scribe wrote a royal name', 'how:pyramid':'the poster: how the pyramids were built', 'how:mosaic':'the poster: how a mosaic was made' };
   function mkAct(id){ const m = /^mk:([a-z]+):([a-z]+(?::[a-z]+)?)$/.exec(String(id || '')); if(!m) return null; const w = ACTS.find(a => a.id === 'explore:' + m[1]), pc = MK[m[2]];
     return w && pc ? { id, n:w.n + ': ' + pc, ic:w.ic, e:w.e } : null; }
-  const actOf = id => ACTS.find(a => a.id === id) || mkAct(id) || (String(id || '').indexOf('bk:') === 0 && window.FabBooklets ? FabBooklets.act(id) : String(id || '').indexOf('fp:') === 0 ? fpAct(id) : null);
+  const actOf = id => ACTS.find(a => a.id === id) || mkAct(id) || (String(id || '').indexOf('day:') === 0 && window.FabDays ? FabDays.act(id) : null) || (String(id || '').indexOf('bk:') === 0 && window.FabBooklets ? FabBooklets.act(id) : String(id || '').indexOf('fp:') === 0 ? fpAct(id) : null);
   /* a flightpath set as the day's practice in a week plan: 'fp:<pack id>', at the child's own step */
   function fpAct(id){ let p = null; try{ p = packById(String(id).slice(3)); }catch(e){} return p && pathOf(p) ? { id:'fp:' + p.id, n:'Flightpath: ' + p.title, ic:'map', e:'🗺️' } : null; }
   /* theme weeks: a few gentle starters a teacher can tap (drafts for a teacher to check and change) */
@@ -114,6 +114,7 @@
       else if(k === 'sanct'){ fabOpenSanct(); window.fabSanctFrom = 'screen-me'; }
       else if(k === 'studio'){ window.fabWorldOpen = 'studio'; showScreen('screen-world'); }
       else if(k === 'move'){ window.fabWorldOpen = 'studiomove:' + v; showScreen('screen-world'); }
+      else if(k === 'day' && window.FabDays) FabDays.open(v, 'screen-me');   /* round 58: a special day set as a task */
       else if(k === 'world') showScreen('screen-world');
       else if(k === 'canvas') FabBoard.open({ id:'workbook', title:'My workbook', back:'screen-me' });
       else if(k === 'music') FabMusic.open(null, { back:'screen-me' });
@@ -129,6 +130,7 @@
     const extras = arr(o.x).slice(0, o.w ? 30 : 4).map(r => { r = arr(r); const a = String(r[0] || ''); return { r:['m', 'p', 'f'].includes(r[5]) ? r[5] : '', a:actOf(a) ? a : '', t:clean(r[1], a === 'booklet' || a.indexOf('bk:') === 0 ? 80 : 60), n:clean(r[2], 80), th:clean(r[3], 30), d:/^\d{4}-\d\d-\d\d$/.test(String(r[4] || '')) ? String(r[4]) : '', e:/^\d{4}-\d\d-\d\d$/.test(String(r[6] || '')) ? String(r[6]) : '' }; }).filter(extraOK);
     /* a well done from the teacher, in their own words (the Teachers' area) */
     const praise = arr(cur0(code).praise).concat(arr(o.k).slice(0, 3).map(r => ({ t:clean(arr(r)[0], 60), d:today() })).filter(x => x.t));
+    try{ if(window.FabStore && FabStore.merge) arr(o.fb).slice(0, 10).forEach(r => { r = arr(r); FabStore.merge(code, String(r[0] || ''), { comment:r[1], rewards:String(r[2] || '').split(' ').filter(Boolean), t:Number(r[3]) || 0 }); }); }catch(e){}
     const t = Number(o.t) || 0, cur = read(code);
     if(cur.t && cur.t >= t) return true;
     if(o.m){ /* a class link adds to what the child already has; it never takes work away */
@@ -156,6 +158,8 @@
   function todays(code){ const d = today(); return read(code).items.map((it, i) => Object.assign({ i }, it)).filter(it => !it.d || it.d <= d); }
   /* Set work shows from its day onwards. Work from a WEEK PLAN (it has a role) belongs to its own day: today's main task and practice;
      "if you finish" only once today's main task is done; a main task not finished earlier in the week stays, marked "if you like". */
+  /* round 58: a lesson done in the app is marked done when it's handed in, so it has no "I did it" (that stays for work on paper, the board or out loud) */
+  function handsIn(x, a){ return !!(x.a && x.a.indexOf('bk:') === 0 && !(a && a.show)); }
   function todaysExtras(code){
     const d = today(), all = read(code).extras.map((x, i) => Object.assign({ i }, x)), t0 = new Date(); t0.setDate(t0.getDate() - 6);
     const since = t0.getFullYear() + '-' + String(t0.getMonth() + 1).padStart(2, '0') + '-' + String(t0.getDate()).padStart(2, '0');
@@ -244,7 +248,8 @@
     const order = Object.keys(g).sort((a, b) => (a === 'Things I made') - (b === 'Things I made') || a.localeCompare(b));
     const card = m => `<button type="button" class="bw-mcard" data-bwmade="${h(m.k)}" data-id="${h(m.id)}">
         ${m.pic ? `<img src="${h(m.pic)}" alt="">` : `<span class="bw-mic">${m.ic}</span>`}<b>${h(m.t)}</b><small>${h(m.s)}</small><span class="bw-cta">${h(m.b)}</span></button>`;
-    return `<div class="me-card bw-shelf" id="bwMade"><h3 class="bw-h">${ic('picture', '🗂️')} My work</h3>
+    const sendBtn = window.FabSend && list.some(m => m.k === 'lesson') ? FabSend.button(code, 'Send my work to my teacher') : '';
+    return `<div class="me-card bw-shelf" id="bwMade"><h3 class="bw-h">${ic('picture', '🗂️')} My work</h3>${sendBtn}
       ${list.length ? order.map(f => `<details class="bw-folder" ${order.length < 3 || f === order[0] ? 'open' : ''}><summary><span aria-hidden="true">📁</span> ${FOLDER_PIC[f] || '📁'} ${h(f)} <small>(${g[f].length})</small></summary><div class="bw-made">${g[f].map(card).join('')}</div></details>`).join('')
         : '<p class="bw-none">Nothing here yet. Your lessons, writing, pictures and builds will wait for you here.</p>'}</div>`;
   }
@@ -274,7 +279,7 @@
     const tiles = list.map(it => { const S = statusOf(code, it); if(!S.po) return '';
       return { pic:h(S.pack.emoji || '📘'), t:S.pack.title, go:`data-bwgo="${it.i}"`, done:S.done, did:'' }; })
       .concat(xs.map(x => { const a = actOf(x.a) || ACTS[0], t = extraTitle(x).replace(/^EYFS:\s*/, '');
-        return { pic:a.big ? h(a.e) : ic(a.ic, a.e), t, go:x.a && !a.show ? `data-bwxgo="${x.i}"` : '', done:x.dn, did:x.dn ? '' : `data-bwxdone="${x.i}"` }; })).filter(Boolean);
+        return { pic:a.big ? h(a.e) : ic(a.ic, a.e), t, go:x.a && !a.show ? `data-bwxgo="${x.i}"` : '', done:x.dn, did:x.dn || handsIn(x, a) ? '' : `data-bwxdone="${x.i}"` }; })).filter(Boolean);
     const all = tiles.length && tiles.every(x => x.done);
     const hello = !tiles.length ? 'Hello! Your teacher will choose something fun with you.' : all ? 'You did it all! Brilliant!' : 'Hello! Here is what we are doing today.';
     return `<div class="me-card bw-shelf bw-little" id="bwToday">
@@ -299,12 +304,12 @@
         <div class="bw-what">${x.r === 'f' ? '<span class="bw-theme bw-role">If you finish</span>' : x.late ? `<span class="bw-theme bw-role">From ${h(dayName(x.d))}, if you like</span>` : x.r === 'p' ? '<span class="bw-theme bw-role">Practise</span>' : ''}${x.th ? `<span class="bw-theme">${h(x.th)}</span>` : ''}<b>${h(extraTitle(x))}</b>${x.t && x.a ? `<span>${h(a.n)}</span>` : ''}${a.show ? `<span class="bw-show">${h(a.show)}</span>` : ''}${x.n ? `<em>Your teacher says: ${h(x.n)}</em>` : ''}</div>
         ${x.dn ? '<span class="bw-status">⭐ Done</span>' : ''}
         ${x.a && !a.show ? `<button type="button" class="btn ${x.dn ? 'soft small' : 'leaf'}" data-bwxgo="${x.i}">${x.dn ? 'Do more' : begun(code, x.a) ? 'Carry on ➡️' : 'Start ➡️'}</button>` : ''}
-        ${x.dn ? '' : `<button type="button" class="btn soft small" data-bwxdone="${x.i}">I did it</button>`}</li>`; }).join('');
+        ${x.dn || handsIn(x, a) ? '' : `<button type="button" class="btn soft small" data-bwxdone="${x.i}">I did it</button>`}</li>`; }).join('');
     const xn = xs.filter(x => !x.late && x.r !== 'f');
     const total = list.length + xn.length;
     const nDone = list.filter(it => statusOf(code, it).done).length + xn.filter(x => x.dn).length, all = total && nDone === total;
     const say = !total ? (homeOn() ? '<p class="bw-none">No tasks yet today. Your teacher will choose something with you.</p>' : '<p class="bw-none">Nothing is set for today. Choose anything you like.</p>')
-      : all ? '<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All done for today. Brilliant!</b>Your stars are waiting in Fab Fox World.</div></div>'
+      : all ? '<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All done for today. Brilliant!</b>Your berries are waiting in Fab Fox World.</div></div>'
       : `<div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>${total === 1 ? 'One thing to do today' : total + ' things to do today'}</b>Start at the top. You can stop for a rest at any time.</div></div>`;
     const inProg = pathPacks().map(p => ({ p, pr:progress(code, p) })).filter(x => x.pr).sort((x, y) => y.pr.saved - x.pr.saved).slice(0, 6);
     const card = (p, sub, label) => `<button type="button" class="bw-card" data-bwopen="${h(p.id)}"><span class="bw-emoji" aria-hidden="true">${h(p.emoji || '📘')}</span><b>${h(p.title)}</b>${sub}<span class="bw-cta">${label}</span></button>`;
@@ -326,7 +331,7 @@
         `<span class="bw-bar" role="img" aria-label="${x.pr.secured.length} of ${x.pr.n} steps secure"><i style="width:${Math.round(100 * x.pr.secured.length / x.pr.n)}%"></i></span><small>On step ${x.pr.step + 1} · ${x.pr.secured.length} of ${x.pr.n} secure</small>`, 'Carry on ➡️')).join('')}</div></div>` : ''}
       ${free.length ? `<div class="me-card bw-shelf" id="bwFree"><h3>🎈 Free choice</h3><p class="hint">Your teacher has opened these for any time you like.</p><div class="bw-cards">${free.map(p => card(p, `<small>${h(p.subject || '')} · ${h(p.years || '')}</small>`, 'Open ➡️')).join('')}</div></div>` : ''}
       ${certs.length ? `<div class="me-card bw-shelf" id="bwCerts"><h3>🏅 My checkpoints</h3><div class="me-tre">${certs.map(r => `<span>🏅 ${h(r.title)}</span>`).join('')}</div></div>` : ''}
-      ${homeOn() ? madeHTML(code) + `<p class="bw-teach" id="bwTeach"><button type="button" class="btn small soft" data-bwmore>For teachers</button></p>` : ''}`;
+      ${homeOn() ? madeHTML(code) + (window.FabDays ? FabDays.burrowHTML() : '') + `<p class="bw-teach" id="bwTeach"><button type="button" class="btn small soft" data-bwmore>For teachers</button></p>` : ''}`;
   }
   function wire(box, code){
     box.querySelectorAll('[data-bwgo]').forEach(b => b.addEventListener('click', () => { snd('ding'); go(code, Number(b.dataset.bwgo)); }));
@@ -353,76 +358,13 @@
     const x = arr(opt.extras).map(e => ({ a:actOf(e.a) ? e.a : '', t:clean(e.t, e.a === 'booklet' || String(e.a).indexOf('bk:') === 0 ? 80 : 60), n:clean(e.n, 80), th:clean(e.th, 30), d:e.d || '', e:/^\d{4}-\d\d-\d\d$/.test(String(e.e || '')) ? e.e : '', r:['m', 'p', 'f'].includes(e.r) ? e.r : '' })).filter(extraOK).slice(0, opt.week ? 30 : 4).map(e => e.e ? [e.a, e.t, e.n, e.th, e.d, e.r, e.e] : e.r ? [e.a, e.t, e.n, e.th, e.d, e.r] : [e.a, e.t, e.n, e.th, e.d]);
     const o = { t:Date.now(), a, f:free }; if(x.length) o.x = x;
     const k = clean(opt.praise, 60); if(k) o.k = [[k]];
+    /* round 58: comments and rewards the teacher gave on their own computer (Gather the work) go back inside the link; never the assessment */
+    try{ if(window.FabStore){ const old = Date.now() - 60 * 864e5, fb = FabStore.forChild(code).filter(r => r.t > old).slice(0, 10); if(fb.length) o.fb = fb.map(r => [r.item, r.comment, r.rewards.join(' '), r.t]); } }catch(e){}
     if(opt.merge || k) o.m = 1;
     if(opt.week) o.w = 1;
     return location.origin + location.pathname + '?learner=' + encodeURIComponent(code) + (opt.cls ? '&class=1&quiet=1' : '') + (opt.home ? '&home=burrow' : '') + (opt.little ? '&little=1' : '') + (opt.gentle ? '&gentle=1' : '') + '&burrow=' + enc(o);
   }
-  function staffHTML(){
-    const P = pathPacks();
-    if(!F.init && P[0]){ F.init = true; F.rows[0].p = P[0].id; F.rows[0].d = today(); }
-    let known = []; try{ known = [...new Set([].concat(typeof pwCodes !== 'undefined' ? pwCodes : [], FabImpact.codes().filter(c => CODE_RE.test(c))))]; }catch(e){}
-    const row = (r, i) => { const po = pathOf(packById(r.p));
-      return `<div class="bw-row" data-row="${i}"><label><span>Flightpath</span><select data-bwf="p"><option value="" ${r.p ? '' : 'selected'}>No flightpath</option>${P.map(p => `<option value="${h(p.id)}" ${p.id === r.p ? 'selected' : ''}>${h((p.emoji || '') + ' ' + p.title + ' (' + (p.years || '') + ')')}</option>`).join('')}</select></label>
-        <label><span>Start at</span><select data-bwf="s">${po ? po.s.steps.map((s, k) => `<option value="${k}" ${Number(r.s) === k ? 'selected' : ''}>${k + 1}. ${h(s.name)}${s.year ? ' (' + h(s.year) + ')' : ''}</option>`).join('') : ''}</select></label>
-        <label><span>Day</span><input type="date" data-bwf="d" value="${h(r.d || '')}"></label>
-        <label class="bw-note"><span>Note for the child (optional)</span><input type="text" data-bwf="n" maxlength="80" value="${h(r.n || '')}" placeholder="Start with the 3 times table"></label>
-        ${F.rows.length > 1 ? `<button type="button" class="btn small soft" data-bwdel="${i}" aria-label="Remove this piece of work">✕</button>` : ''}</div>`; };
-    return `<div class="me-card" id="bwStaff"><h2>📌 Set work for a child’s Burrow</h2>
-      <p>Pick a Fab code and the work for a session. You get one link for that child. Paste it into their Pencil Spaces Web Viewer and their Burrow opens with <b>Today</b> filled in. <b>A signed-in child sees only what you set here</b>, their own flightpaths and the things they made: the full list on this page is the teachers’ view.</p>
-      <div class="bw-row"><label><span>Fab code</span><input type="text" id="bwCode" list="bwCodes" value="${h(F.code)}" placeholder="otter-482" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20"></label><datalist id="bwCodes">${known.map(c => `<option value="${h(c)}">`).join('')}</datalist></div>
-      ${F.rows.map(row).join('')}
-      <div class="st-row">${F.rows.length < 4 ? '<button type="button" class="btn small soft" id="bwAdd">➕ Add another piece of work</button>' : ''}</div>
-      <h3 class="bw-sub">Activities, challenges and theme weeks</h3>
-      <p class="hint">Set an activity from the app, a challenge in your own words, or both. A theme shows as a tag on the child’s card.</p>
-      ${F.extras.map((x, i) => `<div class="bw-row bw-xrow" data-xrow="${i}">
-        <label><span>Activity in the app</span><select data-bwx="a">${ACTS.map(a => `<option value="${h(a.id)}" ${a.id === x.a ? 'selected' : ''}>${h(a.n)}</option>`).join('')}</select></label>
-        <label class="bw-note"><span>Challenge in your own words (optional)</span><input type="text" data-bwx="t" maxlength="60" value="${h(x.t || '')}" placeholder="Make a kindness poster"></label>
-        <label><span>Theme (optional)</span><input type="text" data-bwx="th" maxlength="30" list="bwThemes" value="${h(x.th || '')}" placeholder="Anti-Bullying Week"></label>
-        <label><span>Day</span><input type="date" data-bwx="d" value="${h(x.d || '')}"></label>
-        <label class="bw-note"><span>Note for the child (optional)</span><input type="text" data-bwx="n" maxlength="80" value="${h(x.n || '')}"></label>
-        <button type="button" class="btn small soft" data-bwxdel="${i}" aria-label="Remove this activity or challenge">✕</button>
-        ${THEMES[x.th] ? `<div class="bw-ideas"><span>Ideas for ${h(x.th)}:</span>${THEMES[x.th].map((t, k) => `<button type="button" class="btn small soft" data-bwidea="${i}:${k}">${h(t[1])}</button>`).join('')}</div>` : ''}</div>`).join('')}
-      <datalist id="bwThemes">${Object.keys(THEMES).map(t => `<option value="${h(t)}">`).join('')}</datalist>
-      <div class="st-row">${F.extras.length < 4 ? '<button type="button" class="btn small soft" id="bwXAdd">➕ Add an activity or a challenge</button>' : ''}</div>
-      <details class="bw-freepick" ${F.free.length ? 'open' : ''}><summary><b>Free choice</b>: flightpaths this child may open at any time</summary><div class="bw-chips">${P.map(p => `<label><input type="checkbox" data-bwfree="${h(p.id)}" ${F.free.includes(p.id) ? 'checked' : ''}> ${h((p.emoji || '') + ' ' + p.title + (p.years ? ' (' + p.years + ')' : ''))}</label>`).join('')}</div></details>
-      <div class="bw-opts"><label><input type="checkbox" id="bwCls" ${F.cls ? 'checked' : ''}> <span><b>Class link</b>: the child’s code and a Help button show in the top bar, and sounds start off</span></label>
-</div>
-      <div class="st-row"><button type="button" class="btn leaf" id="bwMake">🔗 Make the Burrow link</button></div>
-      <p class="learn-msg" id="bwMsg" aria-live="polite">${h(F.msg)}</p>
-      ${F.link ? `<div class="st-codes"><div><input readonly id="bwLink" value="${h(F.link)}" aria-label="Burrow link for ${h(F.code)}"><button type="button" class="btn small soft" id="bwCopy">Copy link</button></div></div>` : ''}
-      <p class="hint">Fab codes only. Notes, challenges and themes travel inside the link, so please keep names and personal details out of them. A new link replaces the work from an older one. Work with no day shows straight away; work with a day shows from that day.</p></div>`;
-  }
-  function staffWire(box, redraw){
-    const card = box.querySelector('#bwStaff'); if(!card) return;
-    const code = card.querySelector('#bwCode');
-    code.addEventListener('input', () => { F.code = String(code.value || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); });
-    card.querySelectorAll('[data-bwf]').forEach(el => {
-      const i = Number(el.closest('[data-row]').dataset.row), f = el.dataset.bwf;
-      el.addEventListener(f === 'n' ? 'input' : 'change', () => { const r = F.rows[i]; if(!r) return;
-        if(f === 'p'){ r.p = el.value; r.s = 0; F.link = ''; redraw(); }
-        else if(f === 's'){ r.s = Number(el.value) || 0; F.link = ''; }
-        else if(f === 'd'){ r.d = el.value; F.link = ''; }
-        else r.n = el.value.slice(0, 80); });
-    });
-    card.querySelectorAll('[data-bwdel]').forEach(b => b.addEventListener('click', () => { F.rows.splice(Number(b.dataset.bwdel), 1); F.link = ''; snd('tick'); redraw(); }));
-    card.querySelectorAll('[data-bwx]').forEach(el => { const i = Number(el.closest('[data-xrow]').dataset.xrow), f = el.dataset.bwx;
-      el.addEventListener(f === 'a' || f === 'd' ? 'change' : 'input', () => { const x = F.extras[i]; if(!x) return; x[f] = f === 'a' || f === 'd' ? el.value : el.value.slice(0, f === 't' ? 60 : f === 'th' ? 30 : 80); F.link = ''; });
-      if(f === 'th') el.addEventListener('change', () => redraw()); });
-    card.querySelectorAll('[data-bwxdel]').forEach(b => b.addEventListener('click', () => { F.extras.splice(Number(b.dataset.bwxdel), 1); F.link = ''; snd('tick'); redraw(); }));
-    card.querySelectorAll('[data-bwidea]').forEach(b => b.addEventListener('click', () => { const [i, k] = b.dataset.bwidea.split(':').map(Number), x = F.extras[i], t = x && THEMES[x.th] && THEMES[x.th][k]; if(!t) return; x.a = t[0]; x.t = t[1]; F.link = ''; snd('tick'); redraw(); }));
-    const xadd = card.querySelector('#bwXAdd'); if(xadd) xadd.addEventListener('click', () => { F.extras.push({ a:'', t:'', n:'', th:'', d:F.rows[0] ? F.rows[0].d || today() : today() }); F.link = ''; snd('tick'); redraw(); });
-    const add = card.querySelector('#bwAdd'); if(add) add.addEventListener('click', () => { const P = pathPacks(); F.rows.push({ p:P[0] ? P[0].id : '', s:0, d:F.rows[0].d || today(), n:'' }); F.link = ''; snd('tick'); redraw(); });
-    card.querySelectorAll('[data-bwfree]').forEach(c => c.addEventListener('change', () => { const id = c.dataset.bwfree; F.free = c.checked ? F.free.concat(id).slice(0, 8) : F.free.filter(x => x !== id); F.link = ''; }));
-    const cls = card.querySelector('#bwCls'); if(cls) cls.addEventListener('change', () => { F.cls = cls.checked; F.link = ''; });
-    card.querySelector('#bwMake').addEventListener('click', () => {
-      F.code = String(code.value || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20);
-      if(!CODE_RE.test(F.code)){ F.link = ''; F.msg = 'Type a Fab code first: an animal, a dash and three numbers, like otter-482. Never a name.'; snd('gentle'); redraw(); return; }
-      if(!F.rows.some(r => r.p) && !F.extras.some(extraOK) && !F.free.length){ F.link = ''; F.msg = 'Choose a flightpath, an activity or a challenge first.'; snd('gentle'); redraw(); return; }
-      F.link = linkFor(F.code, F.rows, F.free, { cls:F.cls, extras:F.extras }); F.msg = 'Link ready for ' + F.code + '. It holds the work, the day and your note, and nothing else.'; snd('ding'); redraw();
-    });
-    const cp = card.querySelector('#bwCopy');
-    if(cp) cp.addEventListener('click', () => { const i = card.querySelector('#bwLink'); try{ navigator.clipboard.writeText(i.value); cp.textContent = 'Copied ✓'; }catch(e){ i.select(); cp.textContent = 'Press Ctrl+C'; } });
-  }
+  /* round 59 tidy-up: the old "Set work for a child’s Burrow" form (staffHTML, staffWire) is gone; work is set in the Teachers’ area (Plan a week, Set one task) */
 
   /* ---------- a Burrow link opens the Burrow ---------- */
   function fromLink(){
@@ -483,7 +425,7 @@
 `;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
 
-  window.FabBurrow = { shelvesHTML, wire, staffHTML, staffWire, read, apply, enc, dec, linkFor, progress, form:F, home:homeOn, made, acts:ACTS, act:actOf, mk:MK, actDone, themes:THEMES,
+  window.FabBurrow = { learnTile, shelvesHTML, wire, read, apply, enc, dec, linkFor, progress, form:F, home:homeOn, made, acts:ACTS, act:actOf, mk:MK, actDone, themes:THEMES,
     paths:pathPacks, pathOf, packById, status:statusOf, extraTitle, openAll, today, codeRe:CODE_RE };
 
   /* the Learning Hub's door leads to the Burrow for a signed-in child; the teacher's button opens the full list */
@@ -491,13 +433,23 @@
     const base = window.showScreen; if(typeof base !== 'function' || base._bw) return;
     const w = function(id){
       if(id === 'screen-me' || id === 'screen-hub') learnAll = false;
+      if(id === 'screen-hub') setTimeout(learnTile, 0);
       /* go through the newest showScreen, so every script that listens for the Burrow opening hears about it */
       if(id === 'screen-learn' && homeOn() && !learnAll && typeof fabLearnerCode === 'function' && fabLearnerCode() && document.getElementById('screen-me')) return window.showScreen('screen-me');
       return base.apply(this, arguments);
     };
     w._bw = true; window.showScreen = w;
   }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookHome); else hookHome();
+  /* round 59: for a signed-in child, the Learning Hub tile says where it goes (their Burrow), so the door isn't a surprise */
+  function learnTile(){
+    const t = document.querySelector('#screen-hub .learn-tile'); if(!t) return; const p = t.querySelector('p'), b = t.querySelector('.badge');
+    if(p && p.dataset.was == null) p.dataset.was = p.innerHTML; if(b && b.dataset.was == null) b.dataset.was = b.innerHTML;
+    const mine = homeOn() && typeof fabLearnerCode === 'function' && !!fabLearnerCode() && !!document.getElementById('screen-me');
+    if(p) p.innerHTML = mine ? 'Opens your Burrow: your tasks for today, your work and your learning' : p.dataset.was;
+    if(b) b.innerHTML = mine ? 'Your Burrow' : b.dataset.was;
+    t.setAttribute('aria-label', mine ? 'Learning Hub: opens your Burrow' : 'Learning Hub'); t.classList.toggle('bw-mine', mine);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { hookHome(); setTimeout(learnTile, 60); }); else { hookHome(); setTimeout(learnTile, 60); }
 
   /* open the Burrow once the page (and me.js, which builds the screen) is ready */
   function openHome(n){ if(document.getElementById('screen-me')){ try{ showScreen('screen-me'); }catch(e){} } else if((n || 0) < 100) setTimeout(() => openHome((n || 0) + 1), 30); }

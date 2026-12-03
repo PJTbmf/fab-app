@@ -91,7 +91,7 @@
       title:pack.title || s.title || 'My flightpath',
       lead:n ? `I have climbed ${n} step${n === 1 ? '' : 's'}. Here is what I can do now.` : 'My flightpath has begun. Every step I climb will show here.',
       cards,
-      fact:stars ? { label:`${stars} star${stars === 1 ? '' : 's'} earned`, text:'Every star turns into a berry for Fab’s basket in Fab Fox World.' } : null,
+      fact:stars ? { label:`${stars} berr${stars === 1 ? 'y' : 'ies'} earned`, text:'Every berry goes into Fab’s basket in Fab Fox World.' } : null,
       when:kid.when || P.stamp(),
       seal:n ? `${n} step${n === 1 ? '' : 's'} climbed!` : 'On my way!'
     });

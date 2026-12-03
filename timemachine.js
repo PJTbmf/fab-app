@@ -262,8 +262,8 @@
     if(V.act === 'sort') return sortHTML(w);
     if(V.act === 'match') return matchHTML(w);
     const all = me.m.length >= 3;
-    const head = all ? `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All three missions done. You’ve earned your ${h(w.n)} stamp!</b><span class="tm-stamprow">${stampHTML(w, p, true)}<span>A gem and your stars are waiting in Fab Fox World.</span></span></div></div>`
-      : `<div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Three missions, in any order</b>Each one earns 2 stars. Do all three for your passport stamp. You can stop after any of them.</div></div>`;
+    const head = all ? `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All three missions done. You’ve earned your ${h(w.n)} stamp!</b><span class="tm-stamprow">${stampHTML(w, p, true)}<span>A gem and your berries are waiting in Fab Fox World.</span></span></div></div>`
+      : `<div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Three missions, in any order</b>Each one earns 2 berries. Do all three for your passport stamp. You can stop after any of them.</div></div>`;
     return `${head}<ol class="tm-missions">
       <li class="tm-mis ${done(1) ? 'done' : ''}"><b>1. Find three things</b><span>Find them in ${h(w.where || 'the picture')} and tap them: ${w.find.map(id => { const s = w.spots.find(x => x.id === id); return `<span class="tm-chip ${me.seen.includes(id) ? 'got' : ''}">${s.e} ${h(s.n.replace(/^The /, ''))}</span>`; }).join(' ')}</span>${done(1) ? '<em>⭐ Done</em>' : '<button type="button" class="btn small soft" data-tm="tab" data-id="explore">Go and look</button>'}</li>
       <li class="tm-mis ${done(2) ? 'done' : ''}"><b>2. ${h(w.sort.h)}</b><span>${h(w.sort.ask)}</span>${done(2) ? '<em>⭐ Done</em>' : ''}<button type="button" class="btn small ${done(2) ? 'soft' : 'leaf'}" data-tm="act" data-id="sort">${done(2) ? 'Play again' : 'Start'}</button></li>
@@ -301,7 +301,7 @@
       <div class="tm-qs" role="group" aria-label="Questions to ask ${h(who.n)}">${who.qs.map(m => `<button type="button" class="tm-q ${me.asked.includes(m.id) ? 'asked' : ''} ${V.ask === m.id ? 'sel' : ''}" data-tm="ask" data-id="${m.id}">${h(m.q)}</button>`).join('')}<button type="button" class="tm-q tm-ownbtn ${V.own ? 'sel' : ''}" data-tm="own" aria-expanded="${!!V.own}">✏️ Ask your own question</button></div>
       ${V.own ? `<form class="tm-own" data-tmform="own"><label for="tmOwn">Type your question for ${h(who.n)}</label><div class="tm-ownrow"><input id="tmOwn" type="text" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="What would you like to know?"><button type="submit" class="btn small leaf">Ask</button></div></form>` : ''}
       ${k && Say.ok ? `<div class="choice-row tm-row"><button type="button" class="btn small soft" data-tm="sayans" data-saykey="${k}" data-idle="🔊 Hear it again">${Say.label(k, '🔊 Hear it again')}</button></div>` : ''}
-      ${me.chat ? '<p class="tm-yes">⭐ You asked great questions. That earned a star.</p>' : `<p class="hint">Ask three questions to earn a star. ${h(who.note)}</p>`}</div>`;
+      ${me.chat ? '<p class="tm-yes">⭐ You asked great questions. That earned a berry.</p>' : `<p class="hint">Ask three questions to earn a berry. ${h(who.note)}</p>`}</div>`;
   }
   /* Street View without a key: the same address Google Maps gives under Share › Embed a map */
   function svUrl(r){ return 'https://www.google.com/maps/embed?pb=' + ['!4v1764000000000', '!6m8', '!1m7', '!1s' + r.pano, '!2m2', '!1d' + r.lat, '!2d' + r.lng, '!3f' + (r.h || 0), '!4f' + (r.p || 0), '!5f' + (r.z || 0.78)].join(''); }
@@ -317,7 +317,7 @@
       <p class="hint">These are real photographs from Google Street View. Nothing loads from Google until you tap a place.</p></div>`;
   }
   function stopHTML(w){
-    return `<div class="me-card"><div class="fab-say"><span class="fab-char lark" role="img" aria-label="Mrs Lark"></span><div class="bubble"><b>A lovely place to stop.</b>Everything you found is saved in your passport, and your stars are on their way to Fab Fox World. ${h(w.n)} will be here next time.</div></div>
+    return `<div class="me-card"><div class="fab-say"><span class="fab-char lark" role="img" aria-label="Mrs Lark"></span><div class="bubble"><b>A lovely place to stop.</b>Everything you found is saved in your passport, and your berries are on their way to Fab Fox World. ${h(w.n)} will be here next time.</div></div>
       <div class="choice-row"><button type="button" class="btn leaf" data-tm="leave">Finish for now</button><button type="button" class="btn soft" data-tm="unstop">Keep exploring</button></div></div>`;
   }
   function teachHTML(w){
@@ -369,7 +369,7 @@
     const p = pass(), s = w.spots.find(x => x.id === id); if(!s) return;
     V.hot = id; V.tab = 'explore'; V.act = null; V.note = null; V.photo = false; Snd.stop();
     if(!p[w.id].seen.includes(id)){ p[w.id].seen.push(id); savePass(p); snd('ding'); } else snd('tick');
-    if(w.find.every(f => p[w.id].seen.includes(f)) && missionDone(w, 1, p)) V.flash = '⭐ You found all three things! Mission 1 is done, and 2 stars are on their way to Fab Fox World.';
+    if(w.find.every(f => p[w.id].seen.includes(f)) && missionDone(w, 1, p)) V.flash = '⭐ You found all three things! Mission 1 is done, and 2 berries are on their way to Fab Fox World.';
   }
   function openPack(id, step){
     const pack = (typeof Learn !== 'undefined' ? Learn.all() : []).find(x => x.id === id); if(!pack) return;
@@ -465,7 +465,7 @@
       const S = V.sort; if(!S.sel){ V.note = { k:'say', t:'Tap one of the things first.' }; render(); return; }
       const it = w.sort.items.find(x => x.id === S.sel);
       if((id === 'a') === !!it.a){ S.placed[it.id] = id; S.sel = null; V.note = { k:'say', t:'Yes! ' + it.tip }; snd('ding');
-        if(Object.keys(S.placed).length === w.sort.items.length){ const first = missionDone(w, 2, p); V.note = { k:'win', h:'Sorted, every one!', t:first ? 'That earned 2 stars for Fab Fox World.' : 'You really know this world.' }; } }
+        if(Object.keys(S.placed).length === w.sort.items.length){ const first = missionDone(w, 2, p); V.note = { k:'win', h:'Sorted, every one!', t:first ? 'That earned 2 berries for Fab Fox World.' : 'You really know this world.' }; } }
       else { S.sel = null; V.note = { k:'fix', h:'Not that one. Have another think.', t:it.tip }; snd('gentle'); }
       render(); return; }
     if(a === 'mobj'){ V.match.sel = V.match.sel === id ? null : id; V.note = null; snd('tick'); render(); return; }
@@ -473,7 +473,7 @@
       const M = V.match; if(!M.sel){ V.note = { k:'say', t:'Tap one of the things on the left first.' }; render(); return; }
       const it = w.match.items.find(x => x.id === M.sel);
       if(M.sel === id){ M.done.push(id); M.sel = null; V.note = { k:'say', t:'Yes! ' + it.n.charAt(0).toUpperCase() + it.n.slice(1) + ' is for ' + it.use + '.' }; snd('ding');
-        if(M.done.length === w.match.items.length){ const first = missionDone(w, 3, p); V.note = { k:'win', h:'Every one matched!', t:first ? 'That earned 2 stars for Fab Fox World.' : 'Brilliant matching.' }; } }
+        if(M.done.length === w.match.items.length){ const first = missionDone(w, 3, p); V.note = { k:'win', h:'Every one matched!', t:first ? 'That earned 2 berries for Fab Fox World.' : 'Brilliant matching.' }; } }
       else { M.sel = null; V.note = { k:'fix', h:'Not quite. Try a different job.', t:'Think about what ' + it.n + ' looks like, and where you saw it.' }; snd('gentle'); }
       render(); return; }
     if(a === 'ask' || a === 'ownask'){

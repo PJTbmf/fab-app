@@ -52,6 +52,8 @@
   @keyframes fhWave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   .fh-tag{position:absolute;top:6px;right:146px;z-index:5;display:flex;align-items:center;gap:6px;height:56px;box-sizing:border-box;background:#FFF6E6;color:#2B1A12;border:3px solid #2B1A12;border-radius:16px 18px 15px 19px;padding:3px 3px 3px 10px;font:italic 700 1rem Aleo,Georgia,serif}
   body.fh-notheme .fh-tag{right:80px}
+  body.fh-tagon .screen.active > .screen-top .screen-title{min-width:0;overflow-wrap:break-word;line-height:1.15}
+  @media (min-width:640px){ body.fh-tagon .screen.active > .screen-top{padding-right:330px} body.fh-tagon.fh-notheme .screen.active > .screen-top{padding-right:270px} }
   .fh-tag[hidden]{display:none}
   .fh-tag .fh-e{display:inline-flex;align-items:center}
   .fh-tag .fh-e svg{width:30px;height:30px}
@@ -100,7 +102,7 @@
     try{ on ? Sound.ding() : Sound.tick(); }catch(e){}
     paint(); return on;
   }
-  window.fabHelp = fabHelp; window.fabHelpUp = raised; window.fabEnergy = energy;
+  window.fabHelp = fabHelp; window.fabHelpUp = raised; window.fabEnergy = energy; window.fabSetEnergy = setEnergy;   /* round 58: the Wellbeing Hub asks the same question and saves to the same place */
   let banner, tag;
   function build(){
     banner = document.createElement('div'); banner.id = 'fabHand'; banner.className = 'fh-banner'; banner.setAttribute('role', 'status'); banner.hidden = true;
@@ -121,6 +123,8 @@
     tag.hidden = !(on && c) || FULLWIN.includes(act);
     if(!tag.hidden){ const v = energy(c);
       tag.innerHTML = `<span class="fh-c">${h(c)}</span>${v === 'low' ? `<span class="fh-e" title="Low energy today" role="img" aria-label="Low energy today">${batt(v)}</span>` : ''}<button type="button" id="fabTagHelp" aria-pressed="${up}" aria-label="${up ? 'Your hand is up. Tap to put it down' : 'I would like help'}">${HAND}<span>${up ? 'Hand up' : 'Help'}</span></button>`; }
+    /* round 58: room for the code tag beside page titles, so a long title wraps instead of running under it */
+    try{ document.body.classList.toggle('fh-tagon', !tag.hidden); }catch(e){}
     energyRow();
   }
   window.addEventListener('storage', e => { if(e.key && (e.key.indexOf('fab-help-') === 0 || e.key.indexOf('fab-energy-') === 0 || e.key === 'fab-class' || e.key === 'fab-me')) paint(); });

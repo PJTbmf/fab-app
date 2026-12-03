@@ -161,7 +161,7 @@
     if(how === 'real') m.real = 1; else m.screen = { t:t || (m.screen && m.screen.t) || 0 };
     m.when = m.when || (window.FabProud ? window.FabProud.stamp() : ''); save(d);
     if(first){ try{ fabWorldAward(1); }catch(e){} snd('jingle'); try{ if(window.FabBurrow && FabBurrow.codeRe.test(code())) FabBurrow.actDone(code(), 'art:' + r.id); }catch(e){}
-      A.note = { k:'win', h:'You made it!', t:'That earned a star for Fab Fox World. Your gallery card is ready when you are.' }; }
+      A.note = { k:'win', h:'You made it!', t:'That earned a berry for Fab Fox World. Your gallery card is ready when you are.' }; }
     else { snd('ding'); if(t) A.note = { k:'win', h:'Kept!', t:'Your new picture is on your gallery card.' }; }
   }
   /* back from the Studio: was a new picture kept while the child was there? */

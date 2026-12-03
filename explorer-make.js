@@ -279,40 +279,40 @@
       if(id === 'order') startOrder(w); if(id === 'art') startArt(w, me); if(id === 'pairs') startPairs(w); if(id === 'quiz') M.quiz = { i:0, ans:null };
       if(id.indexOf('how:') === 0) startHow(w, me, id.slice(4)); if(id === 'same' && w.make.same) startSame(w, me);
       if(id === 'report' && M.view !== 'paper') M.rstep = r.read ? Math.max(1, M.rstep) : 0;
-      if(id === 'paper' && !r.done && checks(w, me).slice(0, 4).every(c => c[1])){ r.done = 1; r.when = window.FabProud.stamp(); save(d); star(); M.note = { k:'win', h:'Your report is finished!', t:'What a lot you know. That earned a star for Fab Fox World.' }; }
+      if(id === 'paper' && !r.done && checks(w, me).slice(0, 4).every(c => c[1])){ r.done = 1; r.when = window.FabProud.stamp(); save(d); star(); M.note = { k:'win', h:'Your report is finished!', t:'What a lot you know. That earned a berry for Fab Fox World.' }; }
       if(id === 'paper' && r.done && !r.when){ r.when = window.FabProud.stamp(); save(d); }
       M.view = id; X.snd('tick'); return X.render(); }
     if((a === 'howput' || a === 'hownext') && M.how){ const t = howOf(w, M.how.id), S = M.how, want = S.placed.length, pick = a === 'hownext' ? want : +id;
       if(pick === want){ S.placed.push(want); S.left = S.left.filter(x => x !== want); M.note = a === 'hownext' ? { k:'fix', h:'Fab put that one in.', t:'Read it together, then try the next one.' } : null; X.snd('ding');
         if(!S.left.length){ me.how = me.how || {}; const first = !(me.how[t.id] && me.how[t.id].done); me.how[t.id] = Object.assign(me.how[t.id] || {}, { done:1, when:window.FabProud.stamp() }); save(d); if(first) star();
-          M.note = { k:'win', h:'You can explain it!', t:(first ? 'That earned a star for Fab Fox World. ' : '') + 'Here is your poster. It is finished as it is, and it will slot into your report too.' }; } }
+          M.note = { k:'win', h:'You can explain it!', t:(first ? 'That earned a berry for Fab Fox World. ' : '') + 'Here is your poster. It is finished as it is, and it will slot into your report too.' }; } }
       else { M.note = { k:'fix', h:'Not that one yet.', t:t.hint || 'Think about what has to happen before that.' }; X.snd('gentle'); }
       return X.render(); }
     if(a === 'howwhy' && M.how){ const el = q1('#mkWhy'), t = howOf(w, M.how.id); me.how = me.how || {}; me.how[t.id] = Object.assign(me.how[t.id] || {}, { why:String(el ? el.value : '').replace(/[<>]/g, '').trim().slice(0, 110) }); save(d); X.snd('ding'); return X.render(); }
     if(a === 'howagain' && M.how){ const t = howOf(w, M.how.id), ids = t.steps.map((x, i) => i); M.how = { id:t.id, left:shuffle(ids), placed:[] }; M.note = null; X.snd('tick'); return X.render(); }
     if((a === 'sameput' || a === 'samehelp') && M.same){ const s2 = w.make.same, S = M.same, cur = S.left[0], c = s2.cards[cur], k = a === 'samehelp' ? c[1] : id;
       if(k === c[1]){ S.put[cur] = k; S.left.shift(); M.note = a === 'samehelp' ? { k:'fix', h:'Fab placed that one.', t:'Read where it went, then try the next card.' } : null; X.snd('ding');
-        if(!S.left.length){ const first = !(me.same && me.same.done); me.same = { done:1, when:window.FabProud.stamp() }; save(d); if(first) star(); M.note = { k:'win', h:'All sorted!', t:(first ? 'That earned a star for Fab Fox World. ' : '') + 'Here is your chart. It is finished as it is, and it will slot into your report too.' }; } }
+        if(!S.left.length){ const first = !(me.same && me.same.done); me.same = { done:1, when:window.FabProud.stamp() }; save(d); if(first) star(); M.note = { k:'win', h:'All sorted!', t:(first ? 'That earned a berry for Fab Fox World. ' : '') + 'Here is your chart. It is finished as it is, and it will slot into your report too.' }; } }
       else { M.note = { k:'fix', h:'Have another think.', t:c[2] || s2.hint || 'Read the card again. When was that true?' }; X.snd('gentle'); }
       return X.render(); }
     if(a === 'sameagain' && M.same){ const c = w.make.same.cards; M.same = { left:shuffle(c.map((x, i) => i)), put:c.map(() => '') }; M.note = null; X.snd('tick'); return X.render(); }
     if(a === 'put'){ const o = w.make.order, S = M.seq, want = o.items[S.placed.length];
       if(want && want.id === id){ S.placed.push(id); S.left = S.left.filter(x => x !== id); M.note = null; X.snd('ding');
-        if(!S.left.length){ const first = !me.order; me.order = 1; save(d); if(first) star(); M.note = { k:'win', h:'All in order!', t:first ? 'That earned a star for Fab Fox World. It is ready to go in your report.' : 'It is ready to go in your report.' }; } }
+        if(!S.left.length){ const first = !me.order; me.order = 1; save(d); if(first) star(); M.note = { k:'win', h:'All in order!', t:first ? 'That earned a berry for Fab Fox World. It is ready to go in your report.' : 'It is ready to go in your report.' }; } }
       else { M.note = { k:'fix', h:'Not that one yet.', t:o.hint }; X.snd('gentle'); }
       return X.render(); }
     if(a === 'flip'){ const P = M.pairs, i = +id, c = P.cards[i]; if(P.lock || P.open.includes(i) || P.done.includes(c.k)) return; P.open.push(i); X.snd('tick');
       if(P.open.length === 2){ const o = P.cards[P.open[0]];
-        if(o.k === c.k){ P.done.push(c.k); P.open = []; X.snd('ding'); if(P.done.length === 6){ const first = !me.pairs; me.pairs = 1; save(d); if(first) star(); M.note = { k:'win', h:'You found every pair!', t:first ? 'That earned a star for Fab Fox World.' : 'Brilliant remembering.' }; } }
+        if(o.k === c.k){ P.done.push(c.k); P.open = []; X.snd('ding'); if(P.done.length === 6){ const first = !me.pairs; me.pairs = 1; save(d); if(first) star(); M.note = { k:'win', h:'You found every pair!', t:first ? 'That earned a berry for Fab Fox World.' : 'Brilliant remembering.' }; } }
         else { P.lock = true; setTimeout(() => { P.open = []; P.lock = false; if(M.view === 'pairs') X.render(); }, 1300); } }
       return X.render(); }
     if(a === 'tf'){ const Q = M.quiz, it = w.make.quiz[Q.i]; Q.ans = id === '1'; X.snd(Q.ans === it.a ? 'ding' : 'gentle'); return X.render(); }
-    if(a === 'qnext'){ const Q = M.quiz; Q.i++; Q.ans = null; if(Q.i >= w.make.quiz.length){ const first = !me.quiz; me.quiz = 1; save(d); if(first) star(); M.note = { k:'win', h:'You sorted the facts from the fibs!', t:first ? 'That earned a star for Fab Fox World.' : 'Great thinking.' }; } else X.snd('tick'); return X.render(); }
+    if(a === 'qnext'){ const Q = M.quiz; Q.i++; Q.ans = null; if(Q.i >= w.make.quiz.length){ const first = !me.quiz; me.quiz = 1; save(d); if(first) star(); M.note = { k:'win', h:'You sorted the facts from the fibs!', t:first ? 'That earned a berry for Fab Fox World.' : 'Great thinking.' }; } else X.snd('tick'); return X.render(); }
     if(a === 'col'){ M.col = +id; document.querySelectorAll('.mk-sw').forEach(x => { const on = x.dataset.id === id; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', String(on)); }); return; }
     if(a === 'artclear'){ M.grid = '0'.repeat(w.make.art.W * w.make.art.H); me.art = M.grid; save(d); M.note = null; X.snd('tick'); return X.render(); }
     if(a === 'artdone'){ if(!/[1-9]/.test(M.grid)){ M.note = { k:'fix', h:'Add some colour first.', t:'Pick a colour, then tap a tile.' }; return X.render(); }
       const cv = q1('#mkArt'), first = !me.artDone; me.art = M.grid; try{ me.png = cv.toDataURL('image/png'); }catch(err){} me.artDone = 1; save(d); if(first) star(); else X.snd('ding');
-      M.note = { k:'win', h:'What a design!', t:first ? 'That earned a star for Fab Fox World. It is saved for your report.' : 'It is saved for your report.' }; return X.render(); }
+      M.note = { k:'win', h:'What a design!', t:first ? 'That earned a berry for Fab Fox World. It is saved for your report.' : 'It is saved for your report.' }; return X.render(); }
     if(a === 'mapadd'){ if(me.map.includes(id)){ me.map = me.map.filter(x => x !== id); if(M.sel === id) M.sel = ''; } else if(me.map.length < 6){ me.map.push(id); M.sel = id; } else { M.note = { k:'fix', h:'Six is plenty.', t:'Tap one to take it away, then choose another.' }; return X.render(); } M.note = null; save(d); X.snd('tick'); return X.render(); }
     if(a === 'mapsel'){ M.sel = M.sel === id ? '' : id; M.note = null; X.snd('tick'); return X.render(); }
     if(a === 'notefact' || a === 'noteown'){ const sid = M.sel; if(!me.map.includes(sid)) return; const ns = me.notes[sid] = me.notes[sid] || []; if(ns.length >= 2) return X.render();

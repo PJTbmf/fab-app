@@ -20,7 +20,7 @@
   .fw-panel h2{margin:0;font-family:var(--headline);font-weight:400;color:#FE4D02;font-size:var(--t-title,2rem);line-height:1.1;text-shadow:2px 2px 0 #fff}
   .fw-panel p{margin:0;font-size:var(--t-body,1.05rem);line-height:1.4;color:#4A2A18}
   .fw-stats{display:flex;flex-wrap:wrap;gap:8px}
-  .fw-stats span{background:#fff;border:2px solid #f1dfb8;border-radius:999px;padding:4px 12px;font-weight:800;font-size:var(--t-small,.95rem);color:#2B1A12}
+  .fw-stats .fw-berry{vertical-align:-4px}.fw-stats span{background:#fff;border:2px solid #f1dfb8;border-radius:999px;padding:4px 12px;font-weight:800;font-size:var(--t-small,.95rem);color:#2B1A12}
   .fw-go{align-self:flex-start;border:3px solid #2B1A12;border-radius:999px;background:linear-gradient(#ff8a3d,#FE4D02);color:#fff;font:inherit;font-weight:800;font-size:var(--t-btn-big,1.2rem);padding:12px 24px;min-height:52px;box-shadow:0 4px 0 #b83700;cursor:pointer}
   .fw-go:active{transform:translateY(3px);box-shadow:0 1px 0 #b83700}
   #screen-hub .fab-hello{display:none}
@@ -40,6 +40,8 @@
       const pend = (parseInt(localStorage.getItem('fabworld-pending-' + (raw || 'local')), 10) || 0) - (parseInt(localStorage.getItem('fabworld-spend-' + code), 10) || 0); if(S) S._pend = pend; else S = { _pend:pend }; }catch(e){}
     return S || {};
   }
+  /* one berry count for the whole app (round 58): the landing page and the Burrow show the same number */
+  window.fabBerryCount = () => { const S = stats(); return Math.max(0, (S.spk || 0) + (S._pend || 0)); };
   function render(){
     const hub = document.getElementById('screen-hub'); if(!hub) return;
     let el = document.getElementById('fwHero');
@@ -64,8 +66,8 @@
       ${FR.map(([c, x, y], i) => `<span class="fab-char ${c} fw-fr" style="left:${x}%;top:${y}%;animation-delay:${-i * .7}s"></span>`).join('')}
       <span class="fw-cub" style="left:12.5%;top:22%">🦊</span><span class="fab-char fab fw-fab"></span>
       <span class="fw-zl" style="left:2%">Fab Meadow</span><span class="fw-zl" style="left:45%">Rainbow Hill</span><span class="fw-zl" style="left:74%">Starlight Woods</span></div>
-      <div class="fw-panel"><h2>Fab Fox World</h2><p><b>Hello, friend!</b> ${cub ? `Explore, play and look after ${esc(cub)}.` : 'Explore, play games and find a cub to look after.'} Every game and lesson earns stars here.</p>
-      <div class="fw-stats"><span>⭐ ${stars} star${stars === 1 ? '' : 's'}</span><span>📜 ${done} of 17 missions</span>${cub ? `<span>🦊 ${esc(cub)}</span>` : ''}</div>
+      <div class="fw-panel"><h2>Fab Fox World</h2><p><b>Hello, friend!</b> ${cub ? `Explore, play and look after ${esc(cub)}.` : 'Explore, play games and find a cub to look after.'} Every game and lesson earns berries here.</p>
+      <div class="fw-stats"><span><img class="fw-berry" src="world/berry.png" alt="" width="20" height="20"> ${stars} berr${stars === 1 ? 'y' : 'ies'}</span><span>📜 ${done} of 17 missions</span>${cub ? `<span>🦊 ${esc(cub)}</span>` : ''}</div>
       <button type="button" class="fw-go" tabindex="-1">▶ Play in Fab Fox World</button></div>`;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));

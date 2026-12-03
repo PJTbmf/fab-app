@@ -12,7 +12,7 @@
     ido:  { e:'👀', n:'I do',  who:'Miss Bell shows us how',            t:'Teach the idea live, for everyone. Miss Bell’s slides are on the board.' },
     wedo: { e:'🤝', n:'We do', who:'Together, with Bramble and Moss',  t:'One question together. Everyone answers on their own board.' },
     ydo:  { e:'✏️', n:'You do', who:'Your own step, with Fab',          t:'Everyone works on their own step. Watch the help queue.' },
-    stop: { e:'🌙', n:'A place to stop', who:'Finish the one you’re on. Your stars are going to Fab Fox World.', t:'Finish well. Praise the effort, then move to the next subject or the goodbye.' }
+    stop: { e:'🌙', n:'A place to stop', who:'Finish the one you’re on. Your berries are going to Fab Fox World.', t:'Finish well. Praise the effort, then move to the next subject or the goodbye.' }
   };
   const PLANS = {
     '15': { n:'15-minute slot', m:[['ido', 4], ['wedo', 3], ['ydo', 7], ['stop', 1]] },

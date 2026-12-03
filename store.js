@@ -40,5 +40,12 @@
     feedback:'{ code, item, comment (child sees), rewards (child sees), assess (teacher only: wt|wa|gd), by, t }',
     observations:'{ code, kind (spelling|punctuation|maths), what, example, count, firstSeen, lastSeen } (teacher only)'
   };
-  window.FabStore = { where:'device', get, set, list, forChild, seen, ASSESS, REWARDS, SCHEMA };
+  /* round 58: a comment and rewards from the teacher's own computer arrive inside the child's next link. Newer wins; the assessment never travels. */
+  function merge(code, item, r){
+    if(!CODE.test(code) || !/^[A-Za-z0-9:_.-]{1,90}$/.test(String(item || ''))) return false;
+    const t = Number(r && r.t) || 0, D = read(), cur = get(code, item); if(!t || cur.t >= t) return false;
+    cur.comment = clean(r.comment, 400); cur.rewards = [].concat(r.rewards || []).filter(x => REWARDS.includes(x)).slice(0, 6); cur.t = t; cur.seen = 0;
+    (D[code] = D[code] || {})[item] = cur; write(D); return true;
+  }
+  window.FabStore = { where:'device', get, set, list, forChild, seen, merge, ASSESS, REWARDS, SCHEMA };
 })();

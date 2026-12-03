@@ -1,0 +1,178 @@
+# Fab App map
+
+Made by `tools/appmap.cjs` from the code on 2026-12-02. Don't edit by hand: run it again.
+
+## House rules
+
+Every new feature is checked against these before it is published.
+
+1. **One name for each thing, everywhere.** The reward is **berries**. The child's own page is **My Burrow**. Fab's home is **Fab's den**.
+2. **One way to do each teacher job.** A new feature extends the page that already does that job; it doesn't add a new card.
+3. **A child never sees marks; a teacher never needs the child's screen to mark.** Work comes to the teacher through Gather the work.
+4. **Every activity has a gentle (low-energy) version and a place to stop.**
+5. **Nothing about a real child** in the code, the links or the files: Fab codes only. Which child has which code lives on Beacon.
+6. **A new kind of saved data gets a line in this map** (run `node tools/appmap.cjs`).
+7. **Sensitive days and topics carry a "with care" note** for the teacher, and children choose how much to share.
+
+## The fit check (answered in every round's notes)
+
+- Does this add a second way to do something? If so, why not extend the first?
+- Does it bring a new name for something that already has one?
+- Does it add a card, tile or button to a page that already has more than eight?
+- Does it add saved data? Is it in this map?
+- Does a journey test still pass: teacher plans → child does it → child sends → teacher gathers and marks → comment reaches the child?
+
+## The Teachers' area
+
+Four stages: 1. Set up once a term → 2. Plan once a week → 3. Teach every session → 4. Review after the session.
+
+| Page key | Title |
+| --- | --- |
+| home | Teachers’ area |
+| plan | Plan a week |
+| today | Today’s session |
+| assign | Set one task |
+| tasks | What I’ve set |
+| library | Library |
+| gather | Gather the work |
+| progress | Work |
+| profile | Assessment profiles |
+| suggest | Suggest a resource |
+| print | Print achievements |
+| classes | My classes |
+| tourney | Tournaments |
+
+## Screens (40)
+
+| Screen | Label | Made in |
+| --- | --- | --- |
+| screen-art |  | artists.js |
+| screen-battleships |  | index.html |
+| screen-battleships2 |  | index.html |
+| screen-bingo |  | index.html |
+| screen-board |  | index.html |
+| screen-booklet |  | booklets.js |
+| screen-c4 |  | index.html |
+| screen-charades |  | index.html |
+| screen-chat |  | index.html |
+| screen-checkers |  | index.html |
+| screen-code |  | index.html |
+| screen-countdown |  | index.html |
+| screen-eyfs |  | index.html |
+| screen-fabfaves |  | index.html |
+| screen-games |  | index.html |
+| screen-goodbye |  | index.html |
+| screen-hello |  | index.html |
+| screen-hub |  | index.html |
+| screen-invaders |  | index.html |
+| screen-learn |  | index.html |
+| screen-lesson |  | index.html |
+| screen-me |  | me.js |
+| screen-music |  | index.html |
+| screen-pairs |  | index.html |
+| screen-pinball |  | index.html |
+| screen-rainbow |  | index.html |
+| screen-sanct |  | index.html |
+| screen-scores |  | scores.js |
+| screen-shuffleboard |  | index.html |
+| screen-special |  | specialdays.js |
+| screen-spot |  | index.html |
+| screen-staff |  | me.js |
+| screen-stem |  | index.html |
+| screen-teach |  | teacher.js |
+| screen-time |  | timemachine.js |
+| screen-ttt |  | index.html |
+| screen-uno |  | index.html |
+| screen-wellbeing |  | index.html |
+| screen-wordle |  | index.html |
+| screen-world |  | index.html |
+
+## Saved data in the browser (75 kinds)
+
+Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or a teacher's computer). Online saving would replace these; the DPIA needs this list.
+
+| Key (prefix) | Used in |
+| --- | --- |
+| `fab-app-ideas-bank` | teacher.js |
+| `fab-art` | artists.js, burrow.js |
+| `fab-bk-one` | booklets.js |
+| `fab-bk-text` | booklets.js |
+| `fab-board` | board.js |
+| `fab-booklet` | booklets.js, send.js |
+| `fab-booklet-defs` | booklets.js |
+| `fab-burrow` | burrow.js, teacher.js |
+| `fab-class` | classroom.js |
+| `fab-classmode` | classroom.js |
+| `fab-colour` | me.js |
+| `fab-coview-recent` | coview.js |
+| `fab-coview-side` | coview.js |
+| `fab-dark` | theme.js |
+| `fab-energy` | classroom.js |
+| `fab-explore-real` | timemachine.js |
+| `fab-explore-roam` | timemachine.js |
+| `fab-family` | index.html |
+| `fab-full-frame` | index.html |
+| `fab-gamecast` | gamecast.js |
+| `fab-gathered` | send.js |
+| `fab-gentle` | booklets.js |
+| `fab-guest` | me.js |
+| `fab-handins` | checkpoint.js |
+| `fab-hello` | index.html |
+| `fab-help` | classroom.js |
+| `fab-home` | burrow.js |
+| `fab-last` | index.html, me.js |
+| `fab-likes` | me.js |
+| `fab-little` | burrow.js |
+| `fab-make` | burrow.js, explorer-make.js |
+| `fab-me` | classroom.js, index.html, me.js, paws.js |
+| `fab-media` | index.html |
+| `fab-music` | music.js |
+| `fab-music-certificate` | music.js |
+| `fab-music-opts` | music.js |
+| `fab-music-v1` | music.js |
+| `fab-passport` | burrow.js, timemachine.js |
+| `fab-paws` | paws.js |
+| `fab-pointer` | spotlight.js |
+| `fab-quiet-set` | classroom.js |
+| `fab-say` | artists.js, booklets.js, burrow.js, checkpoint.js, explorer-make.js, helpladder.js, index.html, scores.js, timemachine.js |
+| `fab-scores` | scores.js |
+| `fab-sent` | send.js |
+| `fab-soft-impact` | me.js |
+| `fab-spot-bar` | spotlight.js |
+| `fab-store-feedback` | store.js |
+| `fab-teach-booklets` | teacher.js |
+| `fab-teach-classes` | scores.js, teacher.js |
+| `fab-teach-connect` | teacher.js |
+| `fab-teach-guide` | teacher.js |
+| `fab-teach-ideas` | teacher.js |
+| `fab-teach-log` | teacher.js |
+| `fab-teach-plans` | teacher.js |
+| `fab-teach-tourneys` | scores.js |
+| `fab-theme` | theme.js |
+| `fab-upright` | index.html |
+| `fab-voice` | me.js |
+| `fab-wellbeing` | wellbeing.js |
+| `fab-work` | send.js, teacher.js |
+| `fab-world-full` | index.html |
+| `fab-xmas` | specialdays.js |
+| `fabcode-makes` | burrow.js |
+| `fabimpact` | me.js, teacher.js |
+| `fabsanct-v1` | burrow.js |
+| `fabworld-fs-exit` | index.html |
+| `fabworld-open` | artists.js, index.html |
+| `fabworld-pending` | home.js, index.html |
+| `fabworld-refresh` | artists.js, index.html, timemachine.js |
+| `fabworld-sleep` | artists.js, index.html, timemachine.js |
+| `fabworld-spend` | home.js |
+| `fabworld-treasure` | index.html |
+| `fabworld-v2` | artists.js, burrow.js, home.js, index.html, me.js |
+| `fabworld-v2-local` | index.html |
+| `fabworld-wake` | artists.js, index.html, music.js, timemachine.js |
+
+## Fab Fox World places (17)
+
+Fab’s den (`treehouse`) · Doctor McPhee’s Fix-it Shed (`shed`) · Nurse Willow’s Cosy Corner (`corner`) · Fox’s Den (`den`) · Mum’s Kitchen Garden (`garden`) · Dad’s Workshop (`workshop`) · Fab Says Field (`move`) · The Music Hut (`music`) · The Wobbly Sign (`sign`) · Bramble’s Playground (`playground`) · Moss’s Story Tent (`tent`) · The Little Harbour (`harbour`) · The Sliding Lane (`lane`) · Make More FAB Studio (`studio`) · Explorer Station (`time`) · The STEM Den (`stem`) · Fab’s Sanctuary (`sanct`)
+
+## Scripts the page loads (42)
+
+packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · games.js · treasure.js · kinds.js · bell-voices.js · me.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js

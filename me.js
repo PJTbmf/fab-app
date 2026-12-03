@@ -153,7 +153,7 @@
     return `<div class="me-card me-login">
       <div class="me-fox" aria-hidden="true">🦊</div>
       <h2>Welcome! What is your Fab code?</h2>
-      <p>Your teacher gives you a code, like <b>otter-482</b>. It keeps your stars, treasure, cub and learning safe on this device. <b>Please never type your name.</b></p>
+      <p>Your teacher gives you a code, like <b>otter-482</b>. It keeps your berries, treasure, cub and learning safe on this device. <b>Please never type your name.</b></p>
       <form id="meForm" class="me-form" autocomplete="off"><input id="meCode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="otter-482" aria-label="Your Fab code"><button class="btn leaf" type="submit">Let's go ➡️</button></form>
       <p class="me-msg" id="meMsg" aria-live="polite"></p>
       <details class="me-tap"><summary><b>Or tap to make your code</b> (no typing)</summary>
@@ -163,7 +163,7 @@
         <div class="st-row" style="justify-content:center"><button type="button" class="btn soft small" data-mekey="back">⌫ Rub out</button><button type="button" class="btn leaf" id="meTapGo" disabled>That's me ➡️</button></div>
       </details>
       <div class="st-row" style="justify-content:center"><button type="button" class="btn soft small" id="meGuest">Just look around for now</button></div>
-      <p class="hint">No code yet? That is fine. Ask your teacher. Teachers can make codes in the Learning Hub, under “For staff”.</p>
+      <p class="hint">No code yet? That is fine. Ask your teacher. Teachers make codes in the Teachers’ area, under Set up.</p>
     </div>`;
   }
   function wireLogin(box){
@@ -186,7 +186,7 @@
     const W = worldOf(code) || {}, col = W.col || {}, makes = W.makes || [], cub = W.cub || {};
     const last = ls.json('fab-last-' + code, null), pack = last && typeof Learn !== 'undefined' ? Learn.all().find(p => p.id === last.id) : null;
     const likes = ls.json('fab-likes-' + code, []), me = colourOf(code);
-    const nTre = Object.keys(col).length, stage = cub.has ? (cub.name ? h(cub.name) + ' is ' : 'Your cub is ') + STAGE[Math.max(0, Math.min(2, (cub.care || 0) >= 25 ? 2 : (cub.care || 0) >= 8 ? 1 : 0))] : 'An egg is waiting by the treehouse';
+    const nTre = Object.keys(col).length, stage = cub.has ? (cub.name ? h(cub.name) + ' is ' : 'Your cub is ') + STAGE[Math.max(0, Math.min(2, (cub.care || 0) >= 25 ? 2 : (cub.care || 0) >= 8 ? 1 : 0))] : 'An egg is waiting by Fab’s den';
     const fromUrl = (() => { try{ return !!new URLSearchParams(location.search).get('learner'); }catch(e){ return false; } })();
     const home = !!(window.FabBurrow && FabBurrow.home && FabBurrow.home());   /* the Burrow is the child's home (burrow.js) */
     box.innerHTML = `
@@ -195,7 +195,7 @@
       ${window.FabBurrow ? FabBurrow.shelvesHTML(code) : ''}
       <div class="me-grid">
         ${home ? '' : `<button class="tile me-tile" data-me="learn"><span class="emoji">📚</span><h3>${pack ? 'Carry on learning' : 'Learning'}</h3><p>${pack ? h((pack.emoji || '📘') + ' ' + pack.title) : 'Pick a lesson in the Learning Hub'}</p></button>`}
-        <button class="tile me-tile" data-me="world"><span class="emoji">🌍</span><h3>Fab Fox World</h3><p>⭐ ${Number(W.spk) || 0} stars · ${stage}</p></button>
+        <button class="tile me-tile" data-me="world"><span class="emoji">🌍</span><h3>Fab Fox World</h3><p>${(() => { const n = typeof window.fabBerryCount === 'function' ? window.fabBerryCount() : (Number(W.spk) || 0); return n + (n === 1 ? ' berry' : ' berries'); })()} · ${stage}</p></button>
         <button class="tile me-tile" data-me="studio"><span class="emoji">🎨</span><h3>Make More FAB Studio</h3><p>${makes.length ? makes.length + ' ' + (makes.length === 1 ? 'picture' : 'pictures') + ' made by you' : 'Make, create, discover and explore'}</p></button>
         <button class="tile me-tile" data-me="hello"><span class="emoji">👋</span><h3>Today's hello</h3><p>Say hello and share how you are</p></button>
       </div>
@@ -283,10 +283,11 @@
         <div class="st-codes" id="stCodes">${staffCodes.map(c => `<div><b>${h(animalOf(c))} ${h(c)}</b><input readonly value="${h(location.origin + location.pathname + '?learner=' + c)}" aria-label="App link for ${h(c)}"><button type="button" class="btn small soft" data-stcopy="${h(c)}">Copy link</button></div>`).join('')}</div>
         <p class="hint">A child can use their own link (best in Pencil Spaces: one Web Viewer per child), or type or tap their code on the welcome screen.</p></div>
       ${window.FabClass ? FabClass.staffHTML() : ''}
-      ${window.FabBurrow ? FabBurrow.staffHTML() : ''}
+      <div class="me-card" id="stSetWork"><h2>Setting work</h2><p>Work is now set from the Teachers’ area: <b>Plan a week</b> for a class, or <b>Set one task</b> for one child or a group. Both give you one link per child.</p>
+        <div class="st-row"><button type="button" class="btn small leaf" id="stToPlan">Open Plan a week</button><button type="button" class="btn small soft" id="stToSet">Set one task</button></div></div>
       ${window.FabCheck ? FabCheck.celebrateHTML() : ''}
       <div class="me-card"><h2>Soft impact on this device</h2>
-        ${codes.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Code</th><th>Days</th><th>Minutes in World</th><th>Stars earned</th><th>Check-ins</th><th>Help asked</th><th>Feelings</th><th>Enjoyment</th><th>Confidence (first → latest)</th><th>How learning felt</th><th>Last seen</th></tr></thead>
+        ${codes.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Code</th><th>Days</th><th>Minutes in World</th><th>Berries earned</th><th>Check-ins</th><th>Help asked</th><th>Feelings</th><th>Enjoyment</th><th>Confidence (first → latest)</th><th>How learning felt</th><th>Last seen</th></tr></thead>
           <tbody>${S.map(row).join('')}<tr class="tot"><td>All (${codes.length})</td><td>${all.days}</td><td>${all.mins}</td><td>${all.stars}</td><td>${all.checkins}</td><td>${all.help}</td><td>${nFeel ? Math.round(100 * brightOrSettled / nFeel) + '% bright or settled' : '–'}</td><td>${e1 == null ? '–' : '★ ' + e1.toFixed(1)}</td><td>${all.conf.length ? Math.round(100 * confGood / all.conf.length) + '% getting there or strong' : '–'}</td><td>${nSteps ? Math.round(100 * all.steps.right / nSteps) + '% just right' : '–'}</td><td></td></tr></tbody></table></div>`
           : '<p>No check-ins on this device yet. They appear once children have used Fab Fox World or Learning with a Fab code.</p>'}
         <div class="st-row"><button type="button" class="btn small leaf" id="stCsv">Download CSV</button><button type="button" class="btn small soft" id="stCopy">Copy CSV</button>
@@ -296,7 +297,7 @@
       ${todayHTML(codes)}
       ${window.speechSynthesis ? `<div class="me-card"><h2>🗣️ Reading voice on this device</h2><p>Read to me uses a voice built into the device. We pick the warmest British voice we can find. Tap one to hear it and choose it. On Microsoft Edge, look for <b>Maisie</b>, a young British voice.</p>${voicePickerHTML()}</div>` : ''}
       <div class="me-card st-note"><h2>How the soft impact log works</h2><ul>
-        <li><b>Low-key and optional.</b> Once a day, after some play, Pip asks one gentle question when the child goes home in Fab Fox World: how they feel, how much they enjoyed Fab time, or how they feel about their learning. “Not today” is always there, and every answer earns a thank-you star.</li>
+        <li><b>Low-key and optional.</b> Once a day, after some play, Pip asks one gentle question when the child goes home in Fab Fox World: how they feel, how much they enjoyed Fab time, or how they feel about their learning. “Not today” is always there, and every answer earns a thank-you berry.</li>
         <li><b>Positive by design.</b> The choices are all non-negative (for example “Still growing”, “Getting there”, “Feeling strong”). Low energy is shown as context, not as a problem.</li>
         <li><b>After Learning treasure</b> the child can say how the step felt: easy, just right, or tricky but kept going. This helps pitch the next lesson.</li>
         <li><b>Engagement</b> (days, minutes in Fab Fox World, stars earned) is counted automatically.</li>
@@ -304,7 +305,8 @@
         <li><b>Stays on the device.</b> Nothing is sent anywhere. To build a service-wide picture, download the CSV on each device and add it here, or move to a central database later.</li>
         <li><b>Before using with children:</b> include this in BMF's privacy notice, DPIA and AI and data policy, and tell families in plain words. This is a draft for BMF to check.</li></ul></div>`;
     if(window.FabCheck) FabCheck.celebrateWire(box, renderStaff);
-    if(window.FabBurrow) FabBurrow.staffWire(box, renderStaff);
+    /* round 58: the old "Set work for a child's Burrow" form was a fifth way to set work; it now points to the Teachers' area */
+    [['#stToPlan', 'plan'], ['#stToSet', 'assign']].forEach(([id, v]) => { const b = box.querySelector(id); if(b) b.addEventListener('click', () => { if(window.FabTeach){ FabTeach.open(); FabTeach.go(v); } }); });
     if(window.FabClass) FabClass.staffWire(box, renderStaff);
     wireVoices(box, () => { if(q1('#screen-staff') && q1('#screen-staff').classList.contains('active')) renderStaff(); });
     box.querySelector('#stMake').addEventListener('click', () => { staffCodes = staffCodes.concat(typeof pupilMakeCodes === 'function' ? pupilMakeCodes(4) : []); tick(); renderStaff(); });

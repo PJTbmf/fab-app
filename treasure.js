@@ -29,7 +29,7 @@ const FAB_TREASURE = {
     { e:'✨', n:'Sparkle', need:5, make:'a Sparkle trail behind Fab', tip:'Sparkles are the tiniest treasures.' },
     { e:'🪻', n:'Lavender', need:3, make:'a Lavender patch', tip:'Lavender smells calm and bees love it.' },
     { e:'🌟', n:'Glow star', need:3, make:'a Star lantern', tip:'Stars are far-away suns.' },
-    { e:'⭐', n:'Star', spend:1, why:'sparkles to spend in My stuff', tip:'Every right answer and every game earns stars. Spend them in My stuff.' }
+    { e:'⭐', n:'Star', spend:1, why:'sparkles to spend in My stuff', tip:'Every right answer and every game earns berries. Spend them in My stuff.' }
   ].filter(t => !t.hide)
 };
 FAB_TREASURE.by = {}; FAB_TREASURE.list.forEach(t => { FAB_TREASURE.by[t.e] = t; });
@@ -37,7 +37,7 @@ FAB_TREASURE.by = {}; FAB_TREASURE.list.forEach(t => { FAB_TREASURE.by[t.e] = t;
 FAB_TREASURE.job = function(e){
   const t = FAB_TREASURE.by[e]; if(!t) return '';
   if(t.food) return 'It is ' + t.why + '.';
-  if(t.spend) return 'Stars buy things in My stuff.';
+  if(t.spend) return 'Berries buy things in My stuff.';
   return 'Collect ' + t.need + ' to make ' + t.make + '.';
 };
 /* const does not create a window property; the world game reads it from its parent window. */

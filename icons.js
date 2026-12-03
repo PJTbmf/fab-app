@@ -67,12 +67,13 @@
     wheel:c(24, 21, 16, GOLD) + p('M24 5v32M8 21h32M12.7 9.7l22.6 22.6M35.3 9.7L12.7 32.3', null, 2) + c(24, 21, 4, CREAM, 2.4) + p('M18 45h12l-6-7z', WOOD, 2.4),
     door:r(13, 5, 22, 38, 3, WOOD) + c(29, 25, 2.2, INK, 0) + p('M8 43h32'),
     hedgehog:p('M5 33L6 27 3 24 8 21 7 15 12 16 14 10 18 14 21 8 24 13 28 9 30 15 34 13 34 19 38 21 C40 25 41 29 38 33Z', '#8A5A3C') + p('M30 18C37 17 44 23 45 30 40 33 33 33 30 30Z', SAND) + dot(44.5, 29.5, 2.2) + dot(36, 23.5, 1.9) + p('M12 33v5M24 33v5', '', 3),
+    calendar:r(6, 10, 36, 32, 4, CREAM) + r(6, 10, 36, 10, 4, ORANGE) + p('M16 5v9M32 5v9', null, 3) + dot(16, 28, 2.4) + dot(24, 28, 2.4) + dot(32, 28, 2.4) + dot(16, 35, 2.4) + dot(24, 35, 2.4),
     paw:e(24, 31, 10, 8.5, ORANGE) + e(11.5, 20, 4.6, 5.8, ORANGE, 'rotate(-20 11.5 20)') + e(19.5, 12.5, 4.6, 6, ORANGE) + e(28.5, 12.5, 4.6, 6, ORANGE) + e(36.5, 20, 4.6, 5.8, ORANGE, 'rotate(20 36.5 20)')
   };
   /* which emoji each drawing stands in for (the selector sign that sometimes follows an emoji is ignored) */
   const MAP = { '🌻':'sunflower', '🎲':'dice', '🌈':'rainbow', '📚':'books', '📋':'canvas', '🎬':'cinema', '🎹':'piano', '🧭':'compass', '🗺':'map', '🙋':'help', '✋':'help', '👋':'wave', '😴':'rest',
     '⬇':'down', '⌨':'keys', '✏':'pencil', '📄':'page', '📃':'page', '⏭':'skip', '🎯':'target', '⭐':'star', '➡':'arrow', '🦊':'fox',
-    '🖍':'highlighter', '🧽':'rubber', '🔤':'text', '🖼':'picture', '🗑':'bin', '📽':'slides', '🧰':'toolbox', '🔊':'sound', '🔇':'mute', '📜':'scroll' };
+    '🖍':'highlighter', '🧽':'rubber', '🔤':'text', '🖼':'picture', '🗑':'bin', '📽':'slides', '🧰':'toolbox', '🔊':'sound', '🔇':'mute', '📜':'scroll', '📅':'calendar', '📥':'down', '📤':'arrow' };
   const svg = (k, cls) => I[k] ? `<svg class="fi${cls ? ' ' + cls : ''}" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${I[k]}</g></svg>` : '';
   const EMO = '(\\p{Extended_Pictographic})\\uFE0F?', HEAD = new RegExp('^(\\s*)' + EMO + '(\\s*)', 'u'), TAIL = new RegExp('(\\s*)' + EMO + '(\\s*)$', 'u');
   const WHERE = 'button, button i, .emoji, .screen-title, .lt-card i, .bd-tool i, summary, .pw-mission, .pw-streak span, .pw-sparkles, .pw-phase-tag, .fw-stats span';

@@ -71,7 +71,7 @@
   const T = { view:'home', cls:0, one:'', kind:'', sub:'all', st:'auto', pick:'', step:'own', text:'', part:'', label:'', day:'', note:'', links:[], msg:'',
     edit:null, en:'', ec:'', emsg:'', rm:-1, open:'', own:'', badd:false, bt:'', bsub:'', bst:'', bmsg:'', brm:-1,
     iw:'', ik:'A lesson', isub:'', ist:'', iy:'', imsg:'', irm:-1, iclear:0, tv:'active', pw:'', pc:0, plinks:[], pmsg:'', td:-1, lib:'', ladd:false, ltext:'', lmsg:[], lok:'', lrm:'' };
-  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Set a task', tasks:'Set tasks', library:'Learning library', progress:'Work', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
+  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Set one task', tasks:'What I’ve set', library:'Library', gather:'Gather the work', progress:'Work', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
 
   /* ---------- assign: who, what kind, which one ---------- */
   function targets(){ const C = classes(); if(T.cls === 'one') return CODE_RE.test(T.one) ? [T.one] : []; if(T.cls === 'all') return [...new Set([].concat(...C.map(c => c.codes)))]; const c = C[Number(T.cls)]; return c ? c.codes : []; }
@@ -196,22 +196,24 @@
     const C = classes(), nb = lib().length;
     const tile = (id, v, name, emoji, t, p) => `<button type="button" class="tile category-tile tc-tile" id="${id}" ${v ? `data-tcview="${v}"` : ''}><span class="emoji">${ic(name, emoji)}</span><h2>${t}</h2><p>${p}</p></button>`;
     const sec = (id, t, tiles) => `<section class="tc-sec" id="${id}"><h2 class="tc-sech">${t}</h2><div class="hub-grid tc-home">${tiles}</div></section>`;
-    return `<p class="tc-top"><b>Fab codes only, never a child’s name.</b> Everything on these pages stays in this browser.</p>
-      ${sec('tcSecTeach', 'Plan and teach', tile('tcGoPlan', 'plan', 'map', '🗓️', 'Plan a week', 'Each day’s session for a class. One link per child for the whole week')
-        + tile('tcGoToday', 'today', 'sun', '☀️', 'Today’s session', 'Connect, teach, you do, practise, goodbye: today’s plan for each class')
-        + tile('tcGoAssign', 'assign', 'target', '📌', 'Set a task', 'A lesson, practice (flightpath), topic or activity. It appears in the child’s My tasks')
-        + tile('tcGoTasks', 'tasks', 'pencil', '🗓️', 'Set tasks', 'What is coming up, active and past')
-        + tile('tcGoLibrary', 'library', 'books', '📚', 'Learning library', nb + ' lessons in units, by subject. Look inside, set one or add your own')
-        + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class: scores, places and a big board for the carpet')
-        + tile('tcMoveBoard', '', 'sun', '🤸', 'Lead a move break', 'Big cards for the board: Fab says, Copy the pattern, animal moves, dance and freeze, calm breathing'))}
-      ${sec('tcSecData', 'Children’s work and data', tile('tcGoProgress', 'progress', 'map', '🗂️', 'Work', 'Each child’s lessons: score, your assessment, a comment and a reward')
+    /* round 58 (audit, Patrick 2 Dec): four stages in the order of a teacher's week, instead of fifteen cards in build order */
+    const sw = window.FabSend ? FabSend.count() : 0;
+    return `<p class="tc-top"><b>Fab codes only, never a child’s name.</b> Everything on these pages stays in this browser. New here? Start at 1.</p>
+      ${sec('tcSecSetup', '1. Set up <small>once a term</small>', tile('tcGoClasses', 'classes', 'paw', '🐾', 'My classes', C.length ? C.length + (C.length === 1 ? ' class' : ' classes') + '. Make Fab codes here too' : 'Start here: a class, its Fab codes and its usual days')
+        + tile('tcStaff', '', 'toolbox', '🧰', 'Viewer links and the impact log', 'Your own viewer link, one link for a whole class, and the soft impact log'))}
+      ${sec('tcSecPlan', '2. Plan <small>once a week</small>', tile('tcGoPlan', 'plan', 'map', '🗓️', 'Plan a week', 'Each day’s session for a class, from a unit or lesson by lesson. One link per child for the week')
+        + tile('tcGoAssign', 'assign', 'target', '📌', 'Set one task', 'One lesson, practice, topic or activity for one child or a group, outside the week’s plan')
+        + tile('tcGoLibrary', 'library', 'books', '📚', 'Library', nb + ' lessons in units, and the flightpaths for practice. Look inside, set one or add your own')
+        + tile('tcGoTasks', 'tasks', 'pencil', '🗒️', 'What I’ve set', 'Everything set from this browser: coming up, active and past'))}
+      ${sec('tcSecTeach', '3. Teach <small>every session</small>', tile('tcGoToday', 'today', 'sun', '☀️', 'Today’s session', 'Hello, energy, a game, the lesson, practice and goodbye: today’s plan to tick off')
+        + tile('tcMoveBoard', '', 'sun', '🤸', 'Lead a move break', 'Big cards for the board: Fab says, copy the pattern, animal moves, dance and freeze, calm breathing')
+        + tile('tcPointer', '', 'sun', '☁️', 'Look here pointer', (window.FabSpot && FabSpot.shown() ? '<b>On.</b> A “Look here” button sits bottom left on every page.' : 'A soft cloud of light to show children where to look.') + ' Shift + L works anywhere')
+        + tile('tcGoTourney', 'tourney', 'star', '🏆', 'Tournaments', 'A friendly games tournament for a class, with a big board for the carpet'))}
+      ${sec('tcSecReview', '4. Review <small>after the session</small>', tile('tcGoGather', 'gather', 'paw', '📥', 'Gather the work', (sw ? sw + (sw === 1 ? ' hand-in' : ' hand-ins') + ' gathered here. ' : '') + 'Paste each child’s “Send to my teacher” code to mark the class in one place, away from the children')
+        + tile('tcGoProgress', 'progress', 'map', '🗂️', 'Work', 'Lessons to look at: answers, writing, your assessment, a comment and a reward')
         + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, and what the app notices in their writing')
-        + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort'))}
-      ${sec('tcSecRes', 'Resources and ideas', tile('tcAll', '', 'rocket', '🚀', 'Flightpaths and lessons', 'Every flightpath and lesson in the app')
-        + tile('tcGoSuggest', 'suggest', 'pencil', '💡', 'Suggest a resource', 'Tell us what would help. It goes into the ideas bank'))}
-      ${sec('tcSecAdmin', 'Admin', tile('tcGoClasses', 'classes', 'paw', '🐾', 'My classes', C.length ? C.length + (C.length === 1 ? ' class' : ' classes') + ' of Fab codes' : 'Set up a class of Fab codes')
-        + tile('tcStaff', '', 'toolbox', '🧰', 'Fab codes and class links', 'Make a Fab code, class links, the impact log')
-        + tile('tcPointer', '', 'sun', '☁️', 'Look here: the teacher’s pointer', (window.FabSpot && FabSpot.shown() ? '<b>On.</b> A “Look here” button sits bottom left on every page.' : 'A soft cloud of light to show children where to look.') + ' Shift + L works anywhere'))}`;
+        + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort')
+        + tile('tcGoSuggest', 'suggest', 'pencil', '💡', 'Suggest a resource', 'Tell us what would help. It goes into the ideas bank'))}`;
   }
 
   /* ---------- set tasks: what is coming up, active and past (like a to-do list for the school) ---------- */
@@ -219,7 +221,7 @@
     const log = arr(ls.json(LK, [])), td = today(), old = Date.now() - 28 * 864e5;
     const st = r => (r.d || '') > td ? 'future' : (r.e ? r.e < td : r.t < old) ? 'past' : 'active', n = k => log.filter(r => st(r) === k).length, L = log.filter(r => st(r) === T.tv);
     const day = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ''); return m ? new Date(m[1], m[2] - 1, m[3]).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : ''; };
-    return `<div class="me-card" id="tcTasks"><h2>${ic('pencil', '🗓️')} Set tasks</h2>
+    return `<div class="me-card" id="tcTasks"><h2>${ic('pencil', '🗒️')} What I’ve set</h2>
       <div class="tc-chips" id="tcTv">${[['future', 'Future'], ['active', 'Active'], ['past', 'Past']].map(x => chip('data-tctv', x[0], x[1] + ' (' + n(x[0]) + ')', T.tv === x[0])).join('')}<button type="button" class="btn small leaf" data-tcview="assign">New task</button></div>
       ${L.length ? `<ul class="tc-tasklist">${L.map(r => `<li><div><b>${h(r.w)}</b><span>Set for: ${h(r.c)} (${Number(r.n) === 1 ? '1 child' : (Number(r.n) || 0) + ' children'})${r.d ? ' · shows from ' + h(day(r.d)) : ''}${r.e ? ' until ' + h(day(r.e)) : ''} · set on ${h(new Date(r.t).toLocaleDateString('en-GB', { day:'numeric', month:'short' }))}</span>
         <span class="tc-tags">${[r.k, r.sub, r.l].filter(Boolean).map(x => `<i>${h(x)}</i>`).join('')}</span></div></li>`).join('')}</ul>` : `<p class="hint">Nothing ${T.tv === 'future' ? 'coming up' : T.tv === 'past' ? 'older than four weeks' : 'active'} yet.</p>`}
@@ -259,7 +261,7 @@
   function planEntries(p, wk){
     const out = [], mineIds = new Set();
     p.days.forEach((d, i) => { const day = addDays(wk, i), m = d.main || '', mt = words(d.mt, 60);
-      if(m.indexOf('b:') === 0){ const b = lib().find(x => x.id === m.slice(2)), ses = b && b.app && Array.isArray(b.sessions) ? b.sessions.find(x => mt.toLowerCase().indexOf(String(x[0]).toLowerCase()) === 0) : null; if(b){ out.push({ a:'bk:' + b.id + (ses ? ':' + ses[1] : ''), t:b.app ? '' : mt, n:b.app ? mt : '', th:p.unit, d:day, r:'m' }); if(b.mine) mineIds.add(b.id); } }
+      if(m.indexOf('b:') === 0){ const b = lib().find(x => x.id === m.slice(2)), ses = b && b.app && Array.isArray(b.sessions) ? b.sessions.find(x => mt.toLowerCase().indexOf(String(x[0]).toLowerCase()) === 0) : null; if(b){ out.push({ a:'bk:' + b.id + (ses ? ':' + ses[1] : ''), t:b.app ? '' : mt, n:b.app && !/^Session \d+$/i.test(mt) ? mt : '', th:p.unit, d:day, r:'m' });   /* round 58: a bare "Session 3" label isn't shown to the child as a message: the lesson's own title says it */ if(b.mine) mineIds.add(b.id); } }
       else if(m.indexOf('t:') === 0){ const [w, ...pc] = m.slice(2).split(':'); out.push({ a:pc.length ? 'mk:' + w + ':' + pc.join(':') : 'explore:' + w, t:mt, n:'', th:p.unit, d:day, r:'m' }); }
       else if(m.indexOf('a:') === 0) out.push({ a:m.slice(2), t:mt, n:'', th:p.unit, d:day, r:'m' });
       else if(m === 'c' && mt) out.push({ a:'', t:mt, n:'', th:p.unit, d:day, r:'m' });
@@ -291,6 +293,14 @@
       ${c ? halfHTML(c.n, u, wk) : ''}
       <p class="hint">Each chosen day gets the next session as its main task, and the lesson opens at that session’s first page. It does not change the other parts of the day.</p></details>`;
   }
+  /* round 59 (2 Dec): the special days that fall in this week, each with one tap to set it as that day's main task */
+  function weekDaysHTML(p, wk){
+    if(!window.FabDays) return ''; const sun = addDays(wk, 6), now = (m => new Date(m[0], m[1] - 1, m[2]))(wk.split('-').map(Number));
+    const L = FabDays.ordered(now).filter(x => x.n && x.n.from <= sun && x.n.to >= wk); if(!L.length) return '';
+    const di = x => { const want = Math.max(0, Math.min(4, Math.round((Date.parse(x.n.from < wk ? wk : x.n.from) - Date.parse(wk)) / 864e5))); if(!p.days[want].main) return want; const f = p.days.findIndex(d => !d.main); return f >= 0 ? f : -1; };
+    return `<div class="tp-special" id="tpSpecial"><b>📅 This week</b>${L.map(x => { const id = x.d.id, on = p.days.findIndex(d => d.main === 'a:day:' + id), i = di(x);
+      return `<span class="tp-sd">${x.d.e} ${h(x.d.n)} <small>${h(FabDays.whenText(x.d, now).replace(/^On now · /, ''))}</small> ${on >= 0 ? `<span class="tp-ok">✓ ${DAYS[on]}</span>` : i >= 0 ? `<button type="button" class="btn small leaf" data-tpday="${h(id)}|${i}">Add to ${DAYS[i]}</button>` : '<small>(every day has a main task)</small>'} <button type="button" class="btn small soft" data-sdlook="${h(id)}">Look inside</button></span>`; }).join('')}</div>`;
+  }
   function planHTML(){
     const C = classes(); if(!C[T.pc]) T.pc = 0; const c = C[T.pc], wk = week();
     if(!c) return `<div class="me-card" id="tcPlan"><h2>${ic('map', '🗓️')} Plan a week</h2><p>Set up a class first: a class name and its children’s Fab codes.</p><div class="st-row"><button type="button" class="btn leaf" data-tcview="classes">Add a class</button></div></div>`;
@@ -300,7 +310,7 @@
       <label><span>Connect (${slot[1][0]} min): choose from</span><input type="text" list="tpGames" data-tp="c1" data-day="${i}" maxlength="30" value="${h(d.c1)}" placeholder="Fab Fox Pairs"></label>
       <label><span>or</span><input type="text" list="tpGames" data-tp="c2" data-day="${i}" maxlength="30" value="${h(d.c2)}" placeholder="Charades"></label>
       <label class="wide"><span>I do, we do, on the carpet (your own note)</span><input type="text" data-tp="teach" data-day="${i}" maxlength="160" value="${h(d.teach)}" placeholder="Read the extract twice; word bank; answer the first question together"></label>
-      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Lessons">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (b.short || b.t).replace(f.n + ': ', ''), d.main)).join('')}</optgroup>`).join('')}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
+      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Lessons">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (x => /\s/.test(x) ? x : (b.short || b.t))((b.short || b.t).replace(f.n + ': ', '')), d.main)).join('')}</optgroup>`).join('')}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
       <label><span>Which part, or the challenge</span><input type="text" data-tp="mt" data-day="${i}" id="tpMt${i}" maxlength="60" value="${h(d.mt)}" placeholder="Pages 1 to 5" list="tpSes${i}"></label><datalist id="tpSes${i}">${(((d.main || '').indexOf('b:') === 0 && (lib().find(z => z.id === d.main.slice(2)) || {}).sessions) || []).map(x => `<option value="${h(x[0])}">`).join('')}</datalist>
       <label><span>Practise (${slot[1][3]} min): a flightpath</span><select data-tp="prac" data-day="${i}" id="tpPrac${i}">${opt('', 'None', d.prac)}${packs.map(k => opt(k.id, k.title + (k.years ? ' (' + k.years + ')' : ''), d.prac)).join('')}</select></label>
       <label><span>If you finish</span><input type="text" data-tp="fin" data-day="${i}" id="tpFin${i}" maxlength="60" value="${h(d.fin)}" placeholder="Draw the foggy street and label three things"></label>
@@ -312,6 +322,7 @@
       <div class="bw-row"><label><span>Unit or theme (a tag on each main task)</span><input type="text" data-tp="unit" maxlength="30" list="tcLabels2" value="${h(p.unit)}" placeholder="A Christmas Carol"></label></div>
       <datalist id="tpGames">${GAMES.map(g => `<option value="${h(g)}">`).join('')}</datalist><datalist id="tcLabels2">${(B() ? Object.keys(B().themes) : []).map(t => `<option value="${h(t)}">`).join('')}</datalist>
       ${unitFillHTML(p, wk)}
+      ${weekDaysHTML(p, wk)}
       ${p.days.map(day).join('')}
       <div class="st-row"><button type="button" class="btn leaf" id="tpMake">Make one link per child for the week</button>${T.plinks.length > 1 ? '<button type="button" class="btn small soft" id="tpCopyAll">Copy all links</button>' : ''}<button type="button" class="btn small soft" data-tcview="today">See today’s session</button></div>
       <p class="learn-msg" id="tpMsg" aria-live="polite">${h(T.pmsg)}</p>
@@ -350,9 +361,10 @@
           ${row('Practise (' + mn[3] + ')', h(pr) || '<span class="bk-na">None</span>')}
           ${row('If you finish', h(d.fin) || '<span class="bk-na">Nothing set: a child who finishes has only the games</span>')}
           ${row('Low energy; where to stop', h(d.low) || '<span class="bk-na">No note</span>')}
-          ${row('Goodbye (' + mn[4] + ')', 'Goodbye Circle: one thing I can do now')}</tbody></table>
-          <div class="st-row">${b && b.app ? `<button type="button" class="btn small leaf" data-ttlook="${h(b.id)}">Open the lesson to teach from</button>` : ''}<button type="button" class="btn small soft" data-ttplan="${x.k}">Change this plan</button></div>`
-          : `<p class="hint">Nothing planned for ${DAYS[i]}.</p><div class="st-row"><button type="button" class="btn small leaf" data-ttplan="${x.k}">Plan this week</button></div>`}${connectHTML(x.c.n, addDays(wk, i))}</div>`; };
+          ${row('Goodbye (' + mn[4] + ')', 'Goodbye Circle: one thing I can do now. Children who handed in a lesson tap <b>📤 Send to my teacher</b>')}
+          ${row('After the session', '<b>Gather the work</b>: paste the children’s work codes, then comment and reward in Work')}</tbody></table>
+          <div class="st-row">${b && b.app ? `<button type="button" class="btn small leaf" data-ttlook="${h(b.id)}">Open the lesson to teach from</button>` : ''}<button type="button" class="btn small soft" data-ttplan="${x.k}">Change this plan</button><button type="button" class="btn small soft" data-tcview="gather">📥 Gather the work</button></div>`
+          : `<p class="hint">Nothing planned for ${DAYS[i]}. After a session, gather any work the children handed in.</p><div class="st-row"><button type="button" class="btn small leaf" data-ttplan="${x.k}">Plan this week</button><button type="button" class="btn small soft" data-tcview="gather">📥 Gather the work</button></div>`}${connectHTML(x.c.n, addDays(wk, i))}</div>`; };
     return `${guideHTML()}<div class="me-card" id="tcToday"><h2>${ic('sun', '☀️')} ${T.td < 0 && wd >= 1 && wd <= 5 ? 'Today' : DAYS[i]}: ${h(niceDay(addDays(wk, i)))}</h2>
       <div class="tc-chips" id="ttDays">${DAYS.map((n, k) => chip('data-ttday', k, n, k === i)).join('')}</div>
       <p class="hint">Every session: a third for connection, games and confidence, then the learning. Switch on <b>Look here</b> (Admin) to point on the carpet.</p></div>
@@ -364,7 +376,7 @@
     const st = T.st === 'auto' ? 'all' : T.st, b = lib().find(x => x.id === T.lib), fold = T.lfold || (b && b.folder) || '';
     let L = lib().filter(x => (T.sub === 'all' || [].concat(x.sub).includes(T.sub)) && (st === 'all' || !x.st.length || x.st.includes(st)));
     const TL = fold ? null : topLevel(L, x => x); L = fold ? lib().filter(x => x.folder === fold) : TL.loose;
-    return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Learning library</h2>
+    return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Library</h2>
       <p><b>Units</b> hold a sequence of <b>lessons</b>, filed by subject. Each lesson is taught Watch me, Together, My turn, and is marked by the app when it is handed in. <b>Practice</b> (the flightpaths) is for fluency, gaps and recall. Children see the lesson’s own name in My tasks, not the unit.</p>
       <div class="tc-filter"><span>Subject</span><div class="tc-chips">${chip('data-tcsub', 'all', 'All', T.sub === 'all')}${SUBJECTS.map(x => chip('data-tcsub', x, x, T.sub === x)).join('')}</div></div>
       <div class="tc-filter"><span>Key stage</span><div class="tc-chips">${chip('data-tcst', 'all', 'All', st === 'all')}${STAGES.map(x => chip('data-tcst', x.k, x.n, st === x.k)).join('')}</div></div>
@@ -373,6 +385,8 @@
       ${b ? `<div class="tc-about" id="tcLibOne"><p><b>${h(b.t)}</b>${b.time ? ' · ' + h(b.time) : ''}. ${h(b.about)}</p>${b.care ? `<p><b>With care:</b> ${h(b.care)}</p>` : ''}
         <ol class="tc-pages">${(b.app ? b.pages.map(p => p.t) : b.parts).map(x => `<li>${h(x)}</li>`).join('')}</ol>${b.app && !b.folder && window.FabBooklets ? FabBooklets.unitHTML(b) + FabBooklets.notesHTML(b) : ''}
         <div class="st-row">${b.app ? '<button type="button" class="btn small soft" id="tcLibLook">Look inside</button>' : ''}<button type="button" class="btn small leaf" id="tcLibAssign">Assign this lesson</button>${b.mine ? `<label class="tc-unit">Unit folder <input id="tcLibUnit" maxlength="40" placeholder="e.g. Castles" value="${h(b.unitName || '')}"></label><button type="button" class="btn small soft" id="tcLibUnitGo">Save folder</button>` : ''}${b.mine ? `<button type="button" class="btn small soft" id="tcLibRm">${T.lrm === b.id ? 'Tap again to remove it' : 'Remove it from this browser'}</button>` : ''}</div></div>` : ''}</div>
+      ${pathsLibHTML(st)}
+      ${window.FabDays ? FabDays.libraryHTML() : ''}
       <div class="me-card" id="tcLibAdd"><h2>${ic('pencil', '✏️')} Add a lesson made with Claude</h2>
       <ol class="tc-how"><li><b>Copy the brief</b> and paste it into Claude (the Teaching Studio), with your year group, subject and goal. Describe the group, never a child.</li><li>Claude gives you a lesson file, or a unit file with several lessons. <b>Paste it below</b>, or choose the saved .json file.</li><li>The app <b>checks it</b> (every sum is worked out again) and adds it to your library. Look inside, then assign it.</li></ol>
       <div class="st-row"><button type="button" class="btn small leaf" id="tcBrief">Copy the brief for Claude</button><label class="btn small soft tc-file">Choose a lesson file<input type="file" id="tcLfile" accept=".json,application/json,text/plain" hidden></label></div>
@@ -380,6 +394,14 @@
       <div class="st-row"><button type="button" class="btn leaf" id="tcLadd">Check it and add it</button></div>
       ${T.lok ? `<p class="learn-msg good" id="tcLok" aria-live="polite">${h(T.lok)}</p>` : ''}${T.lmsg.length ? `<ul class="tc-errs" id="tcLerr" aria-live="polite">${T.lmsg.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : ''}
       <p class="hint">A lesson you add is kept in this browser, and it travels inside each child’s link when you assign it. To put it in the library for every teacher, send the file to be published with the app. Claude cannot write lessons inside the app itself: that would need the app to have a server and a paid Claude connection.</p></div>`;
+  }
+
+  /* round 58: the flightpaths live in the same library as the lessons (they were on a separate "Flightpaths and lessons" card) */
+  function pathsLibHTML(st){
+    const P = B() ? B().paths().filter(p => (T.sub === 'all' || (p.subject || '') === T.sub) && (st === 'all' || !stagesOfPack(p).length || stagesOfPack(p).includes(st))) : [];
+    return `<div class="me-card" id="tcLibPaths"><h2>${ic('map', '🗺️')} Practice: the flightpaths</h2>
+      <p>Short steps for fluency, catching up on gaps and remembering earlier learning. Each child works at their own step. Set one as practice in Plan a week, or on its own.</p>
+      ${P.length ? `<ul class="tc-pathlist">${P.map(p => `<li><span>${h(p.emoji || '📘')} <b>${h(p.title)}</b> <small>${h([p.subject, p.years].filter(Boolean).join(' · '))}</small></span><span class="st-row"><button type="button" class="btn small soft" data-tcplook="${h(p.id)}">Look inside</button><button type="button" class="btn small leaf" data-tcpset="${h(p.id)}">Set it</button></span></li>`).join('')}</ul>` : '<p class="hint">No flightpaths for this subject and key stage.</p>'}</div>`;
   }
 
   /* ---------- assessment profiles ---------- */
@@ -456,6 +478,7 @@
     const form = () => `<div class="bw-row tc-edit"><label><span>Class name</span><input type="text" id="tcEn" maxlength="24" list="tcClsNames" value="${h(T.en)}" placeholder="Adventurers" autocomplete="off"></label>
       <datalist id="tcClsNames"><option value="Explorers"><option value="Voyagers"><option value="Adventurers"><option value="Pioneers"></datalist>
       <label class="bw-note"><span>Fab codes, one per line</span><textarea id="tcEc" rows="4" autocapitalize="none" spellcheck="false" placeholder="otter-482&#10;robin-317">${h(T.ec)}</textarea></label>
+      <p class="bw-tiny"><button type="button" class="btn small leaf" id="tcMakeCodes">Make a new code</button> No codes yet? Make one for each child here. Keep the list of which child has which code on Beacon, never in the app.</p>
       <div class="st-row"><button type="button" class="btn small leaf" id="tcSave">Save this class</button><button type="button" class="btn small soft" id="tcCancel">Cancel</button></div>
       ${T.emsg ? `<p class="learn-msg" aria-live="polite">${h(T.emsg)}</p>` : ''}</div>`;
     return `<div class="me-card" id="tcClasses"><h2>${ic('paw', '🐾')} My classes</h2>
@@ -491,7 +514,13 @@
     const ready = T.kind === 'c' || T.kind === 'k' || !!p;
     const fold = T.kind === 'b' ? (T.afold || (p && p.lib && p.lib.folder) || '') : '', TL = T.kind === 'b' && !fold ? topLevel(L, x => x.lib) : null;
     if(T.kind === 'b'){ L = fold ? lib().filter(b => b.folder === fold).map(bookItem) : TL.loose; }
-    const cards = (TL ? TL.F.map(folderCard).join('') : '') + L.map(x => `<button type="button" class="tc-pick ${x.id === T.pick ? 'on' : ''}" data-tcpick="${h(x.id)}" aria-pressed="${x.id === T.pick ? 'true' : 'false'}"><span class="tc-pic" aria-hidden="true">${x.i ? ic(x.i, x.e) : h(x.e)}</span><b>${h(inF(x.t, fold))}</b>${x.s ? `<small>${h(x.s)}</small>` : ''}${x.tag ? `<i class="tc-tag ${x.lib && x.lib.app ? 'app' : ''}">${x.tag}</i>` : ''}</button>`).join('');
+    const pickCard = x => `<button type="button" class="tc-pick ${x.id === T.pick ? 'on' : ''}" data-tcpick="${h(x.id)}" aria-pressed="${x.id === T.pick ? 'true' : 'false'}"><span class="tc-pic" aria-hidden="true">${x.i ? ic(x.i, x.e) : h(x.e)}</span><b>${h(inF(x.t, fold))}</b>${x.s ? `<small>${h(x.s)}</small>` : ''}${x.tag ? `<i class="tc-tag ${x.lib && x.lib.app ? 'app' : ''}">${x.tag}</i>` : ''}</button>`;
+    /* round 59: special days in their own group, soonest first (a hidden Christmas stays hidden) */
+    let dayCards = '';
+    if(T.kind === 'a'){ const isDay = x => String(x.id).indexOf('day:') === 0; let D = L.filter(isDay); L = L.filter(x => !isDay(x));
+      if(D.length && window.FabDays){ const ord = FabDays.ordered().map(o => 'day:' + o.d.id); D = D.filter(x => ord.includes(x.id)).sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)); }
+      if(D.length) dayCards = `<h3 class="tc-subh">📅 Special days <small>soonest first</small></h3><div class="tc-picks" id="tcPicksDays">${D.map(pickCard).join('')}</div>`; }
+    const cards = (TL ? TL.F.map(folderCard).join('') : '') + L.map(pickCard).join('');
     const none = T.kind === 'b' ? 'No lesson matches that subject and stage. Tap All, or add one of your own.'
       : 'Nothing matches that subject and stage. Tap All to see everything.';
     return `<div class="me-card tc-step" id="tcAssign">
@@ -506,7 +535,7 @@
         ${filtered ? `<div class="tc-filter"><span>Subject</span><div class="tc-chips" id="tcSubs">${chip('data-tcsub', 'all', 'All', T.sub === 'all')}${SUBJECTS.map(s => chip('data-tcsub', s, s, T.sub === s)).join('')}</div></div>
         <div class="tc-filter"><span>Key stage</span><div class="tc-chips" id="tcStages">${chip('data-tcst', 'all', 'All', st === 'all')}${STAGES.map(s => chip('data-tcst', s.k, s.n, st === s.k)).join('')}</div></div>
         ${usual && st === usual && T.st === 'auto' ? `<p class="hint">${h(clsName())} usually work in ${stageName(usual)}, so that is shown first. For a child with gaps, tap another stage or All.</p>` : ''}` : ''}
-        ${fold ? foldHead(fold, false) : ''}${cards ? `<div class="tc-picks" id="tcPicks">${cards}</div>` : `<p class="hint" id="tcNone">${none}</p>`}
+        ${fold ? foldHead(fold, false) : ''}${cards ? `<div class="tc-picks" id="tcPicks">${cards}</div>` : `<p class="hint" id="tcNone">${none}</p>`}${dayCards}
         ${T.kind === 'b' ? (T.badd ? bookletFormHTML() : `<div class="st-row"><button type="button" class="btn small soft" id="tcBadd">Add a lesson to my list</button>${p && p.own ? `<button type="button" class="btn small soft" id="tcBrm">${T.brm === Number(p.id) ? 'Tap again to take it off my list' : 'Take this lesson off my list'}</button>` : ''}</div>`) : ''}` : ''}
       ${ready ? `<h2><span class="tc-n">${T.kind === 'c' || T.kind === 'k' ? 3 : 4}</span> ${T.kind === 'k' ? 'Your words' : 'The details'}</h2>
         <div class="bw-row">
@@ -579,7 +608,7 @@
     const row = r => `<tr><td><b>${h(r.code)}</b></td><td>${r.set ? r.done + ' of ' + r.set + ' done' : '–'}</td><td>${r.paths.length ? r.paths.map(p => `${h(p.t)}: step ${p.step}, ${p.sec} of ${p.n} secure`).join('<br>') : '–'}</td><td>${r.stars}</td><td>${r.checks}</td><td>${r.made}</td><td>${r.last ? h(new Date(r.last).toLocaleDateString('en-GB', { day:'numeric', month:'short' })) : '–'}</td></tr>
       ${r.tasks.length ? `<tr class="tc-earned"><td colspan="7"><ul class="tc-tasks">${r.tasks.map(t => `<li><span>${t.th ? `<i class="bw-theme">${h(t.th)}</i> ` : ''}${h(t.t)}</span><b class="tc-s ${t.s === 'Done' ? 'done' : t.s === 'Started' ? 'go' : ''}">${t.s === 'Done' ? ic('star', '⭐') + ' ' : ''}${t.s}</b></li>`).join('')}</ul></td></tr>` : ''}`;
     return `${workHTML()}<div class="me-card" id="tcProgress"><h2>${ic('map', '🗺️')} Set tasks and practice on this device</h2>
-      ${L.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Fab code</th><th>Set tasks</th><th>Flightpaths</th><th>Stars</th><th>Checkpoints</th><th>Things made</th><th>Last seen</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
+      ${L.length ? `<div style="overflow-x:auto"><table class="st-table"><thead><tr><th>Fab code</th><th>Set tasks</th><th>Flightpaths</th><th>Berries</th><th>Checkpoints</th><th>Things made</th><th>Last seen</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
         <div class="st-row"><button type="button" class="btn small soft" data-tcview="print">Print achievements</button></div>`
         : '<p>No child has used this browser yet.</p>'}
       ${whereHint}</div>${aflHTML(L)}${logHTML()}`;
@@ -596,7 +625,7 @@
     if(!B()) return '';
     const L = knownCodes().map(look); if(L.length === 1 && !T.open) T.open = L[0].code;
     return `<div class="me-card" id="tcPrint"><h2>${ic('star', '🏅')} Achievements on this device</h2>
-      ${L.length ? L.map(r => `<div class="tc-kid ${T.open === r.code ? 'on' : ''}"><div class="tc-kidtop"><b>${h(r.code)}</b><span>${r.earned.length === 1 ? '1 thing earned' : r.earned.length + ' things earned'} · ${r.stars} ${r.stars === 1 ? 'star' : 'stars'}</span>
+      ${L.length ? L.map(r => `<div class="tc-kid ${T.open === r.code ? 'on' : ''}"><div class="tc-kidtop"><b>${h(r.code)}</b><span>${r.earned.length === 1 ? '1 thing earned' : r.earned.length + ' things earned'} · ${r.stars} ${r.stars === 1 ? 'berry' : 'berries'}</span>
           <button type="button" class="btn small ${T.open === r.code ? 'amber' : 'leaf'}" data-tcopen="${h(r.code)}">${T.open === r.code ? 'Close' : 'Celebrate'}</button></div>
         ${T.open === r.code ? `${r.earned.length ? `<ul class="tc-earnlist">${r.earned.map((e, i) => `<li><span>${ic('star', '⭐')} ${h(e.t)} <small>${h(e.s)}</small></span><button type="button" class="btn small soft" data-tccert="${h(r.code)}:${i}">Certificate</button></li>`).join('')}</ul>` : '<p class="hint">Nothing earned on this device yet. You can still make a certificate in your own words.</p>'}
           <div class="bw-row"><label class="bw-note"><span>A certificate in your own words: “for…”</span><input type="text" id="tcOwn" maxlength="60" value="${h(T.own)}" placeholder="super effort in every session this half term"></label><button type="button" class="btn small leaf" data-tcowncert="${h(r.code)}">Certificate</button></div>` : ''}</div>`).join('')
@@ -647,7 +676,7 @@
     const ttl = document.querySelector('#screen-teach .screen-title'); if(ttl) ttl.textContent = TITLES[T.view];
     const bk = document.querySelector('#screen-teach .btn-back'); if(bk) bk.textContent = T.view === 'home' ? '← Back' : '← Teachers’ area';
     box.dataset.view = T.view;
-    box.innerHTML = T.view === 'tourney' ? (window.FabTourney ? FabTourney.html() : '') : (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestHTML() : T.view === 'classes' ? classesHTML() : homeHTML();
+    box.innerHTML = T.view === 'gather' ? (window.FabSend ? FabSend.gatherHTML() : '') : T.view === 'tourney' ? (window.FabTourney ? FabTourney.html() : '') : (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestHTML() : T.view === 'classes' ? classesHTML() : homeHTML();
     wire(box);
   }
   function go(v){ T.view = TITLES[v] ? v : 'home'; T.lmsg = []; T.lok = ''; T.lrm = ''; if(v === 'library' && T.st === 'auto') T.st = 'all'; T.rm = -1; T.irm = -1; T.iclear = 0; T.brm = -1; if(v !== 'classes'){ T.edit = null; T.emsg = ''; } render(); try{ window.scrollTo(0, 0); }catch(e){} }
@@ -659,6 +688,7 @@
   }
   function wire(box){
     if(T.view === 'tourney' && window.FabTourney){ FabTourney.wire(box, render); }
+    if(T.view === 'gather' && window.FabSend){ FabSend.gatherWire(box, render); }
     const $ = s => box.querySelector(s), on = (s, ev, f) => { const el = $(s); if(el) el.addEventListener(ev, f); };
     const all = (s, f) => box.querySelectorAll(s).forEach(el => el.addEventListener('click', () => f(el)));
     /* Work: comment, assess and reward go through FabStore */
@@ -668,6 +698,8 @@
     all('[data-tcrw]', b => { const v = b.dataset.tcrw, e = v.slice(v.lastIndexOf('|') + 1), [c, it] = kc(v.slice(0, v.lastIndexOf('|'))), f = FabStore.get(c, it);
       FabStore.set(c, it, { rewards:f.rewards.includes(e) ? f.rewards.filter(x => x !== e) : f.rewards.concat(e) }); snd('ding'); render(); });
     all('[data-tcwc]', b => { T.wc = Number(b.dataset.tcwc); snd('tick'); render(); });
+    all('[data-tpday]', b => { const [id, i] = b.dataset.tpday.split('|'), c = classes()[T.pc], wk = week(); if(!c) return; const p = planOf(c.n, wk), d = p.days[Number(i)]; if(!d) return;
+      d.main = 'a:day:' + id; d.mt = ''; savePlan(c.n, wk, p); snd('ding'); render(); });
     all('[data-tcwf]', b => { T.wf = b.dataset.tcwf; snd('tick'); render(); });
     all('[data-tclook]', b => { const [c, it] = kc(b.dataset.tclook), f = FabStore.get(c, it), d = (T.wrows || []).find(r => r.code === c && r.it === it); FabStore.set(c, it, { looked:!(d && d.fresh) ? false : true }); snd('tick'); render(); });
     box.querySelectorAll('[data-tccb]').forEach(el => el.addEventListener('change', () => { if(!el.value) return; const [c, it] = kc(el.dataset.tccb), ta = el.parentNode.querySelector('textarea');
@@ -695,6 +727,8 @@
     on('#tcMoveCopy', 'click', () => { const ok = () => { T.mmsg = 'Copied. Paste it into the Teachers’ area on the other computer.'; render(); }; try{ navigator.clipboard.writeText(T.move).then(ok, ok); }catch(e){ ok(); } });
     on('#tcMoveIn', 'click', () => { const el = $('#tcMoveTxt'); T.mmsg = moveIn(el ? el.value : ''); render(); });
     all('[data-tcgo]', b => go(b.dataset.tcgo));
+    all('[data-tcplook]', b => { const p = B() && B().packById(b.dataset.tcplook); if(p && typeof learnOpen === 'function'){ snd('tick'); learnOpen(p); } });
+    all('[data-tcpset]', b => { snd('tick'); choose('p:' + b.dataset.tcpset); try{ window.scrollTo(0, 0); }catch(e){} });
     const redraw = () => render(), stale = () => { T.links = []; };
     all('[data-tcview]', b => { snd('tick'); go(b.dataset.tcview); });
     /* assign a task */
@@ -773,6 +807,8 @@
     all('[data-tcrm]', b => { const i = Number(b.dataset.tcrm); if(T.rm !== i){ T.rm = i; redraw(); return; } const C = classes(); C.splice(i, 1); saveClasses(C); T.rm = -1; T.cls = 0; T.links = []; snd('tick'); redraw(); });
     on('#tcEn', 'input', e => { T.en = e.target.value.slice(0, 24); });
     on('#tcEc', 'input', e => { T.ec = e.target.value; });
+    /* round 58: make Fab codes where they are needed, in the class form */
+    on('#tcMakeCodes', 'click', () => { const n = typeof pupilMakeCodes === 'function' ? pupilMakeCodes(1) : []; if(!n.length) return; const have = (T.ec || '').trim(); T.ec = (have ? have + '\n' : '') + n.join('\n'); const ta = document.getElementById('tcEc'); if(ta) ta.value = T.ec; snd('tick'); });
     on('#tcCancel', 'click', () => { T.edit = null; T.emsg = ''; redraw(); });
     on('#tcSave', 'click', () => {
       const n = cleanName(T.en), list = parse(T.ec), good = list.filter(c => CODE_RE.test(c)), bad = list.filter(c => !CODE_RE.test(c));
@@ -838,6 +874,7 @@
 @media (max-width:760px){.tc-home{grid-template-columns:1fr}}
 .tc-sec{max-width:980px;margin:0 auto 16px}.tc-sech{font-size:1.2rem;margin:0 0 8px;text-align:left;color:#4A2A18;border-bottom:3px solid #2B1A12;padding-bottom:4px}
 .tc-home .tc-tile{padding-top:16px;padding-bottom:16px}.tc-home .tc-tile h2{font-size:1.25rem}.tc-home .tc-tile p{font-size:.95rem}.tc-home .tc-tile .emoji{font-size:1.9rem}
+.tp-special{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;background:#FFF4D6;border:3px solid #f1dfb8;border-radius:14px}.tp-sd{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:4px 8px}.tp-sd small{color:#6b5a4a}.tp-ok{font-weight:700;color:#2e6b1f}.tc-pathlist{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.tc-pathlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:3px solid #f1dfb8;border-radius:14px;padding:8px 12px}.tc-pathlist small{color:#6b5a4a}.tc-sech small{font-size:.75em;font-weight:600;color:#7a6550;margin-left:6px}
 .tc-tasklist{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.tc-tasklist li{background:#fff;border:3px solid #E3C9A0;border-radius:14px;padding:8px 14px}.tc-tasklist b{display:block;font-size:1.1rem}.tc-tasklist span{display:block}
 .tc-tags i,.tc-ideas0 span{font-style:normal}.tc-tags i{display:inline-block;background:#CFE7F2;border:2px solid #2B1A12;border-radius:999px;padding:0 9px;margin:4px 6px 0 0;font-size:.85rem;font-weight:700}
 .tc-ideas0{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}

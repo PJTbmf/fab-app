@@ -2,7 +2,7 @@
    a low-energy option, a clear place to stop, and the same friend doing the same job everywhere.
    Nurse Willow welcomes and asks about energy (rest and calm) · Mr Elder celebrates you · Bramble and Moss do things together
    · Fab gets you moving (you do) · Mrs Lark is the place to stop. Each activity, once a day, sends a star to Fab Fox World.
-   The energy choice is only used on screen to suggest activities; it is not saved or logged. */
+   The energy choice suggests activities. Since round 58 it is the same answer as "Energy today" on the landing page (one question a day). */
 (function(){
   'use strict';
   const sec = document.getElementById('screen-wellbeing'), menu = document.getElementById('wbMenu');
@@ -63,7 +63,7 @@
   /* the welcome and energy check */
   const hello = document.createElement('div'); hello.className = 'wb2-hello';
   hello.innerHTML = `${ch('nurse')}<div><b>Hello. Let’s look after you.</b><p>How much energy have you got today? There’s no wrong answer.</p>
-    <div class="wb2-energy" role="group" aria-label="How much energy have you got?"><button type="button" data-en="low" aria-pressed="false">🪫 A little</button><button type="button" data-en="some" aria-pressed="false">🙂 Some</button><button type="button" data-en="lots" aria-pressed="false">🔋 Lots</button></div></div>`;
+    <div class="wb2-energy" role="group" aria-label="How much energy have you got?"><button type="button" data-en="lots" aria-pressed="false">🔋 Lots</button><button type="button" data-en="some" aria-pressed="false">🙂 Some</button><button type="button" data-en="low" aria-pressed="false">🪫 Low</button></div></div>`;
   menu.before(hello);
   /* the activities, grouped by the friend who looks after them */
   const tiles = {}; menu.querySelectorAll('.wb-tile').forEach(t => { tiles[t.dataset.wb] = t; });
@@ -82,7 +82,15 @@
   Object.entries(PANEL).forEach(([id, [w, t]]) => { const p = document.getElementById(id); if(!p) return; const h = document.createElement('div'); h.className = 'wb2-ph'; h.innerHTML = face(w) + `<b>${t}</b>`; p.prepend(h);
     p.querySelectorAll('[data-wbback]').forEach(b => { b.textContent = '← All feel-good things'; }); });
   /* the energy check suggests activities (on this screen only) */
+  /* round 58: one energy question per day. The answer on the landing page ("Energy today") shows here already chosen, and an answer here saves there too. */
+  const showEnergy = (en, fromBefore) => { const b = hello.querySelector('[data-en="' + en + '"]'); if(!b) return;
+    hello.querySelectorAll('[data-en]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    Object.keys(ACT).forEach(k => tiles[k] && tiles[k].classList.toggle('today', ACT[k].energy.includes(en) && (en !== 'some' || ['breathe', 'affirm', 'move'].includes(k))));
+    hello.querySelector('p').textContent = (fromBefore ? 'You said ' + (en === 'low' ? 'low' : en) + ' energy today. ' : '') + (en === 'low' ? 'Thank you for telling me. Quiet, cosy things are marked ✨. Rest is always OK.' : en === 'lots' ? 'Brilliant! Things with a bit of bounce are marked ✨.' : 'Lovely. A few nice ones are marked ✨, or pick anything you like.'); };
+  const syncEnergy = () => { try{ const v = window.fabEnergy && window.fabEnergy(); if(v) showEnergy(v, true); }catch(e){} };
+  syncEnergy(); try{ new MutationObserver(() => { const sc = document.getElementById('screen-wellbeing'); if(sc && sc.classList.contains('active')) syncEnergy(); }).observe(document.getElementById('screen-wellbeing'), { attributes:true, attributeFilter:['class'] }); }catch(e){}
   hello.addEventListener('click', e => { const b = e.target.closest('[data-en]'); if(!b) return; const en = b.dataset.en;
+    try{ if(window.fabSetEnergy) window.fabSetEnergy(en); }catch(_){}
     hello.querySelectorAll('[data-en]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     Object.keys(ACT).forEach(k => tiles[k] && tiles[k].classList.toggle('today', ACT[k].energy.includes(en) && (en !== 'some' || ['breathe', 'affirm', 'move'].includes(k))));
     hello.querySelector('p').textContent = en === 'low' ? 'Thank you for telling me. Quiet, cosy things are marked ✨. Rest is always OK.' : en === 'lots' ? 'Brilliant! Things with a bit of bounce are marked ✨.' : 'Lovely. A few nice ones are marked ✨, or pick anything you like.';

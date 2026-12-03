@@ -81,7 +81,7 @@
       if(earned){ store(k, 1); try{ fabWorldAward(1); }catch(e){} }
       card(`<div class="gc-who">${ch('lark')}<div><b>Mrs Lark: a good place to stop</b><small>${esc(g.n)}</small></div></div>
         <p class="gc-say">${mins >= 1 ? `You played for ${mins} minute${mins === 1 ? '' : 's'}.` : 'Thank you for playing.'} You can always come back.</p>
-        ${earned ? '<p class="gc-earn">⭐ +1 star is waiting for you in Fab Fox World.</p>' : ''}
+        ${earned ? '<p class="gc-earn">⭐ +1 berry is waiting for you in Fab Fox World.</p>' : ''}
         <div class="gc-row"><button type="button" class="btn soft" data-gcx>Keep playing</button><button type="button" class="btn" data-gcgo>All games</button></div>`);
       const go = document.querySelector('[data-gcgo]'); if(go) go.onclick = () => { close(); try{ showScreen('screen-games'); }catch(e){} };
     }
@@ -99,7 +99,7 @@
     if(stars){ try{ fabWorldAward(stars); }catch(e){} if(win && n < 2){ tre = TREAS[Math.floor(Math.random() * TREAS.length)]; try{ fabWorldTreasure(tre); }catch(e){} } }
     const t = document.createElement('div'); t.className = 'gc-cheer'; t.setAttribute('role', 'status');
     t.innerHTML = `${ch('elder')}<div><b>${win ? 'Mr Elder: what a game! 🎉' : 'Mr Elder: good game! Every game counts. 🎉'}</b>
-      <small>${stars ? '⭐'.repeat(stars) + (tre ? ' and a ' + tre : '') + ' waiting in Fab Fox World' : 'Lots of games today. Great playing!'}</small></div>`;
+      <small>${stars ? (stars === 1 ? 'A berry' : stars + ' berries') + (tre ? ' and a ' + tre : '') + ' waiting in Fab Fox World' : 'Lots of games today. Great playing!'}</small></div>`;
     document.body.appendChild(t); setTimeout(() => t.classList.add('show'), 30); setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 500); }, 4200);
     try{ Sound.jingle(); }catch(e){}
   }
