@@ -3564,6 +3564,68 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/This week.*Hanukkah/.test(r.plan) && r.added === 'a:day:hanukkah|true', 'Plan a week suggests that week’s special day, and one tap sets it: ' + JSON.stringify(r));
     assert(/^\d+\|false\|true$/.test(r.assign) && +r.assign.split('|')[0] >= 20, 'Set one task lists special days in their own group: ' + JSON.stringify(r));
   });
+  /* ---------- Round 60 (3 Dec): fair turns, the Hall of Fame button, calmer Sanctuary buttons ---------- */
+  await test('Round 60: after each go the board waits for the next player, double taps never play twice, and teachers can switch the wait off', async () => {
+    const pg = await newPage('/index.html?quiet=1');
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; localStorage.removeItem('fab-turnpause');
+      const gateUp = id => !!document.querySelector('#' + id + ' .ft-gate:not([hidden])'), ready = async id => { await wait(750); document.querySelector('#' + id + ' .ft-ready').click(); await wait(300); };
+      /* Connect 4: a double tap drops one counter, and Golden waits for their button */
+      showScreen('screen-c4'); c4Init(); await wait(100); const col = c => [...document.querySelectorAll('#c4Board .c4-cell')].find(x => x.dataset.col == c && x.dataset.row == 0);
+      col(3).click(); col(3).click(); col(4).click(); const n = () => C4.grid.flat().filter(Boolean).length;
+      out.c4 = [n(), C4.turn, gateUp('screen-c4'), (document.querySelector('#screen-c4 .ft-gate') || {}).textContent.replace(/\s+/g, ' ').trim().slice(0, 40)].join('|');
+      document.querySelector('#screen-c4 .ft-ready').click(); out.early = gateUp('screen-c4');      /* a tap before the button is ready is ignored */
+      await ready('screen-c4'); col(4).click(); await wait(50); out.c4b = [n(), C4.turn, gateUp('screen-c4')].join('|');
+      /* Noughts and Crosses: two players wait; against the robot there is nothing to wait for */
+      showScreen('screen-ttt'); TTT.mode = 'pvp'; tttInit(); document.querySelector('#tttBoard [data-i="4"]').click(); document.querySelector('#tttBoard [data-i="0"]').click();
+      out.ttt = [TTT.grid.filter(Boolean).length, gateUp('screen-ttt')].join('|');
+      TTT.mode = 'robot'; tttInit(); document.querySelector('#tttBoard [data-i="4"]').click(); await wait(1200); out.robot = [TTT.grid.filter(Boolean).length, gateUp('screen-ttt')].join('|');
+      /* Checkers: Player 2 waits after Player 1 moves */
+      showScreen('screen-checkers'); ckInit(); await wait(50); const mv = ckAllMoves(CK.board, CK.cfg.size, 1, CK.cfg.flying).pieceMoves.find(p => p.simples.length);
+      ckHandleClick(mv.r, mv.c); ckHandleClick(mv.simples[0].r, mv.simples[0].c); out.ck = [CK.turn, gateUp('screen-checkers')].join('|');
+      /* the teacher's switch */
+      showScreen('screen-c4'); c4Init(); document.querySelector('#screen-c4 .ft-toggle').click(); out.toggle = localStorage.getItem('fab-turnpause') + '|' + document.querySelector('#screen-c4 .ft-toggle').textContent;
+      col(2).click(); col(2).click(); out.off = [n(), C4.turn, gateUp('screen-c4')].join('|'); await wait(1000); col(2).click(); out.off2 = n();
+      document.querySelector('#screen-c4 .ft-toggle').click();
+      /* Bingo: a double tap on Call calls one */
+      showScreen('screen-bingo'); document.getElementById('bingoStart').click(); await wait(1000); const call = document.getElementById('bingoCall'), before = BINGO.called.length; call.click(); call.click(); out.bingo = BINGO.called.length - before;
+      /* the Hall of Fame is its own button above the games */
+      showScreen('screen-games'); await wait(100); out.hof = !!document.querySelector('#screen-games > .hof-hero[data-go="screen-scores"]') + '|' + !document.querySelector('#screen-games .hub-grid [data-go="screen-scores"]');
+      return out; });
+    /* Shuffleboard with two players: the table waits, and a laggy double tap can't choose direction and power at once */
+    await pg.evaluate(() => { showScreen('screen-shuffleboard'); try{ fabGameMount('screen-shuffleboard'); }catch(e){} });
+    const fr = await (await pg.waitForSelector('.game-frame[data-game="shuffleboard"]')).contentFrame(); await fr.waitForFunction(() => !!window.SB);
+    const sb = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      document.querySelector('#pRow [data-p="2"]').click(); SB.start(); await wait(100); SB.tap(); SB.tap(); out.dbl = SB.G.phase;
+      SB.G.shot = 1; SB.G.phase = "wait"; SB.nextShot(); out.wait = [SB.G.phase, !document.getElementById('ready').hidden, /Player 2’s go next/.test(document.getElementById('ready').textContent)].join('|');
+      SB.tap(); out.blocked = SB.G.phase; await wait(750); document.getElementById('readyGo').click(); out.go = SB.G.phase + '|' + document.getElementById('ready').hidden; return out; });
+    const bs = await pg.evaluate(async () => { showScreen('screen-battleships2'); try{ fabGameMount('screen-battleships2'); }catch(e){} await new Promise(r => setTimeout(r, 400));
+      const w = document.querySelector('.game-frame[data-game="battleships2"]').contentWindow; return typeof w.handover === 'function'; });
+    await pg.close();
+    assert(/^1\|2\|true\|🟡 Golden’s go next/.test(r.c4) && r.early === true && r.c4b === '2|1|true', 'Connect 4: a double tap drops one counter, the board waits for Golden, and the button ignores a too-early tap: ' + JSON.stringify(r));
+    assert(r.ttt === '1|true' && r.robot === '2|false', 'Noughts and Crosses waits between two players, not against the robot: ' + JSON.stringify(r));
+    assert(r.ck === '2|true', 'Checkers waits for Player 2: ' + JSON.stringify(r));
+    assert(/^off\|.*off$/.test(r.toggle) && r.off === '1|2|false' && r.off2 === 2, 'with the wait switched off, a double tap still plays only once: ' + JSON.stringify(r));
+    assert(r.bingo === 1 && r.hof === 'true|true', 'Bingo calls once for a double tap, and the Hall of Fame is its own button: ' + JSON.stringify(r));
+    assert(sb.dbl === 'pow' && sb.wait === 'ready|true|true' && sb.blocked === 'ready' && sb.go === 'aim|true' && bs, 'Shuffleboard waits for Player 2 and ignores a double tap; two-player Battleships hands over: ' + JSON.stringify(sb) + ' ' + bs);
+  });
+  await test('Round 60: the Sanctuary places glow instead of showing pale boxes, a second tap on the same place does nothing, and Fab turns straight round', async () => {
+    const sp = await sanctPage('?learner=sanct-g1');
+    await sanctState(sp, 'sanct-g1', { box:30, homes:{ e:'hedgehog' } });
+    const r = await sp.evaluate(async () => { const F = FabSanct, wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      let n = 0; while((F.fab().walking || F.fab().at === 'gate') && n++ < 60) await wait(100);
+      const b = document.querySelector('#snHot [data-place="cafe"]'); out.bg = getComputedStyle(b).backgroundColor;
+      b.dispatchEvent(new PointerEvent('pointerenter', { pointerType:'mouse' })); out.glow = !!document.querySelector('#snSvg [data-place="cafe"].sn-hov');
+      b.dispatchEvent(new PointerEvent('pointerleave', { pointerType:'mouse' })); out.unglow = !document.querySelector('#snSvg .sn-hov');
+      b.dispatchEvent(new PointerEvent('pointerenter', { pointerType:'touch' })); out.touch = !document.querySelector('#snSvg .sn-hov');
+      document.querySelector('#snHot [data-place="d"]').click(); await wait(150); const p1 = F.fab(); out.goal = !!document.getElementById('snRing') + '|' + !!document.querySelector('#snSvg [data-place="d"].sn-goal');
+      document.querySelector('#snHot [data-place="d"]').click(); await wait(60); const p2 = F.fab(); out.same = p2.walking && Math.hypot(p2.x - p1.x, p2.y - p1.y) > 5;
+      document.querySelector('#snHot [data-place="gate"]').click(); await wait(80); const p3 = F.fab(); await wait(120); const p4 = F.fab(); out.turn = p4.y > p3.y;   /* heading back down at once */
+      F.skip && 0; n = 0; while(F.fab().walking && n++ < 60) await wait(100); out.end = F.fab().at + '|' + !document.getElementById('snRing');
+      return out; });
+    await sp.close();
+    assert(r.bg === 'rgba(0, 0, 0, 0)' && r.glow && r.unglow && r.touch, 'no pale boxes: the drawing glows under a mouse, and a tap on a tablet leaves nothing stuck on: ' + JSON.stringify(r));
+    assert(r.goal === 'true|true' && r.same && r.turn && /^gate\|true$/.test(r.end), 'a ring shows where Fab is heading, a second tap does not restart him, and he turns straight round: ' + JSON.stringify(r));
+  });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
     const r = await ap.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
