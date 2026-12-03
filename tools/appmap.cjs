@@ -16,8 +16,8 @@ for(const f of files){ for(const m of text[f].matchAll(/<section id="(screen-[a-
 
 /* saved data: every 'fab…' key prefix the code reads or writes */
 const keys = new Map();
-const KEY_RE = /['"`](fab(?:world|code|impact|sanct)?-[a-z0-9-]*?)(?:['"`]|\$\{|-\s*['"`]?\s*\+)/g;
-for(const f of files.concat(['games.js'])){ const t = f === 'games.js' ? read('games.js') : text[f]; for(const m of t.matchAll(KEY_RE)){ const k = m[1].replace(/-$/, ''); if(k.length < 5) continue; if(!keys.has(k)) keys.set(k, new Set()); keys.get(k).add(f); } }
+const KEY_RE = /['"`](fab(?:world|code|impact|sanct|air)?-[a-z0-9-]*?)(?:['"`]|\$\{|-\s*['"`]?\s*\+)/g;
+for(const f of files.concat(['games.js', 'fabair/air.js'])){ const t = text[f] || read(f); for(const m of t.matchAll(KEY_RE)){ const k = m[1].replace(/-$/, ''); if(k.length < 5) continue; if(!keys.has(k)) keys.set(k, new Set()); keys.get(k).add(f); } }
 
 /* the Teachers' area pages */
 const tj = read('teacher.js'), tm = /const TITLES = \{([^}]+)\}/.exec(tj), titles = tm ? [...tm[1].matchAll(/(\w+):'([^']+)'/g)].map(m => [m[1], m[2].replace(/’/g, '’')]) : [];
