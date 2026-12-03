@@ -1,11 +1,12 @@
 import fsspec, tifffile, numpy as np, sys, os, time, warnings
 from concurrent.futures import ThreadPoolExecutor
 warnings.filterwarnings('ignore')
-B='https://srsp-open-data.s3.eu-west-2.amazonaws.com/lidar/phase-5/'
+PH=os.environ.get('PHASE','5')
+B=f'https://srsp-open-data.s3.eu-west-2.amazonaws.com/lidar/phase-{PH}/'
 def get(job):
     kind,tile=job; p=f'scot/{kind}_{tile}.npy'
     if os.path.exists(p): return p
-    u=f'{B}{kind}/27700/gridded/{tile}_50CM_{kind.upper()}_PHASE5.tif'; t0=time.time()
+    u=f'{B}{kind}/27700/gridded/{tile}_50CM_{kind.upper()}_PHASE{PH}.tif'; t0=time.time()
     try:
         with fsspec.open(u,'rb',block_size=8*2**20) as f:
             with tifffile.TiffFile(f) as t:
