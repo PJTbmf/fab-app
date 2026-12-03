@@ -56,6 +56,9 @@
     mask:p('M9 9h30v12c0 11-7 19-15 19S9 32 9 21z', GOLD) + p('M15 18c2.5-2.5 5-2.5 7 0M26 18c2.5-2.5 5-2.5 7 0', null, 2.4) + p('M17 27c4 4.5 10 4.5 14 0', null, 2.6),
     word:r(3, 15, 13, 15, 2, GRASS) + r(17.5, 15, 13, 15, 2, GOLD) + r(32, 15, 13, 15, 2, CREAM) + p('M7 38h34', null, 2.4),
     ship:p('M5 27h38l-7 11H12z', WOOD) + p('M14 27V17h15v10', CREAM) + p('M21 17V7l9 5-9 3', ORANGE, 2.4) + p('M5 43c4 2 8 2 12 0s8-2 12 0 8 2 14 0', null, 2.4),
+    /* Fab Air's own aircraft: the little orange trainer with its cream wing, climbing away */
+    plane:`<g transform="rotate(-12 24 25)">` + p('M9 23L6 11l7 1 6 9z', CREAM) + p('M11 12.5l-4.3-.7.9 3.6z', ORANGE, 1.6) + p('M5 27c0-5 6-7.5 15-7.5h13c6 0 10 3 10 6.5S39 32 33 32H14c-6 0-9-2-9-5z', ORANGE) + p('M29 20c1.5-3 7-3 10 .8L30 22z', GLASS, 2.2)
+      + p('M17 26h15l-9 14h-8z', CREAM) + p('M3 27.5h8', '', 3) + p('M43.5 18v15', '', 3.2) + dot(43.5, 25.7, 2) + `</g>`,
     globe:c(24, 24, 18, GRASS) + p('M9 32c6-5 10 1 15-4s9-8 14-6', null, 7.5) + `<path d="M9 32c6-5 10 1 15-4s9-8 14-6" fill="none" stroke="${SAND}" stroke-width="3.6"/>` + p('M29 11l4.5 7.5h-9z', ORANGE, 2.2),
     cards:r(8, 9, 19, 28, 3, CREAM, 'rotate(-10 17 23)') + r(21, 11, 19, 28, 3, GOLD, 'rotate(8 30 25)') + c(30, 25, 4, ORANGE, 2.2),
     rocket:p('M24 4c8 6 10 16 8 26H16c-2-10 0-20 8-26z', CREAM) + c(24, 17, 4.2, GLASS, 2.4) + p('M16 26l-6 9 7-2M32 26l6 9-7-2', ORANGE, 2.4) + p('M20 34l4 9 4-9', GOLD, 2.4),
