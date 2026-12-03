@@ -3626,6 +3626,72 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.bg === 'rgba(0, 0, 0, 0)' && r.glow && r.unglow && r.touch, 'no pale boxes: the drawing glows under a mouse, and a tap on a tablet leaves nothing stuck on: ' + JSON.stringify(r));
     assert(r.goal === 'true|true' && r.same && r.turn && /^gate\|true$/.test(r.end), 'a ring shows where Fab is heading, a second tap does not restart him, and he turns straight round: ' + JSON.stringify(r));
   });
+  /* ---------- Round 61 (3 Dec): Fab Air, the flight simulator for ages 10 and up ---------- */
+  await test('Round 61: Fab Air opens from Games with the child’s Fab code, and its Back button returns to Games', async () => {
+    const pg = await newPage('/index.html?quiet=1');
+    await pg.evaluate(() => { localStorage.setItem('fab-me', 'kestrel-611'); showScreen('screen-games'); });
+    const tile = await pg.evaluate(() => { const b = document.getElementById('gamesAirBtn'); const t = b.textContent; b.click(); return t; });
+    const fr = await (await pg.waitForSelector('#screen-fabair.active #airFrame')).contentFrame(); await fr.waitForFunction(() => !!window.FabAir);
+    const r = await fr.evaluate(() => ({ home:document.getElementById('menu').textContent.replace(/\s+/g, ' '), n:FabAir.MISSIONS.length, ac:Object.keys(FabAir.AC).join(), ap:FabAir.AIRPORTS.length }));
+    await fr.evaluate(() => { FabAir.show('missions'); });
+    const cards = await fr.evaluate(() => [...document.querySelectorAll('[data-mission]')].map(b => b.dataset.mission).join());
+    await fr.evaluate(() => { FabAir.show('home'); document.querySelector('[data-leave]').click(); });
+    await pg.waitForFunction(() => document.getElementById('screen-games').classList.contains('active'));
+    const after = await pg.evaluate(() => { const v = !document.getElementById('airFrame').getAttribute('src'); localStorage.removeItem('fab-me'); return v; });
+    await pg.close();
+    assert(/Fab Air/.test(tile) && /ages 10 and up/.test(tile), 'the Games page has a Fab Air tile that says who it is for: ' + tile);
+    assert(/Pilot kestrel-611/.test(r.home) && /Missions/.test(r.home) && /Free flight/.test(r.home) && r.n === 5 && r.ac === 'kestrel,puffin' && r.ap === 6, 'the hangar greets the pilot by Fab code: 5 missions, 2 aircraft, 6 airports: ' + JSON.stringify(r));
+    assert(cards === 'first,thames,loch,lakes,belfast' && after, 'the five missions are listed, and Back returns to Games and closes the game: ' + cards);
+  });
+  await test('Round 61: Fab Air flies kindly: Easy can’t stall, Normal can and recovers, the autopilot can finish every mission, and nothing shows a crash', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    pg.on('response', r => { if(r.status() >= 400 && !/\/favicon\.ico$/.test(r.url())) errors.push(`/fabair.html: missing ${r.url()} (${r.status()})`); });
+    await pg.goto(base + '/fabair.html?learner=kestrel-612'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir, H = { headless:true }, deg = 180 / Math.PI;
+      /* Easy: full power and hands off lifts off by itself; holding the stick right back never stalls */
+      F.set('assist', 'easy'); await F.start({ ac:'kestrel', start:{ ap:'EGLC' }, tod:'day' }, H); let s = F.sim(30, { thr:1 }); out.takeoff = [!s.onGround, s.alt > 15, Math.round(s.psi * deg)].join('|');
+      s = F.sim(25, { thr:0, y:1 }); out.easy = [s.stall, s.V > 25, s.boost].join('|');
+      /* Normal: power off and nose up stalls; letting go and adding power recovers */
+      F.set('assist', 'normal'); await F.start({ ac:'kestrel', start:{ air:[52.5, -1.5, 900, 0] }, tod:'day' }, H); let stalled = false; for(let i = 0; i < 90 && !stalled; i++){ s = F.sim(.1, { thr:0, y:.6 }); stalled = s.stall; }
+      s = F.sim(8, { thr:1, y:0 }); out.normal = [stalled, s.stall, s.V > 30, s.alt > s.gnd + 200].join('|');
+      /* flying into a hillside never shows a crash: the aircraft is put back in the air and the mission carries on */
+      await F.mission('lakes', H); out.pack = [Math.round(F.packElev(54.4542, -3.2115)) > 800, F.packElev(50, -3) === 0, F.surface(51.5053, 0.055), F.surface(54.6, -6.4), F.surface(50, -3), F.surface(52.5, -1.5)].join('|');
+      for(let i = 0; i < 600; i++){ s = F.sim(.2, { thr:1, y:-1 }); if(s.t > 3 && s.alt - s.gnd > 300 && s.gam === 0) break; } out.oops = [!s.onGround, s.alt - s.gnd > 300, s.mission.over].join('|');
+      /* the autopilot can finish every mission (one star), including the water landing and the runway landing */
+      F.set('assist', 'easy'); out.auto = [];
+      for(const m of F.MISSIONS){ await F.mission(m.id, H); F.auto(true); for(let i = 0; i < 150; i++){ s = F.sim(10); if(s.mission.over) break; } const q = s.mission.res || {}; out.auto.push([m.id, s.mission.over, q.stars, q.pts, q.right, q.hit + '/' + q.n, s.land ? s.land.k : '-', Math.round(s.t)].join(':')); }
+      out.best = Object.keys(F.save().best).length; out.key = Object.keys(localStorage).filter(k => /^fabair/.test(k)).join();
+      /* without the autopilot, every ring on a ring mission is three stars (flown here by nudging the stick towards each ring) */
+      await F.mission('thames', H); for(let i = 0; i < 4000; i++){ const st = F.state(); if(st.mission.over) break; const rg = F.MISSIONS[1].rings[st.mission.i]; if(!rg) break;
+        const y1 = Math.cos(rg[0] / deg), brg = Math.atan2((rg[1] / deg - st.lon) * y1, rg[0] / deg - st.lat); let e = brg - st.psi; e = Math.atan2(Math.sin(e), Math.cos(e));
+        const bank = Math.max(-.4, Math.min(.4, e * 1.5)), vs = Math.max(-5, Math.min(6, (rg[2] - st.alt) * .14));
+        s = F.sim(.2, { thr:st.onGround ? 1 : .6 + vs * .06, x:Math.max(-1, Math.min(1, (bank - st.ph) * 2.6)), y:st.onGround ? (st.V > 26 ? .5 : 0) : Math.max(-1, Math.min(1, (vs / Math.max(st.V, 20) + .06 - st.th) * 3)) }); }
+      out.hand = [s.mission.over, (s.mission.res || {}).stars, (s.mission.res || {}).help, (s.mission.res || {}).hit].join('|');
+      return out; });
+    await pg.close();
+    assert(r.pack === 'true|true|runway|water|water|land', 'the UK pack knows its mountains, sea, lakes and runways: ' + JSON.stringify(r.pack));
+    assert(/^true\|true\|27[0-9]$/.test(r.takeoff) && r.easy === 'false|true|true', 'Easy: lifts off by itself and can never stall (it adds power instead): ' + JSON.stringify(r));
+    assert(r.normal === 'true|false|true|true', 'Normal: too slow stalls, and power with a level stick recovers: ' + JSON.stringify(r));
+    assert(r.oops === 'true|true|false', 'flying into a hill puts the aircraft back in the air and the mission carries on: ' + JSON.stringify(r));
+    assert(r.auto.length === 5 && r.auto.every(a => /:true:1:400:true:/.test(a)) && /^loch:.*:water:/.test(r.auto[2]) && /^belfast:.*:runway:/.test(r.auto[4]) && r.best === 5 && r.key === 'fabair-v1-kestrel-612', 'the autopilot finishes all five missions for one star each, landing on the water and on the runway; saved under the Fab code: ' + JSON.stringify(r.auto) + ' ' + r.key);
+    assert(r.hand === 'true|3|false|5', 'flown by hand through every ring, a mission earns three stars: ' + r.hand);
+  });
+  await test('Round 61: Fab Air’s pilot points reach the Hall of Fame, and the 3D world either starts or says kindly that it can’t', async () => {
+    const pg = await newPage('/index.html?quiet=1');
+    const outside = []; pg.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await pg.evaluate(() => { localStorage.setItem('fab-me', 'kestrel-613'); showScreen('screen-games'); document.getElementById('gamesAirBtn').click(); });
+    const fr = await (await pg.waitForSelector('#screen-fabair.active #airFrame')).contentFrame(); await fr.waitForFunction(() => !!window.FabAir);
+    await fr.evaluate(async () => { await FabAir.mission('thames', { headless:true }); FabAir.auto(true); for(let i = 0; i < 80; i++){ if(FabAir.sim(10).mission.over) break; } });
+    const hof = await pg.evaluate(() => { const b = FabScores.board('fabair', 5, 'all'); return b.length + '|' + (b[0] || {}).c + '|' + (b[0] || {}).s + '|' + /Fab Air/.test(document.getElementById('gamesHofBtn').textContent); });
+    const w = await fr.evaluate(async () => { FabAir.show('missions'); document.querySelector('[data-mission="first"]').click(); const wait = ms => new Promise(r => setTimeout(r, ms));
+      for(let i = 0; i < 80; i++){ await wait(250); if(FabAir.flying() || /can’t start here/.test(document.getElementById('menu').textContent)) break; }
+      return FabAir.flying() ? 'flying|' + !document.getElementById('hud').hidden + '|' + /Sentinel-2 cloudless by EOX/.test(document.getElementById('hud').textContent) : 'sorry|' + /Back to the hangar/.test(document.getElementById('menu').textContent); });
+    await pg.evaluate(() => { localStorage.removeItem('fab-me'); FabScores.clear('fabair'); }); await pg.close();
+    assert(hof === '1|kestrel-613|400|true', 'a finished mission puts the pilot’s points on the Fab Air board: ' + hof);
+    if(process.env.ONLY) console.log('      (3D world in this test browser: ' + w + ')');
+    assert(outside.length === 0, 'until BMF decides, Fab Air asks no other website for anything (the map pack comes with the app): ' + [...new Set(outside)].join(', '));
+    assert(w === 'flying|true|true' || w === 'sorry|true', 'the 3D world starts with its credits on screen, or the game says kindly that it can’t: ' + w);
+  });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
     const r = await ap.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
