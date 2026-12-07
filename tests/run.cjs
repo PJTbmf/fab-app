@@ -880,8 +880,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const say = page.locator('[data-tm="say"]');
     assert(/Read it to me/.test(await say.innerText()), 'Read it to me');
     /* recorded British voices: one stored line for every stop and answer, matched to the exact words */
-    const rec = await page.evaluate(() => { const F = window.FAB_VOICE || {}, H = FabExplore.say.hash, miss = []; /* Ancient Greece is a first draft (27 Nov) and still uses the device voice */ FabExplore.order.filter(id => id !== 'greece').forEach(id => { const w = FabExplore.worlds[id]; w.spots.forEach(s => { if(F[id + '-spot-' + s.id] !== H(s.n + '. ' + s.t + ' ' + s.k)) miss.push(id + '-spot-' + s.id); }); w.who.qs.forEach(m => { if(F[id + '-ans-' + m.id] !== H(m.a)) miss.push(id + '-ans-' + m.id); }); if(!F[id + '-ans-miss'] || !F[id + '-mk-model']) miss.push(id + '-extra'); }); return { n:Object.keys(F).length, miss }; });
-    assert(rec.n === 74 && !rec.miss.length, 'a recorded line for every stop, answer and model report: ' + rec.n + ' ' + rec.miss.join());
+    const rec = await page.evaluate(() => { const F = window.FAB_VOICE || {}, H = FabExplore.say.hash, miss = []; /* round 65: Ancient Greece is recorded too, and every guide's hello */ FabExplore.order.forEach(id => { const w = FabExplore.worlds[id]; w.spots.forEach(s => { if(F[id + '-spot-' + s.id] !== H(s.n + '. ' + s.t + ' ' + s.k)) miss.push(id + '-spot-' + s.id); }); w.who.qs.forEach(m => { if(F[id + '-ans-' + m.id] !== H(m.a)) miss.push(id + '-ans-' + m.id); }); if(!F[id + '-ans-miss'] || !F[id + '-mk-model']) miss.push(id + '-extra'); if(F[id + '-ans-hello'] !== H(w.who.hello.h + ' ' + w.who.hello.t)) miss.push(id + '-hello'); }); return { n:Object.keys(F).length, miss }; });
+    assert(rec.n === 97 && !rec.miss.length, 'a recorded line for every stop, answer and model report: ' + rec.n + ' ' + rec.miss.join());
     const got = await page.evaluate(async () => { const out = []; for(const f of ['rome-spot-bakery', 'egypt-ans-eat', 'victorian-ans-miss', 'space-mk-model']){ const r = await fetch('explore/voice/' + f + '.mp3'); out.push(r.status + ':' + ((await r.blob()).size > 8000)); } return out.join(); });
     assert(got === '200:true,200:true,200:true,200:true', 'the sound files are in the app: ' + got);
     assert(await page.evaluate(() => /space-spot-cupola\.mp3$/.test(FabExplore.say.fileFor('spot:cupola', (s => s.n + '. ' + s.t + ' ' + s.k)(FabExplore.worlds.space.spots.find(x => x.id === 'cupola')))) && FabExplore.say.fileFor('spot:cupola', 'Different words now.') === ''), 'changed words fall back to the device voice');
@@ -3794,6 +3794,83 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.towers === 'true|true|true|true|true|true|true', 'the tall buildings are listed with sensible sizes and heights, and the bridge cables are gone: ' + r.towers);
     assert(r.credit === 'true|true|true' && hud, 'the English and Welsh laser-survey sources are credited, on the flying screen too: ' + r.credit + ' ' + hud);
     assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
+  });
+  /* ---------- Round 65 (3 Dec): each character has their own voice. Mr Elder: a British man. Miss Bell: recorded in booklets and the gallery too. Explorer children sound like children ---------- */
+  await test('Round 65: Mr Elder reads his own bubbles in a recorded British man’s voice, and falls back to a man’s device voice for words that change', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/index.html: ${e.message}`));
+    const outside = []; pg.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await pg.goto(base + '/index.html?learner=kestrel-651'); await pg.waitForFunction(() => typeof showScreen === 'function' && window.FabCast && window.FAB_CAST);
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, C = FabCast, E = FAB_CAST.elder;
+      out.data = [Object.keys(E.clips).length > 120, E.file, (await (await fetch(E.file)).blob()).size > 800000].join();
+      /* every kind thought and sunny prompt, and the fixed celebrations, are recorded whole */
+      const whole = t => !!C.clipsFor(C.split(t));
+      out.bank = [AFFIRMATIONS.every(whole), GRATEFUL_PROMPTS.every(whole), FabExplore.order.every(id => whole('All three missions done. You’ve earned your ' + FabExplore.worlds[id].n + ' stamp!')), whole('Sorted, every one! That earned 2 berries for Fab Fox World.'), whole('You can explain it! That earned a berry for Fab Fox World. Here is your poster. It is finished as it is, and it will slot into your report too.'), FabArt.rooms.every(room => (room.spot || []).every(s => whole('Yes! ' + s[2])))].join();
+      /* a bubble with words that change (a score) has no whole recording */
+      out.changing = [C.clipsFor(C.split('Handed in and marked: 7 out of 10. Brilliant!')) === null, C.split('Brilliant! Three in a row. 🎉').join('|'), C.strip('Lovely! 🎉 ')].join('~');
+      /* a real bubble: the Hall of Fame */
+      const box = document.createElement('div'); box.id = 't65'; box.innerHTML = '<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder"></span><div class="bubble"><b>The Hall of Fame</b>The best scores on this screen. The most important score is your own best: can you beat it?</div></div>'
+        + '<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>Handed in and marked: 7 out of 10. Brilliant!</b>Your teacher can see it.</div></div>'
+        + '<div class="fab-say"><span class="fab-char bell" role="img" aria-label="Miss Bell"></span><div class="bubble"><b>Hello</b>This one is Miss Bell’s.</div></div>'
+        + '<div class="pw-offer"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher, cheering"></span><p class="pw-ask">Brilliant! Three in a row.</p><p>Would you like to try the next step?</p></div>';
+      document.querySelector('.screen.active').appendChild(box); await wait(350);
+      const btns = [...box.querySelectorAll('button[data-esay]')]; out.btns = btns.length + '|' + btns.map(b => b.getAttribute('aria-label')).join() + '|' + !!box.querySelector('.fab-char.bell').closest('.fab-say').querySelector('[data-esay]');
+      btns[0].click(); let n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100);
+      const pic = b => getComputedStyle(b, '::before').content.replace(/"/g, ''); const a = C.now(); out.play = a ? [a.how, a.file, a.n, a.text, pic(btns[0]), btns[0].getAttribute('aria-pressed'), btns[0].textContent === ''].join('|') : 'nothing';
+      btns[0].click(); out.stop = String(C.now()) + '|' + pic(btns[0]);
+      btns[1].click(); await wait(150); const d = C.now(); out.dev = d ? d.how : 'none'; C.stop();      /* 'device' where the test browser has a voice; never the recording */
+      btns[2].click(); n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100); out.three = C.now() ? C.now().how + '|' + C.now().n : 'nothing';
+      /* Miss Bell starting stops Mr Elder */
+      window.fabReadAloud('Hello! I am going to read with you today.'); out.bellStops = String(C.now()); try{ speechSynthesis.cancel(); }catch(e){}
+      /* the device voice for him is a British man's */
+      const pick = l => { const v = C.manVoice(l.map(x => ({ name:x[0], lang:x[1] }))); return v ? v.name : null; };
+      out.voice = [pick([['Google UK English Female', 'en-GB'], ['Daniel', 'en-GB'], ['Fred', 'en-US']]), pick([['Microsoft Sonia Online (Natural)', 'en-GB'], ['Microsoft Ryan Online (Natural)', 'en-GB']]), pick([['Samantha', 'en-US'], ['Aaron', 'en-US']]), pick([['Amélie', 'fr-FR']])].join();
+      box.remove();
+      /* the feel-good room: one button under the card reads the card that is showing */
+      showScreen('screen-wellbeing'); const t = document.querySelector('[data-wb="affirm"]'); if(t) t.click(); await wait(300);
+      const card = document.getElementById('affirmCard'), hb = card.nextElementSibling && card.nextElementSibling.querySelector('button[data-esay]');
+      out.kind = [!!hb, hb ? hb.textContent : '', AFFIRMATIONS.includes(card.textContent)].join('|');
+      if(hb){ hb.click(); n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100); out.kindPlay = C.now() ? C.now().how + '|' + (C.now().text === C.split(card.textContent).join(' ')) + '|' + hb.textContent : 'nothing';
+        document.getElementById('affirmNext').click(); await wait(200); out.kindNext = String(C.now()) + '|' + hb.textContent; }
+      return out; });
+    await pg.close();
+    assert(r.data === 'true,voice/elder.mp3,true', 'his sentences and the sound file are in the app: ' + r.data);
+    assert(r.bank === 'true,true,true,true,true,true', 'every kind thought, sunny prompt and fixed celebration is recorded whole: ' + r.bank);
+    assert(r.changing === 'true~Brilliant!|Three in a row.~Lovely!', 'words that change have no recording, and pictures in the words are left out: ' + r.changing);
+    assert(r.btns === '3|Mr Elder says this aloud,Mr Elder says this aloud,Mr Elder says this aloud|false', 'each of his bubbles has a speaker button, and nobody else’s does: ' + r.btns);
+    assert(r.play === 'recording|voice/elder.mp3|3|The Hall of Fame The best scores on this screen. The most important score is your own best: can you beat it?|⏹|true|true', 'a tap plays his recording, a sentence at a time, and the bubble’s own words are untouched: ' + r.play);
+    assert(r.stop === 'null|🔊', 'a second tap stops him: ' + r.stop);
+    assert(r.dev !== 'recording' && r.three === 'recording|2' && r.bellStops === 'null', 'a score is never read from the recording; three in a row is; Miss Bell starting stops him: ' + [r.dev, r.three, r.bellStops].join());
+    assert(r.voice === 'Daniel,Microsoft Ryan Online (Natural),Aaron,', 'with no recording, the device’s best British man’s voice reads: ' + r.voice);
+    assert(/^true\|🔊 Hear Mr Elder say it\|true$/.test(r.kind) && r.kindPlay === 'recording|true|⏹ Stop' && r.kindNext === 'null|🔊 Hear Mr Elder say it', 'he reads the kind thought that is showing, and stops when the card changes: ' + [r.kind, r.kindPlay, r.kindNext].join(' ; '));
+    assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
+  });
+  await test('Round 65: Miss Bell’s recorded voice reads booklets and the gallery, Ancient Greece is recorded, and child guides have a child’s voice', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/index.html: ${e.message}`));
+    await pg.goto(base + '/index.html?learner=kestrel-652'); await pg.waitForFunction(() => typeof showScreen === 'function' && window.FabBooklets && window.FabArt && window.FabExplore && window.FAB_BELL);
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, B = FAB_BELL;
+      /* booklets: every "Read it to me" text Miss Bell has */
+      const texts = [], seen = new Set(), add = t => { t = String(t || '').replace(/\s+/g, ' ').trim(); if(t && !seen.has(t)){ seen.add(t); texts.push(t); } };
+      const walk = x => { if(!x || typeof x !== 'object') return; if(Array.isArray(x)){ x.forEach(walk); return; }
+        if(Array.isArray(x.body) && !x.noSay && x.body.every(s => typeof s === 'string')) add(x.body.join(' ')); if(Array.isArray(x.model) && x.model.length && x.model.every(s => typeof s === 'string')) add(x.model.join(' '));
+        ['watch', 'together', 'note', 'task', 'say'].forEach(k => { if(typeof x[k] === 'string') add(x[k]); }); Object.values(x).forEach(walk); };
+      FabBooklets.every().forEach(walk); const missB = texts.filter(t => !FabVoice.bellClip(t));
+      out.booklets = [texts.length > 100, missB.length, missB.slice(0, 2).join(' / ').slice(0, 160)].join('|');
+      const art = FabArt.rooms.filter(x => x.about && x.look).map(x => x.about.join(' ') + ' Look for: ' + x.look.join('. ') + '.'); out.art = art.length + '|' + art.filter(t => !FabVoice.bellClip(t)).length;
+      const fs = B.files.filter(f => /bell-(booklets|gallery)/.test(f)); out.files = fs.join() + '|' + (await Promise.all(fs.map(async f => (await (await fetch('voice/' + f + '.mp3')).blob()).size > 100000))).join();
+      /* it plays: a Christmas Carol page */
+      window.fabReadAloud(texts[0]); let n = 0; while(!(FabVoice.bellNow() && FabVoice.bellNow().t > 0) && n++ < 60) await wait(100); const b = FabVoice.bellNow(); out.play = b ? /voice\/bell-booklets/.test(b.file) + '|' + (b.text === texts[0]) : 'nothing'; FabVoice.bellStop();
+      /* Explorer Worlds: Greece has sound files, and Phoebe and Ada (the two children) say hello */
+      out.ex = (await Promise.all(['greece-spot-temple', 'greece-ans-hello', 'greece-ans-miss', 'greece-mk-model', 'victorian-ans-hello', 'rome-ans-hello', 'egypt-ans-hello', 'space-ans-hello'].map(async f => { const q = await fetch('explore/voice/' + f + '.mp3'); return q.ok && (await q.blob()).size > 8000; }))).join();
+      out.kids = FabExplore.order.filter(id => FabExplore.worlds[id].who.voice === 'g').map(id => FabExplore.worlds[id].who.n).join();
+      FabExplore.open('screen-me', 'greece'); FabExplore.state.tab = 'who'; FabExplore.render(); await wait(200);
+      const hb = document.querySelector('[data-tm="sayans"]'); out.hello = hb ? hb.textContent.trim() + '|' + hb.dataset.saykey : 'no button';
+      if(hb){ hb.click(); await wait(300); const st = FabExplore.say.state(); out.helloPlay = st.st + '|' + /explore\/voice\/greece-ans-hello\.mp3$/.test(st.file) + '|' + document.querySelector('[data-tm="sayans"]').textContent.trim(); FabExplore.say.stop(); }
+      return out; });
+    await pg.close();
+    assert(r.booklets.startsWith('true|0|') && r.art === '7|0', 'every booklet and gallery text she reads has her recording: ' + r.booklets + ' ; ' + r.art);
+    assert(/^bell-booklets[^|]*,bell-gallery\|(true,?)+$/.test(r.files) && r.play === 'true|true', 'the new sound files are in the app and play: ' + r.files + ' ; ' + r.play);
+    assert(r.ex === 'true,true,true,true,true,true,true,true' && r.kids === 'Phoebe,Ada', 'Ancient Greece and every hello are recorded; the child guides are Phoebe and Ada: ' + r.ex + ' ' + r.kids);
+    assert(r.hello === '🔊 Hear Phoebe say hello|ans:hello' && r.helloPlay === 'speaking|true|⏸️ Pause', 'a guide’s hello can be heard, in the recorded voice: ' + r.hello + ' ; ' + r.helloPlay);
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
