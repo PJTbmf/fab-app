@@ -377,7 +377,7 @@
       const go = () => { try{
         const u = new SpeechSynthesisUtterance(text), v = voice || chosenVoice();
         if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-        u.rate = .9; u.pitch = v && /Maisie/i.test(v.name) ? 1 : 1.08;
+        u.rate = .9; u.pitch = v && /Maisie/i.test(v.name) ? 1 : v && isMaleVoice(v) ? 1.3 : 1.08;      /* round 65: if the device only has a man's voice, Miss Bell's reading is pitched up so she still sounds like herself */
         sp.speak(u); }catch(e){} };
       /* Browsers load their voices a moment after the page opens. Speaking before they arrive falls back to the device's default voice, which is often a man's, so wait briefly for the list. */
       let have = 0; try{ have = sp.getVoices().length; }catch(e){}
@@ -388,6 +388,7 @@
   /* Read to me: Miss Bell's recording when there is one for these exact words (tap again to stop), otherwise the device voice. */
   function readAloud(text, voice, more){
     try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
+    try{ window.FabCast && FabCast.stop(); }catch(e){}      /* Mr Elder stops when Miss Bell starts (cast-voices.js) */
     const was = bellNow; bellStop();
     if(!voice){ const clip = bellClip(text); if(clip){ if(was && was.text === text) return true; bellPlay(clip, text, () => deviceSay(more ? text + ' ' + more : text), more ? () => deviceSay(more) : null); return true; } }
     return deviceSay(more ? text + ' ' + more : text, voice);
@@ -418,6 +419,7 @@
     root.querySelectorAll('.pw-teach .fab-say.bell .bubble:not([data-say])').forEach(b => { const txt = [...b.childNodes].filter(n => n.nodeName !== 'B').map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim(); if(!txt) return; b.dataset.say = '1';
       b.appendChild(sayBtn('Miss Bell reads her thinking', () => { window.__fabSaid = txt; readAloud(txt); })); });
     root.querySelectorAll('.pw-ask:not([data-say])').forEach(p => {
+      const off = p.closest('.pw-offer'); if(off && off.querySelector('.fab-char.elder')) return;      /* Mr Elder's own line: he reads it himself (cast-voices.js) */
       p.dataset.say = '1';
       p.appendChild(sayBtn('Read this to me', () => {
         const box = p.closest('.pw-main') || p.parentNode;

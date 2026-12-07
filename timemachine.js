@@ -295,12 +295,12 @@
     const dunno = who.dunno || 'What a good question! I do not know the answer to that one. Ask your teacher. They would love to find out with you.';
     const head = V.miss ? '“' + h(V.miss) + '”' : cur ? (V.ownq ? 'You asked: “' + h(V.ownq) + '”' : h(cur.q)) : h(who.hello.h);
     const body = V.miss ? h(dunno) : cur ? (V.ownq ? `<small class="tm-heard">${h(who.n)} hears: ${h(cur.q)}</small>` : '') + h(cur.a) : h(who.hello.t);
-    const k = V.miss ? 'ans:miss' : cur ? 'ans:' + cur.id : '';
+    const k = V.miss ? 'ans:miss' : cur ? 'ans:' + cur.id : 'ans:hello', again = V.miss || cur ? '🔊 Hear it again' : '🔊 Hear ' + who.n + ' say hello';      /* round 65: the guide's hello can be heard too, in the guide's own voice */
     return `<div class="tm-marcus"><div class="tm-marcus-say">${who.face}
       <div class="bubble"><b>${head}</b><span id="tmAnswer">${body}</span></div></div>
       <div class="tm-qs" role="group" aria-label="Questions to ask ${h(who.n)}">${who.qs.map(m => `<button type="button" class="tm-q ${me.asked.includes(m.id) ? 'asked' : ''} ${V.ask === m.id ? 'sel' : ''}" data-tm="ask" data-id="${m.id}">${h(m.q)}</button>`).join('')}<button type="button" class="tm-q tm-ownbtn ${V.own ? 'sel' : ''}" data-tm="own" aria-expanded="${!!V.own}">✏️ Ask your own question</button></div>
       ${V.own ? `<form class="tm-own" data-tmform="own"><label for="tmOwn">Type your question for ${h(who.n)}</label><div class="tm-ownrow"><input id="tmOwn" type="text" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="What would you like to know?"><button type="submit" class="btn small leaf">Ask</button></div></form>` : ''}
-      ${k && Say.ok ? `<div class="choice-row tm-row"><button type="button" class="btn small soft" data-tm="sayans" data-saykey="${k}" data-idle="🔊 Hear it again">${Say.label(k, '🔊 Hear it again')}</button></div>` : ''}
+      ${k && Say.ok ? `<div class="choice-row tm-row"><button type="button" class="btn small soft" data-tm="sayans" data-saykey="${k}" data-idle="${h(again)}">${h(Say.label(k, again))}</button></div>` : ''}
       ${me.chat ? '<p class="tm-yes">⭐ You asked great questions. That earned a berry.</p>' : `<p class="hint">Ask three questions to earn a berry. ${h(who.note)}</p>`}</div>`;
   }
   /* Street View without a key: the same address Google Maps gives under Share › Embed a map */
@@ -405,7 +405,7 @@
       try{ S.speak(u); }catch(e){ st = 'idle'; key = ''; paint(); }
     }
     function speak(text, o){
-      tok++; try{ S && S.cancel(); }catch(e){} if(au){ try{ au.pause(); }catch(e){} au = null; }
+      tok++; try{ S && S.cancel(); }catch(e){} if(au){ try{ au.pause(); }catch(e){} au = null; } try{ window.FabCast && FabCast.stop(); }catch(e){}
       opt = o || {}; key = opt.key || ''; q = split(text); i = 0; const f = fileFor(key, text), my = tok;
       if(f){ const a = new Audio(f), tts = () => { if(my !== tok) return; au = null; if(S){ st = 'speaking'; next(); } else idle(); };
         au = a; st = 'speaking'; paint(); a.onended = () => { if(my === tok) idle(); }; a.onerror = tts; try{ const pr = a.play(); if(pr && pr.catch) pr.catch(tts); }catch(e){ tts(); } return; }
@@ -487,7 +487,7 @@
       if(!me.asked.includes(m.id)){ me.asked.push(m.id); if(me.asked.length >= 3 && !me.chat){ me.chat = 1; award(1); snd('jingle'); } else snd('tick'); savePass(p); } else snd('tick');
       render(); Say.speak(m.a, { g:w.who.voice || 'f', key:'ans:' + m.id }); return; }
     if(a === 'own'){ V.own = !V.own; snd('tick'); render(); const el = q1('#tmOwn'); if(el) el.focus(); return; }
-    if(a === 'sayans'){ const m = w.who.qs.find(x => x.id === V.ask), dn = w.who.dunno || 'What a good question! I do not know the answer to that one. Ask your teacher. They would love to find out with you.'; if(V.miss) Say.toggle('ans:miss', dn, w.who.voice || 'f'); else if(m) Say.toggle('ans:' + m.id, m.a, w.who.voice || 'f'); return; }
+    if(a === 'sayans'){ const m = w.who.qs.find(x => x.id === V.ask), dn = w.who.dunno || 'What a good question! I do not know the answer to that one. Ask your teacher. They would love to find out with you.'; if(V.miss) Say.toggle('ans:miss', dn, w.who.voice || 'f'); else if(m) Say.toggle('ans:' + m.id, m.a, w.who.voice || 'f'); else Say.toggle('ans:hello', w.who.hello.h + ' ' + w.who.hello.t, w.who.voice || 'f'); return; }
     if(a === 'real'){ V.real = id || null; V.turn = 0; snd('tick'); render(); const sv = q1('.tm-sv'); if(sv) try{ sv.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(err){} return; }
     if(a === 'turn'){ const cur = (w.real || []).find(r => r.id === V.real), f = q1('#tmSv'); if(!cur || !f) return; const d = +id || 0; V.turn = d ? V.turn + d : 0; snd('tick');
       const wait = q1('#tmSvWait'); if(wait){ wait.hidden = false; const off = () => { setTimeout(() => { wait.hidden = true; }, 700); f.removeEventListener('load', off); }; f.addEventListener('load', off); setTimeout(() => { wait.hidden = true; }, 6000); }
