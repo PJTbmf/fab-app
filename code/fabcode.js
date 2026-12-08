@@ -572,7 +572,7 @@
     if(kind === 'tip'){ $('fcBrief').scrollTop = 0; el.innerHTML = `<div class="fc-tip"><span class="fc-who doc" role="img" aria-label="Doctor McPhee"></span><div class="fc-bubble"><b>Doctor McPhee’s tip</b>${esc(data)}</div></div>`; return; }
     const L = LV, last = LI === PJ.levels.length - 1, other = PROJECTS[(PROJECTS.indexOf(PJ) + 1) % PROJECTS.length], n = data.blocks;
     const line = (L.goal ? `Fab reached the bramble bush${(L.berries || []).length ? ' and picked every berry' : ''} with ${n} block${n === 1 ? '' : 's'}.` : L.kind === 'goal' ? `Goal! Fab scored with ${n} block${n === 1 ? '' : 's'}${layouts(L).length > 1 ? ', wherever things landed' : ''}.` : L.events ? `Your code waited, then ran: ${n} block${n === 1 ? '' : 's'}.` : `Fab danced with ${n} block${n === 1 ? '' : 's'}.`) + ' ' + L.win;
-    el.innerHTML = `<div class="fc-win"><div class="fc-say"><span class="fc-who elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="fc-bubble"><b>You did it!</b>${esc(line)}${data.first ? ' You earned a star. It turns into a berry for Fab’s basket.' : ''}</div></div>
+    el.innerHTML = `<div class="fc-win"><div class="fc-say"><span class="fc-who elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="fc-bubble"><b>You did it!</b>${esc(line)}${data.first ? ' You earned a berry for Fab’s basket.' : ''}</div></div>
       <h3>What next?</h3>
       ${last ? btn('next', esc('Next project: ' + other.name), '', `data-a="project" data-p="${other.id}"`) : btn('next', 'Next puzzle', '', 'data-a="nextlevel"')}
       ${PJ && PJ.id === 'dance' ? btn('keep', 'Keep my dance in My makes', 'gold', 'data-a="keepdance"') : ''}
