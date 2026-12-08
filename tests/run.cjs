@@ -2711,7 +2711,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/could not be read/.test(m) && /Brought in 1 class and 1 week plan\./.test(m) && /"n":"Adventurers","codes":\["test-995"\]/.test(m) && /Adventurers\|2026-11-30$/.test(m), 'classes and plans move to another computer with the code: ' + m);
   });
   await test('Round 42: the whole Christmas Carol unit in twelve sessions, Victorian Children at Work in the app, filling a week from a unit, sessions as starting points, the child’s writing kept in Things I made, and the sketching-pencils tip', async () => {
-    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
+    const ctx = await browser.newContext(); await ctx.clock.setFixedTime(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));      /* round 67: plan on a Monday, so the unit filler uses its usual Monday and Thursday */ const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('round 42: ' + e.message));
     await c.goto(base + '/index.html?learner=test-996&class=1&quiet=1'); await c.waitForFunction(() => window.FabBooklets && window.FabTeach && window.FabBurrow && window.FabArt); await c.waitForTimeout(400);
     const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
@@ -2745,7 +2745,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.start === 'Session 4: Page 1: Old words' && /My writing: A Christmas Carol: Fezziwig’s party ?1 piece of writing/.test(r.made) && r.page === 'screen-booklet|true|true' && r.tip === 'true|true', 'sessions are starting points, the child’s writing waits in Things I made to read and print, and the pencils tip is there: ' + JSON.stringify([r.start, r.made, r.page, r.tip]));
   });
   await test('Round 43: units in folders (library, Assign and Plan a week), a word mat, the Year 4 Challenge and Rex and the Duck in the app, sound cards and “give me”, the carpet view, and filling the half term from a unit', async () => {
-    const ctx = await browser.newContext(); const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
+    const ctx = await browser.newContext(); await ctx.clock.setFixedTime(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));      /* round 67: plan on a Monday, so the unit filler uses its usual Monday and Thursday */ const c = await ctx.newPage(); await c.setViewportSize({ width:1366, height:900 });
     c.on('pageerror', e => errors.push('round 43: ' + e.message));
     await c.goto(base + '/index.html?learner=test-997&class=1&quiet=1'); await c.waitForFunction(() => window.FabBooklets && window.FabTeach && window.FabBurrow); await c.waitForTimeout(400);
     const r = await c.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, tap = async q => { document.querySelector(q).click(); await wait(150); };
@@ -3763,8 +3763,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       return out; });
     const hud = await pg.evaluate(() => /LiDAR © Environment Agency 2022/.test(document.querySelector('.h-credit').textContent));
     await pg.close();
-    assert(r.mos === '14,14,12,11,13,13,11,14,12' && r.files === 'true,true,true', 'the sharpest pieces answer close up over London and Edinburgh, coarser ones further off, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
-    assert(r.towers === 'true|true|true|true|true|london:0,edinburgh:0,manchester:0,cardiff:0', 'the tall buildings of both cities are listed with sensible sizes and heights: ' + r.towers);
+    assert(r.mos === '14,14,12,11,14,13,11,14,12' && r.files === 'true,true,true', 'the sharpest pieces answer close up over London and Edinburgh, coarser ones further off, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
+    assert(r.towers === 'true|true|true|true|true|london:0,edinburgh:0,manchester:0,cardiff:0,belfast:0', 'the tall buildings of both cities are listed with sensible sizes and heights: ' + r.towers);
     assert(r.credit === 'true|true|true' && hud, 'the laser-survey sources and their licence are credited, on the flying screen too: ' + r.credit + ' ' + hud);
     assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
   });
@@ -3790,7 +3790,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.towers = [M.length > 20 && ok(M), top(M) > 45 && top(M) < 80, Cf.length > 30 && ok(Cf), top(Cf) > 100 && top(Cf) < 170, E.length > 80 && ok(E), top(E) < 100, !E.some(x => x[1] < -3.39 && x[0] > 55.99)].join('|');
       F.show('credits'); const c = document.getElementById('menu').textContent; out.credit = [/London, Manchester and the Lake District/.test(c), /Contains Natural Resources Wales information © Natural Resources Wales and Database Right/.test(c), /All under the Open Government Licence v3\.0/.test(c)].join('|'); F.show('home');
       return out; });
-    const hud = await pg.evaluate(() => /Natural Resources Wales \(OGL\)/.test(document.querySelector('.h-credit').textContent));
+    const hud = await pg.evaluate(() => /Natural Resources Wales;.*\(OGL\)/.test(document.querySelector('.h-credit').textContent));
     await pg.close();
     assert(tile === 'plane,true,true,false', 'the Fab Air tile on the Games page shows a drawn aeroplane, not an emoji: ' + tile);
     assert(r.mos === '13,13,13,14,12,14,12,11' && r.files === 'true,true,true,true,true', 'the new sharp pieces answer over the Lake District, Manchester and Cardiff, and the files are in the app: ' + JSON.stringify([r.mos, r.files]));
@@ -3947,6 +3947,120 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.btn && r.how === 'recording' && r.said && r.order === 'question > Is it: > mishappy > or > unhappy > or > nonhappy' && r.text !== false, 'she reads the question, then each choice with "or" between, all in her recording: ' + JSON.stringify([r.how, r.said, r.order, r.text]));
     assert(r.stop === 'null' && r.how2 === 'device', 'a second tap stops her, and a choice with no recording still falls back to the device voice: ' + r.stop + ' ' + r.how2);
     assert(cold === 'false|undefined' && g.onGames === 'object' && g2 === 'undefined|true|function', 'the games bundle is not fetched with the landing page, is fetched by the Games page, and a game opened cold still starts: ' + [cold, g.onGames, g2].join(' ; '));
+  });
+  /* ---------- Round 67 (8 Dec): two more journey tests, clicking only what a teacher and a child can see ---------- */
+  const tapText = (p, re, scope) => p.evaluate(([src, sc]) => { const r = new RegExp(src, 'i'); const els = [...document.querySelectorAll((sc || '') + ' button, ' + (sc || '') + ' summary')].filter(e => e.offsetParent !== null && r.test(e.textContent.replace(/\s+/g, ' ').trim()));
+    if(!els.length) return null; els[0].scrollIntoView({ block:'center' }); els[0].click(); return els[0].textContent.replace(/\s+/g, ' ').trim().slice(0, 60); }, [re.source, scope || '']);
+  await test('Round 67 journey: a new teacher sets up a class, fills this week from a unit (from today, never a day already gone) and makes links; the child’s link opens on today’s session', async () => {
+    const tctx = await browser.newContext({ viewport:{ width:1366, height:860 } }), cctx = await browser.newContext({ viewport:{ width:1024, height:768 }, hasTouch:true });
+    await tctx.clock.setFixedTime(new Date('2026-12-08T09:30:00')); await cctx.clock.setFixedTime(new Date('2026-12-08T10:45:00'));      /* a Tuesday */
+    const tp = await tctx.newPage(), cp = await cctx.newPage(); tp.on('pageerror', e => errors.push('round 67 teacher: ' + e.message)); cp.on('pageerror', e => errors.push('round 67 child: ' + e.message));
+    await tp.goto(base + '/index.html'); await tp.waitForFunction(() => typeof showScreen === 'function'); await tp.waitForTimeout(300);
+    const steps = [];
+    steps.push(await tapText(tp, /teachers’ area/)); await tp.waitForTimeout(200);
+    steps.push(await tapText(tp, /^.{0,3}my classes/, '#screen-teach')); await tp.waitForTimeout(150);
+    steps.push(await tapText(tp, /add a class/, '#screen-teach')); await tp.fill('#tcEn', 'Adventurers');
+    for(let i = 0; i < 2; i++){ await tapText(tp, /make a new code/, '#screen-teach'); await tp.waitForTimeout(80); }
+    const codes = (await tp.inputValue('#tcEc')).split('\n').filter(Boolean);
+    steps.push(await tapText(tp, /save this class/, '#screen-teach')); await tp.waitForTimeout(150);
+    steps.push(await tapText(tp, /^←/, '#screen-teach')); await tp.waitForTimeout(150);      /* the top button: “← Teachers’ area” from a page inside it */
+    steps.push(await tapText(tp, /plan a week/, '#screen-teach')); await tp.waitForTimeout(250);
+    steps.push(await tapText(tp, /fill this week from a unit/, '#screen-teach')); await tp.waitForTimeout(100);
+    const chosen = await tp.evaluate(() => [...document.querySelectorAll('#tpUd [data-tpud][aria-pressed="true"]')].map(b => b.textContent.trim()).join());
+    steps.push(await tapText(tp, /put the next/, '#screen-teach')); await tp.waitForTimeout(250);
+    steps.push(await tapText(tp, /make one link per child/, '#screen-teach')); await tp.waitForTimeout(400);
+    const links = await tp.evaluate(() => [...document.querySelectorAll('#screen-teach textarea, #screen-teach input')].map(e => e.value || '').filter(v => /burrow=/.test(v)));
+    /* the plan for next week, filled for the half term, keeps Monday */
+    const half = await tp.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const t = [...document.querySelectorAll('#screen-teach summary')].find(x => /fill this week from a unit/i.test(x.textContent)); if(t && !t.parentNode.open) t.click(); await wait(80);
+      const b = document.getElementById('tpUfill6'); if(!b) return 'no button'; b.click(); await wait(200);
+      const P = JSON.parse(localStorage.getItem('fab-teach-plans') || '{}'), next = P['Adventurers|2026-12-14']; return next ? next.days.map((d, i) => d.main ? i : -1).filter(i => i >= 0).join() : 'none'; });
+    await tctx.close();
+    assert(steps.every(Boolean) && codes.length === 2 && codes.every(c => /^[a-z]{2,12}-\d{3}$/.test(c)), 'every step is a button the teacher can see: ' + JSON.stringify(steps) + ' ' + codes);
+    assert(chosen === 'Tuesday,Thursday', 'on a Tuesday, this week’s sessions go on Tuesday and Thursday, not on Monday, which has gone: ' + chosen);
+    assert(links.length === 2 && half === '0,3', 'one link per child, and later weeks keep their usual Monday and Thursday: ' + links.length + ' ' + half);
+    await cp.goto(links[0].replace(/^https?:\/\/[^/]+/, base)); await cp.waitForFunction(() => typeof showScreen === 'function'); await cp.waitForTimeout(700);
+    const kid = await cp.evaluate(() => ({ screen:document.querySelector('.screen.active').id, tasks:(document.querySelector('#screen-me') || {}).innerText || '' }));
+    await cctx.close();
+    assert(kid.screen === 'screen-me' && /A Christmas Carol 1: Meet Scrooge/.test(kid.tasks) && !/No tasks yet today/.test(kid.tasks) && !/if you like/.test(kid.tasks.split('My work')[0]), 'the child’s link opens their Burrow with today’s session as today’s task: ' + kid.tasks.slice(0, 300));
+  });
+  await test('Round 67 journey: a child stops a lesson part-way, closes the app, and next time carries on from the same page with their writing kept', async () => {
+    const ctx = await browser.newContext({ viewport:{ width:1024, height:768 }, hasTouch:true }); const cp = await ctx.newPage(); cp.on('pageerror', e => errors.push('round 67 child: ' + e.message));
+    const tp = await ctx.newPage(); await tp.goto(base + '/index.html?quiet=1'); await tp.waitForFunction(() => window.FabBurrow);
+    const link = await tp.evaluate(() => FabBurrow.linkFor('wren-674', [], [], { extras:[{ a:'bk:christmas-carol-y34', t:'', d:new Date().toISOString().slice(0, 10), r:'m' }], cls:true })); await tp.close();
+    await cp.goto(link); await cp.waitForFunction(() => typeof showScreen === 'function'); await cp.waitForTimeout(600);
+    const first = await tapText(cp, /^start/, '#screen-me'); await cp.waitForTimeout(700);
+    let page = ''; for(let i = 0; i < 6; i++){ page = await cp.evaluate(() => ((document.querySelector('#screen-booklet') || {}).innerText || '').match(/Page (\d+) of (\d+)/) || ['', '0', '0']); if(await cp.evaluate(() => !!document.querySelector('#screen-booklet textarea.bk-ta:not([readonly])'))) break; await tapText(cp, /^next page/, '#screen-booklet'); await cp.waitForTimeout(250); }
+    const at = await cp.evaluate(() => (document.querySelector('#screen-booklet').innerText.match(/Page (\d+) of (\d+)/) || [])[1]);
+    await cp.evaluate(() => { const ta = document.querySelector('#screen-booklet textarea.bk-ta'); ta.value = 'Scrooge is as cold as the fog.'; ta.dispatchEvent(new Event('input', { bubbles:true })); });
+    const stop = await tapText(cp, /stop here for today/, '#screen-booklet'); await cp.waitForTimeout(500);
+    const after = await cp.evaluate(() => ({ screen:document.querySelector('.screen.active').id, row:((document.querySelector('#screen-me') || {}).innerText || '').includes('Carry on') }));
+    /* the next session: the app opened fresh from the same link */
+    await cp.close(); const cp2 = await ctx.newPage(); await cp2.goto(link); await cp2.waitForFunction(() => typeof showScreen === 'function'); await cp2.waitForTimeout(600);
+    const again = await tapText(cp2, /^carry on/, '#screen-me'); await cp2.waitForTimeout(700);
+    const back = await cp2.evaluate(() => ({ page:(document.querySelector('#screen-booklet').innerText.match(/Page (\d+) of (\d+)/) || [])[1], text:(document.querySelector('#screen-booklet textarea.bk-ta') || {}).value || '' }));
+    await ctx.close();
+    assert(first && at && Number(at) > 1 && stop, 'the child starts, works on to a writing page and stops there: ' + [first, at, stop].join(' | '));
+    assert(after.screen === 'screen-me' && after.row, 'stopping takes them back to their Burrow, where the lesson now says Carry on: ' + JSON.stringify(after));
+    assert(again && back.page === at && back.text === 'Scrooge is as cold as the fog.', 'next time, Carry on opens the same page with their writing kept: ' + JSON.stringify([again, at, back]));
+  });
+  await test('Round 67: Fab’s Sanctuary follows the seasons, Pip helps at feeding time, and a fundraising day puts money in the savings jar (nothing ever declines)', async () => {
+    const sp = await sanctPage('?learner=sanct-t67&season=autumn');
+    await sanctState(sp, 'sanct-t67', { day:3, box:40, homes:{ a:'hedgehog', b:'rabbit' }, names:{ hedgehog:'Conker' } }, { 'fabworld-v2-sanct-t67':JSON.stringify({ cub:{ has:true, name:'Biscuit' } }) });
+    const r = await sp.evaluate(async () => { const F = FabSanct, wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, side = () => document.getElementById('snSide').innerText;
+      out.season = (document.querySelector('.sn-season') || {}).dataset ? document.querySelector('.sn-season').dataset.season : 'none';
+      out.leaves = document.querySelectorAll('.sn-season g[transform*="rotate"]').length; out.line = /It’s autumn/.test(side());
+      const s0 = F.state(), v0 = s0.box;
+      /* feeding time: Pip comes to help, with the name the child gave the cub in Fab Fox World */
+      F.open(); await wait(150); out.pip = /Biscuit has come to help at feeding time/.test(side()) && !!document.querySelector('#snPip image');
+      F.answer(F.right()); F.toGate(); await wait(100); out.pipGone = !document.querySelector('#snPip image');
+      /* the gate: a fundraising day is offered; choose the cake stall */
+      const ideas = [...document.querySelectorAll('#snSide [data-fund]')].map(b => b.textContent.trim()); out.ideas = ideas.join('|');
+      document.querySelector('#snSide [data-fund="cakes"]').click(); await wait(80); out.chosen = /A cake stall\./.test(side());
+      F.gate(); await wait(50); F.skip(); await wait(80); const d = F.day(); out.fund = d.fund; out.sum = d.total === d.gate + d.cafe + d.stall + d.box;
+      out.fundLine = /A cake stall: raised for the savings jar/.test(side());
+      F.workout(); F.toJars(); F.putAway(); await wait(100); const s1 = F.state();
+      out.jar = s1.jar === s0.jar + d.fund; out.box = s1.box === v0 - d.needs + d.total; out.end = /The fundraising day raised/.test(side());
+      out.cheer = (document.querySelector('.sn-say.cheer .sn-bubble') || {}).textContent || '';
+      /* the next day: not offered again for a while */
+      F.end(); F.open(); F.answer(F.right()); F.toGate(); await wait(80); out.again = document.querySelectorAll('#snSide [data-fund]').length;
+      out.emoji = /\p{Extended_Pictographic}/u.test(document.body.innerText);
+      return out; });
+    /* winter and a child with no cub yet */
+    const sp2 = await sanctPage('?learner=sanct-t68&season=winter');
+    await sanctState(sp2, 'sanct-t68', { day:0, box:30, homes:{ a:'hedgehog' } });
+    const w = await sp2.evaluate(async () => { const F = FabSanct, wait = ms => new Promise(res => setTimeout(res, ms)); const k = document.querySelector('.sn-season').dataset.season;
+      F.open(); await wait(100); const pip = !!document.querySelector('#snPip image') || /help at feeding time/.test(document.getElementById('snSide').innerText);
+      F.answer(F.right()); F.toGate(); await wait(80); return [k, pip, document.querySelectorAll('#snSide [data-fund]').length].join('|'); });
+    await sp.close(); await sp2.close();
+    assert(r.season === 'autumn' && r.leaves >= 10 && r.line, 'autumn leaves in the gardens and an autumn line from Fab: ' + JSON.stringify([r.season, r.leaves, r.line]));
+    assert(r.pip && r.pipGone, 'Pip (named Biscuit by the child) helps at feeding time, then goes home: ' + r.pip + ' ' + r.pipGone);
+    assert(r.ideas === 'A cake stall|A sponsored walk|A raffle' && r.chosen && r.fund > 2 && r.sum && r.fundLine, 'a fundraising day is offered at the gate, and what it raises is kept apart from money in: ' + JSON.stringify(r));
+    assert(r.jar && r.box && r.end && /^Your first fundraising day!/.test(r.cheer) && r.again === 0 && !r.emoji, 'it all goes in the savings jar, Mr Elder cheers the first one, and it is not offered again the next day: ' + JSON.stringify([r.jar, r.box, r.end, r.cheer, r.again, r.emoji]));
+    assert(w === 'winter|false|0', 'in winter the gardens show it; no cub yet means no Pip; no fundraiser before the second day: ' + w);
+  });
+  await test('Round 67: Fab Air draws Belfast from its open laser survey and central Edinburgh at 1.5 m, credits Belfast as its licence asks, and leaves out the shipyard cranes', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    const outside = []; pg.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await pg.goto(base + '/fabair.html?learner=kestrel-671'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const out = {}, F = FabAir;
+      const t = (lat, lon, z) => [Math.floor((lon + 180) / 360 * 2 ** z), Math.floor((1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z)], m = (la, lo, z) => { const [x, y] = t(la, lo, z); return F.mos(x, y, z); };
+      /* Belfast City Hall and the City Airport close up and from further off; Edinburgh Castle close up (was 13) and a little further off (still the 3 m pieces) */
+      out.mos = [m(54.5964, -5.9301, 16), m(54.6181, -5.8725, 16), m(54.6, -5.9, 13), m(55.9486, -3.1999, 16), m(55.9486, -3.1999, 15)].join();
+      const pic = async n => { const q = await fetch('fabair/pack/' + n); return q.ok && (await q.blob()).size > 15000; };
+      const a = t(54.5964, -5.9301, 14), b = t(54.6, -5.9, 12), c = t(55.9486, -3.1999, 14);
+      out.files = [await pic('s14_' + a[0] + '_' + a[1] + '.jpg'), await pic('s12_' + b[0] + '_' + b[1] + '.jpg'), await pic('s14_' + c[0] + '_' + c[1] + '.jpg')].join();
+      const T = (await (await fetch('fabair/pack/towers_belfast.json')).json()).t, near = (x, la, lo, d) => Math.hypot((x[0] - la) * 111000, (x[1] - lo) * 64000) < d;
+      out.towers = [T.length > 100, T.every(x => x.length === 6 && x[5] >= 20 && x[5] < 120), !T.some(x => near(x, 54.6092, -5.8978, 300)), T.some(x => near(x, 54.5944, -5.9318, 120) && x[5] > 60)].join('|');
+      out.cities = F.cities().map(x => x.split(':')[0]).join();
+      F.show('credits'); const cr = document.getElementById('menu').textContent; F.show('home');
+      out.credit = /Belfast City LIDAR is provided by the Department for Infrastructure \(Rivers\) with the permission of the copyright owner, Cyient Europe Limited, and licensed under the Open Government Licence v3\.0\./.test(cr) && /flown in 2006, so newer buildings are missing/.test(cr);
+      out.hud = /Belfast City LIDAR, DfI Rivers and Cyient Europe Limited/.test(document.querySelector('.h-credit').textContent);
+      return out; });
+    await pg.close();
+    assert(r.mos === '14,14,12,14,13' && r.files === 'true,true,true', 'the sharp pieces answer over Belfast and central Edinburgh, and the files are in the app: ' + JSON.stringify(r));
+    assert(r.towers === 'true|true|true|true' && /belfast/.test(r.cities), 'Belfast’s tall buildings are listed (Windsor House among them), and the shipyard cranes are left out: ' + r.towers + ' ' + r.cities);
+    assert(r.credit && r.hud, 'the Belfast LiDAR attribution is shown word for word, with its age, and on the flying screen: ' + r.credit + ' ' + r.hud);
+    assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
