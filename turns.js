@@ -5,12 +5,18 @@
       Nothing on the board can be tapped until the next player presses their button. A teacher can switch the pause off.
    2. After every go, extra taps on the board are ignored for a moment, so a double tap can never play twice.
    3. Buttons that deal, call or spin (Bingo call, the wheel, Chatter Corner) ignore a second tap that comes too quickly.
-   The games inside frames (Battleships, Shuffleboard) do the same in their own code, reading the same setting. */
+   The games inside frames (Battleships, Shuffleboard) do the same in their own code, reading the same setting.
+   Round 69 (8 Dec, Patrick: "most children do not like" the wait; "rather than removing, have this as an optional feature"): the wait is
+   now OFF unless it is switched on, and each game has its own switch, remembered on that device (fab-turnpause-<game>). With it off, only
+   a true double tap (within a third of a second) is ignored, so nothing feels slow. */
 (function(){
   'use strict';
-  const KEY = 'fab-turnpause', COOL = 900, ARM = 700;
-  const pauseOn = () => { try{ return localStorage.getItem(KEY) !== 'off'; }catch(e){ return true; } };
-  const setPause = on => { try{ localStorage.setItem(KEY, on ? 'on' : 'off'); }catch(e){} paintToggles(); };
+  const COOL = 900, QUICK = 350, ARM = 700;
+  /* which game a screen is, for its own switch */
+  const GID = { 'screen-c4':'c4', 'screen-ttt':'ttt', 'screen-checkers':'checkers', 'screen-pairs':'pairs', 'screen-shuffleboard':'shuffleboard', 'screen-battleships2':'battleships2' };
+  const key = id => 'fab-turnpause-' + (GID[id] || id);
+  const pauseOn = id => { try{ return localStorage.getItem(key(id)) === 'on'; }catch(e){ return false; } };
+  const setPause = (id, on) => { try{ localStorage.setItem(key(id), on ? 'on' : 'off'); }catch(e){} paintToggles(); };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const snd = k => { try{ Sound[k](); }catch(e){} };
 
@@ -42,9 +48,9 @@
 
   /* after a go: a short pause for everyone, then (in a two-player game) wait for the next player */
   function pass(id, who){
-    until[id] = Date.now() + COOL;
+    until[id] = Date.now() + (pauseOn(id) ? COOL : QUICK);
     const g = GAMES[id]; const two = g && (typeof g.two === 'function' ? g.two() : g.two);
-    if(!two || !pauseOn()) return;
+    if(!two || !pauseOn(id)) return;
     const sec = document.getElementById(id), board = sec && sec.querySelector(g.board.split(',')[0]); if(!board) return;
     let el = sec.querySelector('.ft-gate');
     if(!el){ el = document.createElement('div'); el.className = 'ft-gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'polite');
@@ -64,11 +70,12 @@
   function clear(id){ const sec = document.getElementById(id); const el = sec && sec.querySelector('.ft-gate'); if(el) el.hidden = true; until[id] = 0; }
 
   /* the switch for teachers, in each two-player game's top bar */
-  function paintToggles(){ document.querySelectorAll('.ft-toggle').forEach(b => { const on = pauseOn(); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '✋ Wait between goes: on' : '✋ Wait between goes: off'; }); }
+  function paintToggles(){ document.querySelectorAll('.ft-toggle').forEach(b => { const on = pauseOn(b.dataset.ft); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? '✋ Wait between goes: on' : '✋ Wait between goes: off'; }); }
   function addToggle(id){
     const top = document.querySelector('#' + id + ' .screen-top'); if(!top || top.querySelector('.ft-toggle')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small soft ft-toggle'; b.title = 'After each go, the board waits until the next player taps “I’m ready”';
-    b.addEventListener('click', () => { setPause(!pauseOn()); if(!pauseOn()) Object.keys(GAMES).forEach(k => { const s = document.getElementById(k); const el = s && s.querySelector('.ft-gate'); if(el) el.hidden = true; }); });
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small soft ft-toggle'; b.dataset.ft = id;
+    b.title = 'Optional. When on, after each go the board waits until the next player taps “I’m ready”, so nobody takes someone else’s go by mistake';
+    b.addEventListener('click', () => { const on = !pauseOn(id); setPause(id, on); if(!on){ const s = document.getElementById(id), el = s && s.querySelector('.ft-gate'); if(el) el.hidden = true; } });
     top.appendChild(b);
   }
 
@@ -91,7 +98,7 @@
       wrap('ckInit', () => 0, () => clear('screen-checkers'));
     }
     if(typeof unoPlayCard === 'function') wrap('unoPlayCard', () => 0, (b, a) => { if(a[1] === 0) until['screen-uno'] = Date.now() + COOL; });
-    ['screen-c4', 'screen-ttt', 'screen-checkers'].forEach(addToggle); paintToggles();
+    Object.keys(GID).forEach(addToggle); paintToggles();
   }
 
   const css = document.createElement('style');

@@ -153,7 +153,7 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 | `fab-teach-plans` | teacher.js |
 | `fab-teach-tourneys` | scores.js |
 | `fab-theme` | theme.js |
-| `fab-turnpause` | turns.js |
+| `fab-turnpause-<game>` | turns.js and the framed games (c4, ttt, checkers, pairs, shuffleboard, battleships2: "on" switches the wait between goes on; off unless set) |
 | `fab-upright` | index.html |
 | `fab-voice` | me.js |
 | `fab-wellbeing` | wellbeing.js |

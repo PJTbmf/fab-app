@@ -18,7 +18,8 @@
     nakht:['Nakht, the Egyptian scribe', 'British man’s voice (“bm_fable”)', 'Explorer Worlds: Egypt'],
     phoebe:['Phoebe, aged ten', 'A girl’s voice, made from “bf_alice”', 'Explorer Worlds: Ancient Greece'],
     ada:['Ada, aged nine', 'A girl’s voice, made from “bf_lily”', 'Explorer Worlds: the Victorians'],
-    space:['Zara, on the space station', 'British woman’s voice (“bf_isabella”)', 'Explorer Worlds: Space']
+    space:['Zara, on the space station', 'British woman’s voice (“bf_isabella”)', 'Explorer Worlds: Space'],
+    fab:['Fab, the co-pilot in Fab Air', 'A boy’s voice, made from “bm_daniel” (new on 8 Dec: please listen)', 'Fab Air: tips, warnings and well dones while flying']
   };
   /* [key, who, words on screen, where it is used, file] */
   const VOICES = [
@@ -28,7 +29,9 @@
     ['v-nakht', 'nakht', 'Welcome, friend! I am Nakht, a scribe.', 'His first line in Egypt', 'explore/voice/egypt-ans-hello.mp3'],
     ['v-phoebe', 'phoebe', 'Chaire! That means hello. I’m Phoebe and I’m ten.', 'Her first line in Ancient Greece', 'explore/voice/greece-ans-hello.mp3'],
     ['v-ada', 'ada', 'Good morning! I’m Ada and I’m nine.', 'Her first line in the Victorians', 'explore/voice/victorian-ans-hello.mp3'],
-    ['v-space', 'space', 'Hello from space! I’m Zara.', 'The first line in Space', 'explore/voice/space-ans-hello.mp3']
+    ['v-space', 'space', 'Hello from space! I’m Zara.', 'The first line in Space', 'explore/voice/space-ans-hello.mp3'],
+    ['v-fab', 'fab', 'Hi, Captain! I’m Fab, your co-pilot. Ready when you are!', 'His hello on the Fab Air hangar screen', 'fabair/snd/f_hello.mp3'],
+    ['v-fab2', 'fab', 'Hard left! It’s behind us.', 'A tip while flying', 'fabair/snd/f_hard_l.mp3']
   ];
   const NAMES = [
     ['n-scrooge', 'bell', 'Ebenezer Scrooge, Bob Cratchit and Mr Fezziwig.', 'A Christmas Carol booklets'],
@@ -75,6 +78,7 @@
     ['blocks', 'Fox Blocks', 'The computing curriculum links and the level wording', 'Games, Fox Blocks', ''],
     ['air-places', 'Fab Air', 'Landmark names and where they sit on the map, and the radio wording', 'Games, Fab Air', 'url:fabair.html'],
     ['air-belfast', 'Fab Air', 'Belfast’s map comes from a 2006 survey: newer buildings are missing and some sheds that have gone still show', 'Games, Fab Air, Belfast', 'url:fabair.html'],
+    ['air-fab', 'Fab Air', 'Fab’s spoken tips while flying (new 8 Dec): his voice, the wording, and whether they come too often (Settings has On, Fewer and Off)', 'Games, Fab Air, any mission', 'url:fabair.html'],
     ['voices', 'Voices', 'How each voice says the hard names: use the Listen page', 'Teachers’ area, 4. Review, Suggest and check, Listen', 'tab:listen'],
     ['notes', 'Notes made for you', 'Catch-up notes and school notes made from your week’s plan: read each one before it goes out', 'Today’s session and Plan a week', '']
   ];
@@ -96,7 +100,7 @@
   function listenHTML(){
     const W = wrong(), n = Object.keys(W).filter(k => LINES.some(x => x.k === k)).length;
     const row = x => { const w = W[x.k]; return `<li class="ls-row${w ? ' ls-bad' : ''}" data-ls="${x.k}"><button type="button" class="btn small leaf ls-play" data-lsplay="${x.k}">▶ Play</button>
-      <span class="ls-what"><b>${h(x.sample ? WHO[x.who][0] : x.t)}</b><small>${x.sample ? h(WHO[x.who][1]) + '. ' + h(WHO[x.who][2]) : h(WHO[x.who][0]) + ' · ' + h(x.at)}</small></span>
+      <span class="ls-what"><b>${h(x.sample ? WHO[x.who][0] + (x.k === 'v-fab2' ? ': a tip' : '') : x.t)}</b><small>${x.sample ? h(WHO[x.who][1]) + '. ' + h(WHO[x.who][2]) : h(WHO[x.who][0]) + ' · ' + h(x.at)}</small></span>
       <label class="ls-tick"><input type="checkbox" data-lswrong="${x.k}" ${w ? 'checked' : ''}> Sounds wrong</label>
       ${w ? `<input type="text" class="ls-how" data-lshow="${x.k}" maxlength="80" value="${h(w.n || '')}" placeholder="How should it sound? (optional)" aria-label="How should it sound?">` : ''}</li>`; };
     const txt = listText();
