@@ -96,6 +96,8 @@
   ];
   const H = k => HOMES.find(h => h.k === k), X = k => EXTRAS.find(x => x.k === k);
   const thing = k => H(k) || X(k);
+  /* a thing's name inside a sentence: "the bench", "the café" (round 66: it used to say "the a bench" and "the the café") */
+  const low = t => t.n.replace(/^(A|The) /, '').toLowerCase();
   /* six plots: four along the top path, two beside the main path; filled in this order unless a plot is chosen */
   const PLOTS = [ { id:'a', x:170, y:165 }, { id:'b', x:450, y:165 }, { id:'c', x:750, y:165 }, { id:'d', x:1030, y:165 }, { id:'e', x:325, y:490 }, { id:'f', x:875, y:490 } ];
   const PLOTORDER = ['e', 'f', 'b', 'c', 'a', 'd'];
@@ -299,7 +301,7 @@
     const goal = S.goal && thing(S.goal);
     $('snMoney').innerHTML = `<span class="sn-chip" title="Money box">${svg('box')}<small>Money box</small> ${S.box}</span>` +
       `<span class="sn-chip" title="Savings jar">${svg('jar')}<small>Savings</small> ${S.jar}${goal ? ' of ' + goal.cost : ''}</span>`;
-    $('snMoney').setAttribute('aria-label', 'Money box ' + bry(S.box) + '. Savings jar ' + bry(S.jar) + (goal ? ' of ' + goal.cost + ' for the ' + goal.n.toLowerCase() : '') + '.');
+    $('snMoney').setAttribute('aria-label', 'Money box ' + bry(S.box) + '. Savings jar ' + bry(S.jar) + (goal ? ' of ' + goal.cost + ' for the ' + low(goal) : '') + '.');
   }
   /* ---------- Fab walks the paths (2 Dec 2026, Patrick: "more like Fab Fox World"). Tap a place and Fab walks there along the paths, then it opens.
      Arrow keys walk him from place to place, and Enter opens where he stands. He comes in through the gate and wears what he wears in Fab Fox World. ---------- */
@@ -487,7 +489,7 @@
     const goal = S.goal && thing(S.goal), pc = goal ? Math.min(100, Math.round(S.jar / goal.cost * 100)) : 0;
     return `<div class="sn-box"><h2>${svg('box')} The sanctuary’s money</h2><ul class="sn-lines">
       <li><span>Money box (to spend)</span>${B(S.box)}</li>
-      <li><span>Savings jar${goal ? ' for the ' + esc(goal.n.toLowerCase()) : ''}</span>${B(S.jar)}${goal ? ' <span>of ' + goal.cost + '</span>' : ''}</li>
+      <li><span>Savings jar${goal ? ' for the ' + esc(low(goal)) : ''}</span>${B(S.jar)}${goal ? ' <span>of ' + goal.cost + '</span>' : ''}</li>
       ${goal ? `<li><span class="sn-bar" style="flex:1" role="img" aria-label="${pc} percent saved"><i class="${pc >= 100 ? 'full' : ''}" style="width:${pc}%"></i></span></li>` : ''}
       <li><span>Shared with the Friends of the Sanctuary</span>${B(S.shared)}</li>
       ${S.day ? `<li><span>Days open · visitors so far</span><b>${S.day} · ${S.visitors}</b></li>` : ''}</ul>
@@ -497,7 +499,7 @@
     const homes = homesBuilt(), first = !S.started && !homes.length, goal = S.goal && thing(S.goal), ready = goal && S.jar >= goal.cost && !built(goal.k);
     if(!line){
       if(first) line = 'Welcome to <b>Fab’s Sanctuary</b>! Animals come here to find a safe, cosy home. The Friends of the Sanctuary have given us 20 berries to start. Shall we build a home for an animal?';
-      else if(ready) line = `You have saved enough for the <b>${esc(goal.n.toLowerCase())}</b>! Tap Build and make it lovely to build it with your savings.`;
+      else if(ready) line = `You have saved enough for the <b>${esc(low(goal))}</b>! Tap Build and make it lovely to build it with your savings.`;
       else if(!homes.length) line = 'No animals live here yet. A hedgehog house costs 10 berries. Shall we build one?';
       else line = 'Hello again! ' + listNames(homes) + (homes.length === 1 ? ' is' : ' are') + ' happy and safe. What shall we do today?';
       if(!first && lowToday()) line += ' Taking it gently today? <b>Do the rounds for me</b> runs a whole day in one tap.';
@@ -584,11 +586,11 @@
       h += sayHTML('fab', `Where shall today’s <b>${bry(D.total)}</b> go? There’s no wrong answer.`) +
         `<div class="sn-jars">
           <div class="sn-jar">${svg('spend')}<h4>Spend</h4><span class="n">${spend}</span><small>Money box: for homes and things that make it lovely</small></div>
-          <div class="sn-jar">${svg('jar')}<h4>Save</h4><span class="n">${D.save}</span><small>${goal ? 'Savings jar: ' + (S.jar + D.save) + ' of ' + goal.cost + ' for the ' + esc(goal.n.toLowerCase()) : 'Savings jar: for something big'}</small>
+          <div class="sn-jar">${svg('jar')}<h4>Save</h4><span class="n">${D.save}</span><small>${goal ? 'Savings jar: ' + (S.jar + D.save) + ' of ' + goal.cost + ' for the ' + esc(low(goal)) : 'Savings jar: for something big'}</small>
             <div class="sn-step"><button type="button" data-a="saveless" aria-label="Save one less" ${D.save <= 0 ? 'disabled' : ''}>−</button><button type="button" data-a="savemore" aria-label="Save one more" ${spend <= 0 ? 'disabled' : ''}>+</button></div></div>
           <div class="sn-jar">${svg('share')}<h4>Share</h4><span class="n">${D.share}</span><small>Friends of the Sanctuary: they help animals everywhere find a home</small>
             <div class="sn-step"><button type="button" data-a="shareless" aria-label="Share one less" ${D.share <= 0 ? 'disabled' : ''}>−</button><button type="button" data-a="sharemore" aria-label="Share one more" ${spend <= 0 ? 'disabled' : ''}>+</button></div></div>
-        </div>` + (S.level === 3 && goal && S.jar < goal.cost ? `<p class="sn-note">Saving ${Math.max(1, D.save)} a day, the ${esc(goal.n.toLowerCase())} takes about ${Math.ceil((goal.cost - S.jar) / Math.max(1, D.save))} days.</p>` : '') +
+        </div>` + (S.level === 3 && goal && S.jar < goal.cost ? `<p class="sn-note">Saving ${Math.max(1, D.save)} a day, the ${esc(low(goal))} takes about ${Math.ceil((goal.cost - S.jar) / Math.max(1, D.save))} days.</p>` : '') +
         (goal ? '' : `<button type="button" class="sn-b wide" data-a="pickgoal">${svg('jar')}<span>Choose something to save for</span></button>`) +
         `<button type="button" class="sn-b big gold wide" data-a="putaway">${svg('tick')}<span>Put them away</span></button>`;
     }
@@ -717,7 +719,7 @@
     D.cheer = celebrate([['day1', S.day === 1, 'Your first day open! Visitors came, the animals were fed, and you looked after the money. That’s real enterprise.'],
       ['share1', D.share > 0, 'Sharing is a kind thing to do. The Friends of the Sanctuary say thank you: your berries will help other animals find a home.'],
       ['week1', !!D.weekCard, 'A whole week of running the sanctuary! Look at your week card: money in, money out and what’s left.'],
-      ['goal' + (S.goal || ''), !!(S.goal && S.jar >= thing(S.goal).cost), S.goal ? `You saved enough for the ${thing(S.goal).n.toLowerCase()}! Saving takes patience, and you did it.` : '']]);
+      ['goal' + (S.goal || ''), !!(S.goal && S.jar >= thing(S.goal).cost), S.goal ? `You saved enough for the ${low(thing(S.goal))}! Saving takes patience, and you did it.` : '']]);
     D.step = 'end'; save(); SFX.coin(); side(); paintMoney();
   }
   function thankYou(){ const d = todayStr(); if(S.thanks.d !== d) S.thanks = { d, n:0 }; if(S.thanks.n >= 3) return 0; S.thanks.n += 1; bump(PENDK, 1); return 1; }
@@ -762,7 +764,7 @@
     SFX.pop(); SHEET = { which, plot };
     const free = plot || freePlot();
     let h = `<div class="sn-cardtop"><h2 id="snCardTitle">${which === 'goal' ? 'Choose something to save for' : 'Build and make it lovely'}</h2><button type="button" class="sn-b" data-a="close" data-first>${svg('back')}<span>Close</span></button></div>`;
-    h += `<p>Money box: ${B(S.box)} · Savings jar: ${B(S.jar)}${S.goal ? ' for the ' + esc(thing(S.goal).n.toLowerCase()) : ''}</p>`;
+    h += `<p>Money box: ${B(S.box)} · Savings jar: ${B(S.jar)}${S.goal ? ' for the ' + esc(low(thing(S.goal))) : ''}</p>`;
     if(which !== 'make'){ h += `<h3 class="sn-sec">${svg('build')} Homes for animals <small>${free ? 'Each home brings an animal looking for somewhere safe.' : 'Every plot has an animal living in it.'}</small></h3><div class="sn-items">` + HOMES.map(x => itemCard(x.k, plot)).join('') + `</div>`; }
     if(which !== 'homes'){ h += `<h3 class="sn-sec">${svg('flower')} Make it lovely <small>Wants: nice to have, after the needs.</small></h3><div class="sn-items">` + EXTRAS.filter(x => x.kind === 'want').map(x => itemCard(x.k)).join('') + `</div>`;
       h += `<h3 class="sn-sec">${svg('spend')} Bring in more berries</h3><div class="sn-items">` + EXTRAS.filter(x => x.kind === 'make').map(x => itemCard(x.k)).join('') + `</div>`; }
@@ -775,7 +777,7 @@
     if(h){ plot = plot && !S.homes[plot] ? plot : freePlot(); if(!plot) return false; S.homes[plot] = k; } else S.extras[k] = 1;
     S[pay] -= it.cost; if(S.goal === k){ S.goal = null; if(fromJar) S.goalsMet = (S.goalsMet || 0) + 1; }
     S.started = true; save(); SFX.build(); closeSheet(); paintScene(); paintMoney();
-    if(h) arrive(h, plot); else side('home', x.kind === 'want' ? `The ${esc(x.n.toLowerCase())} look${k === 'bench' ? 's' : ''} lovely! Wants make the sanctuary nicer, and a nicer sanctuary brings more visitors.` : `The ${esc(x.n.replace(/^The /, '').toLowerCase())} is open! ${esc(x.d)}`);
+    if(h) arrive(h, plot); else side('home', x.kind === 'want' ? `The ${esc(low(x))} look${k === 'flowers' ? '' : 's'} lovely! Wants make the sanctuary nicer, and a nicer sanctuary brings more visitors.` : `The ${esc(x.n.replace(/^The /, '').toLowerCase())} is open! ${esc(x.d)}`);
     return true;
   }
   /* a new animal arrives through the gate and walks to its home, then the child chooses its name */
@@ -824,7 +826,7 @@
     el.querySelectorAll('[data-tap]').forEach(b => b.onclick = () => tapBerry(+b.dataset.tap));
     el.querySelectorAll('[data-build]').forEach(b => b.onclick = () => build(b.dataset.build, b.dataset.plot || null, b.dataset.from === 'jar'));
     el.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = b.dataset.goal; save(); SFX.pop(); const it = thing(S.goal); closeSheet(); paintMoney();
-      if(DAY && DAY.step === 'jars') side(); else side('home', `Your savings goal is the <b>${esc(it.n.toLowerCase())}</b>: ${bry(it.cost)}. Put a little in the savings jar at the end of each day.`); });
+      if(DAY && DAY.step === 'jars') side(); else side('home', `Your savings goal is the <b>${esc(low(it))}</b>: ${bry(it.cost)}. Put a little in the savings jar at the end of each day.`); });
     el.querySelectorAll('[data-name]').forEach(b => b.onclick = () => setName(b.dataset.name));
     el.querySelectorAll('[data-care]').forEach(b => b.onclick = () => { if(b.classList.contains('done')) return; careDo(b.dataset.care, true); });
     el.querySelectorAll('[data-careall]').forEach(b => b.onclick = () => careDo('all', false));
