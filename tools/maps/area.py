@@ -1,4 +1,4 @@
-import sys, json, time; sys.path.insert(0,'/home/claude/work/lidar')
+import os, sys, json, time; sys.path.insert(0,'/home/claude/work/lidar')
 from lib import *
 import lib
 name, W, S, E, N = sys.argv[1], *map(float, sys.argv[2:6]); P = int(sys.argv[6]) if len(sys.argv)>6 else 14
@@ -25,6 +25,12 @@ for be in range(e0+M,e1-M,BL):
         a0,b0,a1,b1=be-M,bn-M,min(be+BL,e1-M)+M,min(bn+BL,n1-M)+M
         if R==2 and ((a1-a0)%2 or (b1-b0)%2): a1-=(a1-a0)%2; b1-=(b1-b0)%2
         dsm=fetch('dsm',a0,b0,a1,b1); dtm=fetch('dtm',a0,b0,a1,b1); lz=fetch('lz',a0,b0,a1,b1); col=s2_colour(a0,b0,a1,b1,step=R)
+        if os.environ.get('STALE'):      # an old survey (Belfast, 2006): a flat 'building' that the newer satellite shows as grass has gone since, so draw it as ground
+            _c=col if R==1 else cv2.resize(col,(dsm.shape[1],dsm.shape[0]),interpolation=cv2.INTER_LINEAR); _f=_c.astype(np.float32)/255; _exg=2*_f[...,1]-_f[...,0]-_f[...,2]
+            _nd=np.nan_to_num(dsm-dtm); _m=np.nan_to_num(dsm); _mu=cv2.blur(_m,(5,5)); _sd=np.sqrt(np.maximum(cv2.blur(_m*_m,(5,5))-_mu*_mu,0))
+            gone=((_nd>2.0)&(cv2.blur(_exg,(9,9))>0.05)&(cv2.blur(_sd,(9,9))<0.9)).astype(np.uint8); gone=cv2.morphologyEx(gone,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)); gone=cv2.dilate(gone,np.ones((5,5),np.uint8))>0
+            dsm=np.where(gone&~np.isnan(dtm),dtm,dsm)
+        if os.environ.get('CGAIN'): col=np.clip(col.astype(np.float32)*float(os.environ['CGAIN']),0,255).astype(np.uint8)
         ok=~(np.isnan(dsm)|np.isnan(dtm))
         out,n,b=render(dsm,dtm,col,lz)
         r0,r1=n1-(b1-M),n1-(b0+M); c0,c1=a0+M-e0,a1-M-e0; m=M//R
