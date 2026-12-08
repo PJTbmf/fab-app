@@ -244,6 +244,10 @@
   const blankDay = () => ({ c1:'', c2:'', teach:'', main:'', mt:'', prac:'', fin:'', low:'' });
   const plans = () => { const v = ls.json(PK, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
   const week = () => /^\d{4}-\d\d-\d\d$/.test(T.pw) ? T.pw : monday();
+  /* Round 67 (walkthrough): the unit filler's days. Planning this week part-way through, the default no longer puts session 1 on a day that has
+     already gone (a child opened the link on Tuesday and saw "No tasks yet today" and Monday's lesson "if you like"): it starts from today. */
+  const unitDays = () => { if(T.ud) return T.ud; const base = [0, 3]; if(week() !== monday()) return base; const wd = new Date().getDay(), ti = wd >= 1 && wd <= 5 ? wd - 1 : -1;
+    if(ti < 0) return base; const left = base.filter(d => d >= ti); return left[0] === ti ? left : [ti].concat(left.filter(d => d > ti)).slice(0, 2); };
   function planOf(cn, wk){ const p = plans()[cn + '|' + wk] || {}, days = arr(p.days).slice(0, 5); while(days.length < 5) days.push({}); return { unit:words(p.unit, 30), days:days.map(d => Object.assign(blankDay(), d)) }; }
   function savePlan(cn, wk, p){ const all = plans(); all[cn + '|' + wk] = p; const keys = Object.keys(all).sort((a, b) => a.split('|')[1] < b.split('|')[1] ? -1 : 1); while(keys.length > 40) delete all[keys.shift()]; ls.set(PK, all); }
   const topicsList = () => B() ? B().acts.filter(a => a.id.indexOf('explore:') === 0) : [];
@@ -277,14 +281,14 @@
     for(let w = 0; w < 6; w++){ const k = addDays(wk, 7 * w), pl = P[cn + '|' + k], ses = pl ? pl.days.map((d, i) => d && d.main && u.s.some(x => 'b:' + x.id === d.main) && /^Session \d+/.test(d.mt || '') ? DAYS[i].slice(0, 3) + ': ' + d.mt : '').filter(Boolean) : []; rows.push(`<tr><td>${h(niceDay(k))}</td><td>${ses.length ? h(ses.join(' · ')) : '<span class="bk-na">Nothing from this unit yet</span>'}</td></tr>`); }
     return `<div style="overflow-x:auto"><table class="st-table tp-half"><thead><tr><th>Week beginning</th><th>${h(u.n)}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`; }
   function fillWeeks(c, u, weeks){
-    let n = T.un || nextSession(c.n, u), put = 0; const D = (T.ud || [0, 3]).slice().sort(), wk0 = week();
+    let n = T.un || nextSession(c.n, u), put = 0; const D = unitDays().slice().sort(), wk0 = week();
     for(let w = 0; w < weeks; w++){ const wk = addDays(wk0, 7 * w), p = planOf(c.n, wk); let any = false;
-      D.forEach(k => { const x = u.s.find(z => z.n === n); if(!x) return; p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; any = true; });
+      (w === 0 ? D : (T.ud || [0, 3]).slice().sort()).forEach(k => { const x = u.s.find(z => z.n === n);      /* later weeks keep the usual days, Monday included */ if(!x) return; p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; any = true; });
       if(any){ if(!p.unit) p.unit = u.n.slice(0, 30); savePlan(c.n, wk, p); } }
     return put; }
   function unitFillHTML(p, wk){
     const U = unitList(); if(!U.length) return '';
-    const C = classes(), c = C[T.pc], u = U.find(x => x.k === T.uk) || U[0], from = T.un || (c ? nextSession(c.n, u) : 1), days = T.ud || [0, 3];
+    const C = classes(), c = C[T.pc], u = U.find(x => x.k === T.uk) || U[0], from = T.un || (c ? nextSession(c.n, u) : 1), days = unitDays();
     return `<details class="tp-unit" ${T.uopen ? 'open' : ''}><summary>Fill this week from a unit</summary><div class="bw-row">
       <label><span>Unit</span><select id="tpUk">${U.map(x => `<option value="${h(x.k)}" ${x.k === u.k ? 'selected' : ''}>${h(x.n)} (${x.s.length} sessions)</option>`).join('')}</select></label>
       <label><span>Start at</span><select id="tpUn">${u.s.map(x => `<option value="${x.n}" ${x.n === from ? 'selected' : ''}>${h(x.label)}</option>`).join('')}</select></label></div>
@@ -342,7 +346,7 @@
       <li><b>Before the session:</b> in <i>My classes</i>, add each class with its children’s Fab codes (never names). The list of who has which code stays on Beacon.</li>
       <li><b>Plan the week once:</b> in <i>Plan a week</i>, choose each day’s main task, practice and “if you finish”, then copy one link per child into their Web Viewer. That one link carries the whole week.</li>
       <li><b>On the day:</b> open this page. Each class shows its session: Connect first (a third of the session), then I do and we do on the carpet, you do in the child’s own viewer, practice, and Goodbye.</li>
-      <li><b>On the carpet:</b> use your own viewer link from <i>Today’s class in Pencil Spaces</i> (staff page) so the “Look here” pointer is on.</li>
+      <li><b>On the carpet:</b> use your own viewer link (Teachers’ area, 1. Set up, <i>Viewer links and the impact log</i>) so the “Look here” pointer is on.</li>
       <li><b>During:</b> tick each part as it happens. A child who finishes has “If you finish” in their My tasks. A tired child can stop after any page: their place is kept.</li>
       <li><b>After:</b> read the marks and writing under <i>Work</i> on your own (never with the child watching), send a well done, and set next steps.</li></ol>
       <div class="st-row"><button type="button" class="btn small soft" id="tcGuideHide">Hide this guide</button></div></div>`;
@@ -718,7 +722,7 @@
       const put = fillWeeks(c, u, 6); T.un = 0; T.uopen = true; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the next six weeks. Make each week’s links at the start of that week.` : 'That was the last session of the unit.'; snd('tick'); render(); });
     on('#tpUk', 'change', e => { T.uk = e.target.value; T.un = 0; T.uopen = true; render(); });
     on('#tpUn', 'change', e => { T.un = Number(e.target.value) || 1; T.uopen = true; });
-    all('[data-tpud]', b => { const k = Number(b.dataset.tpud), D = (T.ud || [0, 3]).slice(), at = D.indexOf(k); if(at >= 0) D.splice(at, 1); else D.push(k); T.ud = D.sort(); T.uopen = true; render(); });
+    all('[data-tpud]', b => { const k = Number(b.dataset.tpud), D = unitDays().slice(), at = D.indexOf(k); if(at >= 0) D.splice(at, 1); else D.push(k); T.ud = D.sort(); T.uopen = true; render(); });
     on('#tpUfill', 'click', () => { const C = classes(), c = C[T.pc]; if(!c) return; const wk = week(), p = planOf(c.n, wk), U = unitList(), u = U.find(x => x.k === T.uk) || U[0]; if(!u) return;
       const put = fillWeeks(c, u, 1); T.un = 0; T.uopen = false; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the week. Make the links again for the children.` : 'That was the last session of the unit.'; snd('tick'); render(); });
     on('#tcGuideHide', 'click', () => { try{ localStorage.setItem('fab-teach-guide', 'hide'); }catch(e){} render(); });
