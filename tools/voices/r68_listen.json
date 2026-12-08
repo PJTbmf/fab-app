@@ -1,0 +1,135 @@
+[
+ {
+  "k": "v-bell",
+  "t": "Hello, I’m Miss Bell. Let’s read the question together, then you choose.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "v-elder",
+  "t": "Hello there. I’m Mr Elder. Pip and I look after the animals here.",
+  "v": "bm_george"
+ },
+ {
+  "k": "n-scrooge",
+  "t": "Ebenezer Scrooge, Bob Cratchit and Mr Fezziwig.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-marley",
+  "t": "Jacob Marley and the Ghost of Christmas Yet to Come.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-gaudi",
+  "t": "Antoni Gaudí designed Park Güell in Barcelona.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-trencadis",
+  "t": "Trencadís is a mosaic made from broken tiles.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-picasso",
+  "t": "Pablo Picasso painted faces from more than one side at once.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-kahlo",
+  "t": "Frida Kahlo painted many self-portraits.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-acropolis",
+  "t": "The Parthenon stands on the Acropolis in Athens.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-chaire",
+  "t": "Chaire! That is how we say hello in Athens.",
+  "v": "bf_alice",
+  "child": [
+   1.15,
+   1.08
+  ]
+ },
+ {
+  "k": "n-chiton",
+  "t": "I wear a chiton, a long tunic pinned at the shoulders.",
+  "v": "bf_alice",
+  "child": [
+   1.15,
+   1.08
+  ]
+ },
+ {
+  "k": "n-salve",
+  "t": "Salve! Come and buy some bread.",
+  "v": "bm_george"
+ },
+ {
+  "k": "n-shaduf",
+  "t": "A shaduf lifts water from the River Nile.",
+  "v": "bm_fable"
+ },
+ {
+  "k": "n-giza",
+  "t": "The pyramids of Khufu, Khafre and Menkaure stand at Giza.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-hiero",
+  "t": "I write hieroglyphs on papyrus with a reed pen.",
+  "v": "bm_fable"
+ },
+ {
+  "k": "n-scafell",
+  "t": "Scafell Pike is the highest mountain in England.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-wastwater",
+  "t": "Wastwater is the deepest lake in England.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-arete",
+  "t": "Striding Edge is a narrow arête on Helvellyn.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-cramond",
+  "t": "Cramond Island sits in the Firth of Forth, near Edinburgh.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-belfast",
+  "t": "Samson and Goliath are the two yellow cranes in Belfast.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-hedgehog",
+  "t": "Hedgehogs, red squirrels and barn owls all need a quiet place to rest.",
+  "v": "bm_george"
+ },
+ {
+  "k": "n-roman",
+  "t": "The Roman numeral IX means 9.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-fraction",
+  "t": "Three quarters of 12 is 9. 3/4 is the same as 6/8.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-money",
+  "t": "£1.50 add 25p makes £1.75.",
+  "v": "bf_emma"
+ },
+ {
+  "k": "n-temp",
+  "t": "Water freezes at 0 °C and boils at 100 °C.",
+  "v": "bf_emma"
+ }
+]
