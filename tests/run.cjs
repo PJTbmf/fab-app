@@ -24,7 +24,10 @@ const TYPES = { '.svg':'image/svg+xml', '.webp':'image/webp', '.css':'text/css',
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if(!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()){ res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+  /* Round 66: answer part-requests the way the live site does, so a sound file can be played from the middle (a recorded line sits part-way through its file) */
+  const size = fs.statSync(p).size, type = TYPES[path.extname(p)] || 'application/octet-stream', m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+  if(m && +m[1] < size){ const from = +m[1], to = m[2] ? Math.min(+m[2], size - 1) : size - 1; res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${from}-${to}/${size}`, 'Content-Length': to - from + 1 }); fs.createReadStream(p, { start:from, end:to }).pipe(res); return; }
+  res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': size });
   fs.createReadStream(p).pipe(res);
 });
 
@@ -1398,7 +1401,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const won = await cp.evaluate(() => ({ st:FabCode.state(), star:localStorage.getItem('fabworld-pending-code-fox-1'), win:(document.querySelector('.fc-win') || {}).innerText || '', next:[...document.querySelectorAll('.fc-win .fc-b')].map(b => b.textContent.trim()).join('|'),
       elder:!!document.querySelector('.fc-win .fc-who.elder'), dot:document.querySelector('#fcDots button').className, saved:Object.keys(JSON.parse(localStorage.getItem('fabcode-v1-code-fox-1')).code).join() }));
     assert(won.st.x === 4 && won.st.y === 2 && won.st.done.b1 === 1 && won.st.panel === 'win' && won.st.prints === 4, 'Fab walks four squares to the bush, leaving paw prints: ' + JSON.stringify(won.st));
-    assert(won.star === '1' && /You did it!/.test(won.win) && /with 1 block\./.test(won.win) && /algorithm/.test(won.win) && /You earned a star/.test(won.win) && won.elder, 'Mr Elder celebrates, names the idea and gives one star for Fab Fox World: ' + JSON.stringify(won));
+    assert(won.star === '1' && /You did it!/.test(won.win) && /with 1 block\./.test(won.win) && /algorithm/.test(won.win) && /You earned a berry for Fab’s basket/.test(won.win) && won.elder, 'Mr Elder celebrates, names the idea and gives one berry for Fab Fox World: ' + JSON.stringify(won));
     assert(won.next === 'Next puzzle|Try it another way|All projects' && /good place to finish/.test(won.win) && /done/.test(won.dot) && won.saved === 'b1', '“What next?” offers three ways on and a place to stop; the code and the tick are saved: ' + JSON.stringify(won));
     await cp.click('.fc-ctrl [data-a="go"]'); await cp.waitForFunction(() => !FabCode.state().running); await cp.waitForTimeout(200);
     assert(await cp.evaluate(() => localStorage.getItem('fabworld-pending-code-fox-1')) === '1', 'solving the same puzzle again does not give another star');
@@ -3804,7 +3807,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.data = [Object.keys(E.clips).length > 120, E.file, (await (await fetch(E.file)).blob()).size > 800000].join();
       /* every kind thought and sunny prompt, and the fixed celebrations, are recorded whole */
       const whole = t => !!C.clipsFor(C.split(t));
-      out.bank = [AFFIRMATIONS.every(whole), GRATEFUL_PROMPTS.every(whole), FabExplore.order.every(id => whole('All three missions done. You’ve earned your ' + FabExplore.worlds[id].n + ' stamp!')), whole('Sorted, every one! That earned 2 berries for Fab Fox World.'), whole('You can explain it! That earned a berry for Fab Fox World. Here is your poster. It is finished as it is, and it will slot into your report too.'), FabArt.rooms.every(room => (room.spot || []).every(s => whole('Yes! ' + s[2])))].join();
+      out.bank = [AFFIRMATIONS.every(whole), GRATEFUL_PROMPTS.every(whole), FabExplore.order.every(id => whole('All three missions done. You’ve earned your ' + FabExplore.worlds[id].n.replace(/^The /, '') + ' stamp!')), whole('Sorted, every one! That earned 2 berries for Fab Fox World.'), whole('You can explain it! That earned a berry for Fab Fox World. Here is your poster. It is finished as it is, and it will slot into your report too.'), FabArt.rooms.every(room => (room.spot || []).every(s => whole('Yes! ' + s[2])))].join();
       /* a bubble with words that change (a score) has no whole recording */
       out.changing = [C.clipsFor(C.split('Handed in and marked: 7 out of 10. Brilliant!')) === null, C.split('Brilliant! Three in a row. 🎉').join('|'), C.strip('Lovely! 🎉 ')].join('~');
       /* a real bubble: the Hall of Fame */
@@ -3815,7 +3818,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('.screen.active').appendChild(box); await wait(350);
       const btns = [...box.querySelectorAll('button[data-esay]')]; out.btns = btns.length + '|' + btns.map(b => b.getAttribute('aria-label')).join() + '|' + !!box.querySelector('.fab-char.bell').closest('.fab-say').querySelector('[data-esay]');
       btns[0].click(); let n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100);
-      const pic = b => getComputedStyle(b, '::before').content.replace(/"/g, ''); const a = C.now(); out.play = a ? [a.how, a.file, a.n, a.text, pic(btns[0]), btns[0].getAttribute('aria-pressed'), btns[0].textContent === ''].join('|') : 'nothing';
+      const pic = b => /rect/.test(getComputedStyle(b).backgroundImage) ? '⏹' : /path/.test(getComputedStyle(b).backgroundImage) ? '🔊' : '?'; const a = C.now(); out.play = a ? [a.how, a.file, a.n, a.text, pic(btns[0]), btns[0].getAttribute('aria-pressed'), btns[0].textContent === ''].join('|') : 'nothing';
       btns[0].click(); out.stop = String(C.now()) + '|' + pic(btns[0]);
       btns[1].click(); await wait(150); const d = C.now(); out.dev = d ? d.how : 'none'; C.stop();      /* 'device' where the test browser has a voice; never the recording */
       btns[2].click(); n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100); out.three = C.now() ? C.now().how + '|' + C.now().n : 'nothing';
@@ -3871,6 +3874,79 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/^bell-booklets[^|]*,bell-gallery\|(true,?)+$/.test(r.files) && r.play === 'true|true', 'the new sound files are in the app and play: ' + r.files + ' ; ' + r.play);
     assert(r.ex === 'true,true,true,true,true,true,true,true' && r.kids === 'Phoebe,Ada', 'Ancient Greece and every hello are recorded; the child guides are Phoebe and Ada: ' + r.ex + ' ' + r.kids);
     assert(r.hello === '🔊 Hear Phoebe say hello|ans:hello' && r.helloPlay === 'speaking|true|⏸️ Pause', 'a guide’s hello can be heard, in the recorded voice: ' + r.hello + ' ; ' + r.helloPlay);
+  });
+  /* ---------- Round 66 (8 Dec): Mr Elder's voice in Fox Blocks and the Sanctuary, Miss Bell's recording for answer choices, and a tidy-up ---------- */
+  await test('Round 66: Mr Elder reads his bubbles in Fox Blocks and Fab’s Sanctuary, with a whole recording for every Fox Blocks win', async () => {
+    const cp = await codePage('?learner=code-fox-66');
+    const outside = []; cp.on('request', q => { const x = q.url(); if(!x.startsWith(base) && !/^(blob|data|about):/.test(x)) outside.push(x.split('/').slice(0, 3).join('/')); });
+    await cp.waitForFunction(() => window.FabCast && window.FAB_CAST);
+    const r = await cp.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, F = FabCode, C = FabCast; F.speed = 40;
+      const whole = b => !!C.clipsFor([].concat(...C.bubbleChunks(b).map(C.split))), miss = []; let wins = 0, firstText = '';
+      for(const p of F.projects) for(let i = 0; i < p.levels.length; i++){ F.open(p.id, i); F.setProgram(p.levels[i].sol); const x = await F.run(); await wait(150); const b = document.querySelector('.fc-win .fc-say .fc-bubble');
+        if(!x.ok || !b){ miss.push(p.id + i + ':no win'); continue; } wins++; if(!firstText) firstText = b.textContent; if(!b.querySelector('button[data-esay]')) miss.push(p.id + i + ':no button'); if(!whole(b)) miss.push(p.id + i + ':' + C.bubbleChunks(b).join(' ')); }
+      out.wins = wins + '|' + miss.join(' ; ').slice(0, 300); out.first = firstText;
+      /* the first win again, played: his recording, in a page of its own */
+      F.open('bush', 0); F.setProgram(F.projects.find(p => p.id === 'bush').levels[0].sol); await F.run(); await wait(200);
+      const btn = document.querySelector('.fc-win .fc-say .fc-bubble button[data-esay]'); btn.click(); let n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100);
+      const a = C.now(); out.play = a ? [a.how, a.file, a.n >= 3, btn.getAttribute('aria-pressed'), /rect/.test(getComputedStyle(btn).backgroundImage)].join('|') : 'nothing'; C.stop();
+      out.emoji = /\p{Extended_Pictographic}/u.test(document.querySelector('.fc-win .fc-say').innerText);
+      return out; });
+    await cp.close();
+    const sp = await sanctPage('?learner=sanct-t66');
+    const q = await sp.evaluate(async () => { const F = FabSanct, C = FabCast, wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
+      F.reset(); document.querySelector('[data-a="buildhomes"]').click(); await wait(100); document.querySelector('[data-build="hedgehog"]').click();
+      let n = 0; while(!document.querySelector('[data-name]') && n++ < 80) await wait(100); document.querySelector('[data-name]').click(); await wait(400);
+      const b = document.querySelector('.sn-say .sn-who.elder') && document.querySelector('.sn-say.cheer .sn-bubble'), btn = b && b.querySelector('button[data-esay]');
+      out.cheer = b ? b.textContent : 'no cheer'; out.btn = !!btn; out.whole = !!(b && C.clipsFor([].concat(...C.bubbleChunks(b).map(C.split)))); out.chunks = b ? C.bubbleChunks(b).length : 0;
+      if(btn){ btn.click(); n = 0; while(!(C.now() && C.now().t > 0) && n++ < 60) await wait(100); out.play = C.now() ? C.now().how : 'nothing'; C.stop(); }
+      out.emoji = /\p{Extended_Pictographic}/u.test(document.body.innerText);
+      /* the words that used to read "the a bench" and "the the café" */
+      F.goal('bench'); out.bench = document.getElementById('snMoney').getAttribute('aria-label'); F.goal('cafe'); out.cafe = document.getElementById('snMoney').getAttribute('aria-label');
+      out.goals = ['hedgehog house', 'bench', 'café', 'gift stall', 'flower beds'].every(t => !!C.clipsFor(C.split('You saved enough for the ' + t + '! Saving takes patience, and you did it.')));
+      return out; });
+    await sp.close();
+    assert(/^16\|$/.test(r.wins), 'every one of the 16 Fox Blocks wins has his button and a whole recording: ' + r.wins);
+    assert(/^You did it!Fab reached the bramble bush with \d+ blocks?\. .+ You earned a berry for Fab’s basket\.$/.test(r.first), 'the win says berry, the one reward name: ' + r.first);
+    assert(r.play === 'recording|voice/elder.mp3|true|true|true' && !r.emoji, 'a tap plays his recording inside Fox Blocks, and the button is a drawing, not an emoji: ' + r.play + ' ' + r.emoji);
+    assert(/^Wonderful! \w+ has a safe, cosy home because of you\. /.test(q.cheer) && q.btn && q.whole && q.chunks === 1 && q.play === 'recording' && !q.emoji, 'in the Sanctuary his cheer has a button and a whole recording, name and all: ' + JSON.stringify(q));
+    assert(/for the bench\.$/.test(q.bench) && /for the café\.$/.test(q.cafe) && q.goals, 'a savings goal reads "the bench" and "the café", and each goal\'s cheer is recorded: ' + q.bench + ' | ' + q.cafe + ' | ' + q.goals);
+    assert(outside.length === 0, 'none of this asks another website for anything: ' + [...new Set(outside)].join(', '));
+  });
+  await test('Round 66: Miss Bell’s recording carries on through the answer choices, and the games load only when a child opens them', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/index.html: ${e.message}`));
+    const asked = []; pg.on('request', q => asked.push(q.url().replace(base, '')));
+    await pg.goto(base + '/index.html?learner=kestrel-661'); await pg.waitForFunction(() => typeof showScreen === 'function' && window.FAB_BELL && window.FabVoice); await pg.waitForTimeout(1200);
+    const cold = asked.some(u => /^\/games\.js/.test(u)) + '|' + await pg.evaluate(() => typeof FAB_GAMES);
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, V = FabVoice;
+      /* every fixed question whose words are recorded has every one of its choices recorded too */
+      let items = 0, full = 0, pics = 0; const miss = [];
+      BUILT_IN_PACKS.forEach(p => { if(/phonics/.test(p.id)) return; (p.screens || []).forEach(sc => (sc.steps || []).forEach(st => { if(st.kind !== 'wordPick') return; (st.params.items || []).forEach(it => { if(!it || !it.ask || it.ans == null || !V.bellClip(it.ask)) return; items++;
+        const ch = [it.ans].concat((it.wrong || []).map(w => w && typeof w === 'object' ? w.v : w)).map(x => String(x)); if(ch.every(c => V.bellClip(c))) full++; else if(ch.some(c => /\p{Extended_Pictographic}/u.test(c))) pics++; /* picture choices have no words to record: the device voice names them */ else if(miss.length < 3) miss.push(ch.filter(c => !V.bellClip(c)).join('/')); }); })); });
+      out.cover = [items > 1300, items - full - pics, pics < 12, miss.join(' ; ')].join('|'); out.words = !!V.bellClip('Is it:') && !!V.bellClip('or');
+      const fs = FAB_BELL.files.filter(f => /bell-choices/.test(f)); out.files = fs.length + '|' + (await Promise.all(fs.map(async f => (await fetch('voice/' + f + '.mp3', { method:'HEAD' })).ok))).every(Boolean);
+      /* a question on screen: her recording of the question, then "Is it:", each choice and "or" between them */
+      let it = null; BUILT_IN_PACKS.forEach(p => (p.screens || []).forEach(sc => (sc.steps || []).forEach(st => { if(!it && st.kind === 'wordPick') it = (st.params.items || []).find(x => x && x.ans === 'unhappy' && (x.wrong || []).length === 2) || null; }))); const ch = [it.wrong[0].v, it.ans, it.wrong[1].v];
+      const stage = document.getElementById('lpStage'); const box = document.createElement('div'); box.className = 'pw-main'; box.innerHTML = '<p class="pw-ask"></p><div class="pw-choices">' + ch.map(c => '<button type="button" class="pw-choice"></button>').join('') + '</div>';
+      box.querySelector('.pw-ask').textContent = it.ask; [...box.querySelectorAll('.pw-choice')].forEach((b, i) => b.textContent = ch[i]); stage.appendChild(box); await wait(300);
+      const btn = box.querySelector('.pw-ask .say-btn'); out.btn = !!btn; if(!btn) return out;
+      const seen = []; btn.click(); out.how = window.__fabSaidHow; out.said = window.__fabSaid === it.ask + ' Is it: ' + ch.join(', or ') + '?';
+      let n = 0; while(n++ < 400){ const b = V.bellNow(); if(b){ const tag = b.part || 'question'; if(seen[seen.length - 1] !== tag) seen.push(tag); if(b.n && b.i === b.n && b.t > 0) break; } else if(seen.length > 2) break; await wait(60); }
+      out.order = seen.join(' > '); out.text = V.bellNow() ? V.bellNow().text === it.ask : 'ended'; V.bellStop(); try{ speechSynthesis.cancel(); }catch(e){}
+      /* a second tap part-way through stops her */
+      btn.click(); n = 0; while(!(V.bellNow() && V.bellNow().t > 0) && n++ < 60) await wait(60); btn.click(); out.stop = String(V.bellNow()); box.remove();
+      /* a choice with no recording: the device voice reads the choices, as before */
+      const box2 = box.cloneNode(true); box2.querySelector('.pw-ask').dataset.say = ''; box2.querySelector('.pw-ask').removeAttribute('data-say'); const old = box2.querySelector('.say-btn'); if(old) old.remove(); box2.querySelectorAll('.pw-choice')[0].textContent = 'zzqx not a real choice'; stage.appendChild(box2); await wait(300);
+      box2.querySelector('.pw-ask .say-btn').click(); out.how2 = window.__fabSaidHow; V.bellStop(); try{ speechSynthesis.cancel(); }catch(e){} box2.remove();
+      return out; });
+    /* the games: not fetched with the landing page; fetched by the Games page; a game opened cold still starts */
+    const g = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; showScreen('screen-games'); let n = 0; while(typeof FAB_GAMES === 'undefined' && n++ < 100) await wait(50); out.onGames = typeof FAB_GAMES; return out; });
+    const pg2 = await browser.newPage(); pg2.on('pageerror', e => errors.push(`/index.html: ${e.message}`)); await pg2.goto(base + '/index.html?learner=kestrel-662'); await pg2.waitForFunction(() => typeof showScreen === 'function');
+    const g2 = await pg2.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)); const before = typeof FAB_GAMES; showScreen('screen-pairs'); let n = 0; const fr = document.querySelector('.game-frame[data-game="pairs"]'); while(!(fr && fr.getAttribute('srcdoc')) && n++ < 100) await wait(50); return before + '|' + !!(fr && fr.getAttribute('srcdoc') && fr.getAttribute('srcdoc').length > 5000) + '|' + typeof window.fabLoadGames; });
+    await pg2.close(); await pg.close();
+    assert(r.cover.startsWith('true|0|true|') && r.words && /^[1-9]\d*\|true$/.test(r.files), 'every recorded question has every choice recorded, and the files are in the app: ' + r.cover + ' ; ' + r.words + ' ; ' + r.files);
+    assert(r.btn && r.how === 'recording' && r.said && r.order === 'question > Is it: > mishappy > or > unhappy > or > nonhappy' && r.text !== false, 'she reads the question, then each choice with "or" between, all in her recording: ' + JSON.stringify([r.how, r.said, r.order, r.text]));
+    assert(r.stop === 'null' && r.how2 === 'device', 'a second tap stops her, and a choice with no recording still falls back to the device voice: ' + r.stop + ' ' + r.how2);
+    assert(cold === 'false|undefined' && g.onGames === 'object' && g2 === 'undefined|true|function', 'the games bundle is not fetched with the landing page, is fetched by the Games page, and a game opened cold still starts: ' + [cold, g.onGames, g2].join(' ; '));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
