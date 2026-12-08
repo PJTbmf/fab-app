@@ -12,7 +12,10 @@
    Licence). From them the pack now carries pictures at about 1.5 m a dot for the hero areas, in which every building, tree and bridge is drawn from
    real measurements over the satellite's colour, and the real tall buildings stand up in 3D. All map pictures are also brightened and the haze thinned.
    Round 64 (3 Dec): the same for Manchester Airport, Cardiff Airport (Welsh LiDAR) and, at 3 m, the central Lake District.
-   Round 67 (8 Dec): Belfast (Belfast City LIDAR, 2006) and central Edinburgh at 1.5 m. */
+   Round 67 (8 Dec): Belfast (Belfast City LIDAR, 2006) and central Edinburgh at 1.5 m.
+   Round 69 (8 Dec, Patrick: "a bit more like a game... more spoken elements to encourage the player or give them tips, i.e. bear right, hard left,
+   warning, continue as you are"): the hangar screen is now a game title screen, and Fab rides along as co-pilot, saying short tips and
+   well dones in a boy's voice (Settings: Fab's tips, on, fewer or off). */
 (function(){
   'use strict';
   const Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
@@ -82,7 +85,7 @@
   /* ---------- saved on this device only ---------- */
   const KEY = 'fabair-v1-' + (CODE || 'guest');
   const SAVE = (() => { let s = null; try{ s = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){} s = s && s.v === 1 ? s : { v:1 };
-    s.best = s.best || {}; s.log = s.log || { flights:0, secs:0, landings:0, km:0, places:{} }; s.set = Object.assign({ assist:'easy', stick:'simple', quality:'auto', sound:'on', radio:'on' }, s.set || {}); return s; })();
+    s.best = s.best || {}; s.log = s.log || { flights:0, secs:0, landings:0, km:0, places:{} }; s.set = Object.assign({ assist:'easy', stick:'simple', quality:'auto', sound:'on', radio:'on', copilot:'on' }, s.set || {}); return s; })();
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){} };
   const SET = SAVE.set;
   const totalPts = () => MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).pts || 0), 0);
@@ -589,7 +592,7 @@
   let flying = false, paused = true, last = 0, accT = 0, view = 'chase', camPsi = 0, camGam = 0, hudT = 0, fpsN = 0, fpsT = 0, lowFps = 0, hiFps = 0;
   function frame(){
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000 || 0); last = now; pollPad(); readStick(dt);
-    if(flying && !paused){ accT += dt; let n = 0; while(accT >= 1 / 60 && n++ < 8){ simStep(1 / 60); missionStep(); accT -= 1 / 60; } if(n >= 8) accT = 0; handle(); watchFps(dt); sndTick(); }
+    if(flying && !paused){ accT += dt; let n = 0; while(accT >= 1 / 60 && n++ < 8){ simStep(1 / 60); missionStep(); accT -= 1 / 60; } if(n >= 8) accT = 0; handle(); watchFps(dt); sndTick(); fabStep(dt); }
     if(flying) draw(dt);
   }
   function draw(dt){
@@ -648,13 +651,13 @@
     while(events.length){ const [k, d] = events.shift();
       if(k === 'takeoff'){ toast('Airborne!'); say('Radio', ['r_air']); }
       else if(k === 'ring'){ toast(d.hit ? 'Ring ' + d.i + (d.label ? ': ' + d.label : '') + '. Lovely flying!' : 'Missed that one. On to the next.'); paintRings(); fx(d.hit ? 'ring' : 'soft');
-        if(d.hit && d.label && VO['look_' + slug(d.label)]) say('Cabin', ['look_' + slug(d.label)]); else if(M && d.i === Math.ceil(M.rings.length / 2) && d.i < M.rings.length) say('Radio', ['r_half'], 'half');
+        if(d.hit && d.label && VO['look_' + slug(d.label)]) say('Cabin', ['look_' + slug(d.label)]); else if(M && d.i === Math.ceil(M.rings.length / 2) && d.i < M.rings.length) say('Radio', ['r_half'], 'half'); else if(d.hit && M && d.i < M.rings.length) fab('f_ring_hit', 20);
         if(M && d.i >= M.rings.length && M.def.end !== 'rings') say('Cabin', ['c_land'], 'land'); }
       else if(k === 'bounce'){ fx('thump'); toast('A bit of a bump. Add power to go round again, or ease it down gently.', 3600); }
-      else if(k === 'touchdown'){ fx(d.k === 'water' ? 'splash' : 'thump'); say('Radio', [d.k === 'water' ? 'r_splash' : 'r_land']); SAVE.log.landings++; if(d.ap) SAVE.log.places[d.ap] = 1; else if(d.k === 'water') SAVE.log.places.water = 1; save();
+      else if(k === 'touchdown'){ fx(d.k === 'water' ? 'splash' : 'thump'); say('Radio', [d.k === 'water' ? 'r_splash' : 'r_land']); if(d.sink < 2) say('Fab', ['f_landed'], 'landed'); SAVE.log.landings++; if(d.ap) SAVE.log.places[d.ap] = 1; else if(d.k === 'water') SAVE.log.places.water = 1; save();
         toast((d.sink < 1.2 ? 'Smooth as silk!' : d.sink < 2 ? 'Nice landing.' : 'Down safely.') + (d.k === 'runway' ? ' Brakes on.' : d.k === 'water' ? ' Splashdown!' : ' A field landing!')); }
       else if(k === 'stopped'){ if(S.spec.jet) say('Cabin', ['c_bye'], 'bye'); if(M && !M.over && M.def.end !== 'rings') missionEnd(d); else if(!M){ const ap = AIRPORTS.find(x => x.id === d.ap); toast('You have landed' + (ap ? ' at ' + ap.n : d.k === 'water' ? ' on the water' : ' in a field') + '. Power up to fly again.', 4200); } }
-      else if(k === 'oops'){ respawn(d); }
+      else if(k === 'oops'){ respawn(d); say('Fab', ['f_again']); }
       else if(k === 'missionEnd'){ logFlight(); say('Radio', ['r_done']); if(W) setTimeout(() => resultCard(d), 900); }
     }
   }
@@ -671,6 +674,7 @@
      The radio and cabin voices are short recordings made once with the open-source Kokoro voice model (Apache 2.0), kept in fabair/snd.
      Every spoken line is also shown as words on screen. Calm by design: no alarms, no emergencies. ---------- */
   const VO = {"r_to":["Fab Air One, the runway is clear. Cleared for take-off. Have a lovely flight.",5.59],"r_tow":["Fab Air One, the water is clear. Take off whenever you are ready.",4.61],"r_air":["Fab Air One, airborne. Looking good.",2.88],"r_free":["Fab Air One, the sky is yours. Fly wherever you like.",4.22],"r_app":["Fab Air One, runway ahead. Cleared to land. Take your time.",4.65],"r_land":["Fab Air One, welcome down. Lovely landing.",3.56],"r_splash":["Fab Air One, splashdown confirmed. Nicely done.",3.84],"r_again":["Fab Air One, no problem at all. Climb away, and try again whenever you are ready.",5.7],"r_done":["Fab Air One, mission complete. Thank you, and well flown.",3.99],"r_half":["Fab Air One, you are halfway there. Lovely flying.",3.71],"r_auto":["Fab Air One, autopilot is flying. Sit back for a moment.",4.56],"p_EGLC":["London City Tower",1.98],"p_EGPH":["Edinburgh Tower",1.79],"p_EGCC":["Manchester Tower",1.86],"p_EGFF":["Cardiff Tower",1.51],"p_EGAC":["Belfast City Tower",2.09],"p_EIDW":["Dublin Tower",1.56],"p_lomond":["Loch Lomond Radio",2.15],"p_windermere":["Windermere Radio",1.96],"p_giza":["Giza Radio",1.66],"c_welcome":["Hello everyone, and welcome aboard this Fab Air flight. Sit back, relax, and enjoy the view.",5.82],"c_land":["We will be landing soon. Please make sure your seatbelt is fastened.",4.16],"c_bye":["Welcome back to the ground. Thank you for flying with Fab Air. We hope to see you again soon.",5.57],"look_the-o2":["If you look out of the window, you can see the O2.",3.07],"look_canary-wharf":["If you look out of the window, you can see Canary Wharf.",3.33],"look_tower-bridge":["If you look out of the window, you can see Tower Bridge.",3.18],"look_london-eye":["If you look out of the window, you can see the London Eye.",3.22],"look_battersea-power-station":["If you look out of the window, you can see Battersea Power Station.",3.84],"look_forth-bridge":["If you look out of the window, you can see the Forth Bridge.",3.24],"look_cramond-island":["If you look out of the window, you can see Cramond Island.",3.33],"look_edinburgh-castle":["If you look out of the window, you can see Edinburgh Castle.",3.39],"look_arthurs-seat":["If you look out of the window, you can see Arthur’s Seat.",3.24],"look_luss":["If you look out of the window, you can see the village of Luss.",3.37],"look_ambleside":["If you look out of the window, you can see Ambleside.",3.16],"look_grasmere":["If you look out of the window, you can see Grasmere.",2.96],"look_langdale-pikes":["If you look out of the window, you can see the Langdale Pikes.",3.48],"look_wastwater":["If you look out of the window, you can see Wastwater.",3.2],"look_great-pyramid-of-giza":["If you look out of the window, you can see the Great Pyramid of Giza.",3.95],"look_pyramid-of-khafre":["If you look out of the window, you can see the Pyramid of Khafre.",3.63],"look_pyramid-of-menkaure":["If you look out of the window, you can see the Pyramid of Menkaure.",3.9],"look_great-sphinx":["If you look out of the window, you can see the Great Sphinx.",3.31],"look_forth-bridges":["If you look out of the window, you can see the three Forth bridges.",3.67],"look_scafell-pike":["We are passing Scafell Pike, the highest mountain in England.",3.86]};
+  Object.assign(VO, {"f_hello": ["Hi, Captain! I’m Fab, your co-pilot. Ready when you are!", 3.77], "f_bear_r": ["Bear right a little.", 1.78], "f_bear_l": ["Bear left a little.", 1.8], "f_turn_r": ["Turn right.", 1.44], "f_turn_l": ["Turn left.", 1.46], "f_hard_r": ["Hard right! It’s behind us.", 2.18], "f_hard_l": ["Hard left! It’s behind us.", 2.26], "f_on": ["Spot on. Continue as you are.", 2.5], "f_on2": ["That’s it! Keep going straight.", 2.21], "f_up": ["Climb a little.", 1.58], "f_down": ["Down a little.", 1.54], "f_ring": ["Fly through the middle of the ring!", 2.4], "f_w_low": ["Warning! We’re getting low. Pull up gently.", 2.78], "f_w_slow": ["Warning! We’re too slow. Nose down and add some power.", 3.48], "f_w_steep": ["Whoa, that’s a steep turn. Level the wings a bit.", 3.19], "f_go": ["Full power, and keep it straight!", 2.47], "f_lift": ["Now ease the stick back. Up we go!", 2.71], "f_line": ["Line up with the runway.", 2.04], "f_flaps": ["Flaps down will help us slow down.", 2.52], "f_flare": ["Nose up a touch. Gently does it.", 2.52], "f_brakes": ["Brakes on!", 1.42], "f_water": ["Aim for the orange circle on the water.", 2.9], "f_g1": ["Great flying!", 1.63], "f_g2": ["Wow, you’re a natural!", 2.02], "f_g3": ["Smooth as anything!", 1.92], "f_g4": ["I love this view!", 1.85], "f_nearly": ["Nearly there! Keep going.", 2.11], "f_ring_hit": ["Got it! On to the next one.", 2.09], "f_landed": ["We did it! Brilliant landing!", 2.23], "f_again": ["Don’t worry. Let’s try again.", 2.3]});      /* round 69: Fab, the co-pilot (bm_daniel raised to a boy's voice) */
   const AU = { ctx:null, out:null, eng:null, noise:null, vbuf:{}, q:[], busy:false, tok:0, timer:0, said:{}, log:[], live:[], ch:{} };
   const vol = () => SET.sound === 'off' ? 0 : SET.sound === 'quiet' ? .2 : .55;
   const slug = s => String(s).toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -724,7 +728,7 @@
     else { g.gain.value = 1.15; g.connect(AU.out); } return (AU.ch[who] = g); }
   /* say a line. who is 'Radio' (the tower) or 'Cabin' (the cabin crew); keys are short clips played one after another. */
   function say(who, keys, once){
-    if(SET.radio === 'off' || !flying) return; keys = keys.filter(k => VO[k]); if(!keys.length) return; if(once){ if(AU.said[once]) return; AU.said[once] = 1; }
+    if((who === 'Fab' ? SET.copilot === 'off' : SET.radio === 'off') || !flying) return; keys = keys.filter(k => VO[k]); if(!keys.length) return; if(once){ if(AU.said[once]) return; AU.said[once] = 1; }
     AU.log.push(who + ':' + keys.join('+')); if(AU.log.length > 60) AU.log.shift(); if(AU.q.length >= 2) return;
     AU.q.push({ who, keys }); if(!AU.busy) sayNext();
   }
@@ -735,7 +739,7 @@
     let waitMs = Math.max(2400, secs * 1000 + 600);
     if(c && SET.sound !== 'off' && c.state === 'running'){
       const bufs = await Promise.all(it.keys.map(vget)); if(my !== AU.tok) return;
-      if(bufs.every(Boolean)){ let t = c.currentTime + .2; fx(it.who === 'Cabin' ? 'chime' : 'click'); if(it.who === 'Cabin') t += 1.5; const ch = voiceChain(it.who);
+      if(bufs.every(Boolean)){ let t = c.currentTime + .2; if(it.who !== 'Fab') fx(it.who === 'Cabin' ? 'chime' : 'click'); if(it.who === 'Cabin') t += 1.5; const ch = voiceChain(it.who);
         bufs.forEach(b => { const s = c.createBufferSource(); s.buffer = b; s.connect(ch); s.start(t); t += b.duration + .05; AU.live.push(s); }); waitMs = (t - c.currentTime) * 1000 + 400; } }
     const go = () => { if(my !== AU.tok) return; if(flying && paused && M && !M.over){ AU.timer = setTimeout(go, 400); return; } AU.live.length = 0; sayNext(); };
     AU.timer = setTimeout(go, waitMs);
@@ -745,8 +749,63 @@
   function sndLabel(){ const b = $('bSnd'); if(b){ b.textContent = SET.sound === 'off' ? 'Sound: off' : SET.sound === 'quiet' ? 'Sound: quiet' : 'Sound: on'; b.setAttribute('aria-pressed', SET.sound === 'off' ? 'false' : 'true'); } }
   /* the first radio call of a flight */
   function opening(cfg){
-    AU.said = {}; const s = cfg.start; if(S.spec.jet) say('Cabin', ['c_welcome']);
+    AU.said = {}; cpReset(); const s = cfg.start; if(S.spec.jet) say('Cabin', ['c_welcome']);
     if(s.ap) say('Radio', ['p_' + s.ap, 'r_to']); else if(s.water) say('Radio', ['p_' + s.water, 'r_tow']); else if(s.final) say('Radio', ['p_' + s.final[0], 'r_app']); else say('Radio', ['p_' + (cfg.station || ''), 'r_free']);
+  }
+
+  /* ---------- Fab, your co-pilot (round 69). A few times a second Fab looks at the flying and, when there is something useful to say and
+     nobody else is speaking, says one short line: which way to turn (bear, turn, hard left or right), "continue as you are" once back on
+     course, climb or come down for a ring, a calm warning (low, slow, a steep turn), take-off and landing help, and a well done now and then.
+     Each line is also shown as words, and a big arrow shows the way for a moment. Never while the autopilot flies. ---------- */
+  const CP = { t:0, gap:3, cool:{}, steer:'', onT:0, goodT:0, idleT:0, acc:0, once:{} };
+  function cpReset(){ Object.assign(CP, { t:0, gap:3, cool:{}, steer:'', onT:0, goodT:0, idleT:0, acc:0, once:{} }); }
+  let cueT = 0;
+  function cue(text, dir){ const e = $('hCue'); if(!e) return; e.textContent = text; e.className = 'h-cue' + (dir ? ' ' + dir : ''); e.hidden = false; clearTimeout(cueT); cueT = setTimeout(() => { e.hidden = true; }, 2300); }
+  function fab(key, cool, show, dir){
+    if(SET.copilot === 'off' || AU.busy || AU.q.length || CP.gap > 0 || (CP.cool[key] || 0) > CP.t) return false; const few = SET.copilot === 'fewer';
+    CP.cool[key] = CP.t + (cool || 14) * (few ? 2 : 1); CP.gap = few ? 10 : 4.5; say('Fab', [key]); if(show) cue(show, dir); return true;
+  }
+  function fabStep(dt){
+    CP.t += dt; CP.gap -= dt; if(SET.copilot === 'off' || AP.on) return; CP.acc += dt; if(CP.acc < .4) return; const st = CP.acc; CP.acc = 0;
+    const a = S.spec, agl = S.alt - a.gear - S.gnd;
+    if(S.stall && !S.onGround){ CP.goodT = 0; fab('f_w_slow', 8, '⚠ Too slow: nose down, more power', 'warn'); return; }
+    if(!S.onGround && agl < 70 && S.vs < -7){ CP.goodT = 0; fab('f_w_low', 8, '⚠ Low: pull up gently', 'warn'); return; }
+    if(!S.onGround && Math.abs(S.ph) > 55 * D2R){ fab('f_w_steep', 15, 'Level the wings a bit', 'warn'); return; }
+    if(S.onGround){
+      if(S.land){ if(S.V > 4 && !CP.once.brk && fab('f_brakes', 30, 'Brakes on', '')) CP.once.brk = 1; return; }
+      if(S.V < 3){ CP.idleT += st; if(CP.idleT > 5 && S.thr < .5) fab('f_go', 20, '▲ Full power', ''); }
+      else if(S.V > a.vs * .95 && S.V < a.vs * 1.6) fab('f_lift', 12, 'Ease the stick back', '');
+      return;
+    }
+    CP.idleT = 0; let tg = null, kind = '';
+    if(M && !M.over && M.i < M.rings.length){ const r = M.rings[M.i]; tg = [r[0] * D2R, r[1] * D2R, r[2]]; kind = 'ring'; }
+    else if(M && !M.over && M.def.end === 'water'){ const z = M.def.zone; tg = [z[0] * D2R, z[1] * D2R, null]; kind = 'water'; }
+    else if(M && !M.over && M.def.end === 'runway'){ const t = landTarget(); if(t){ tg = [t.lat, t.lon, null]; kind = 'runway'; } }
+    if(tg){
+      const rel = wrapPi(bearing(S.lat, S.lon, tg[0], tg[1]) - S.psi) * R2D, d = distM(S.lat, S.lon, tg[0], tg[1]), R = rel > 0, ar = Math.abs(rel);
+      if(kind === 'water' && !CP.once.water && fab('f_water', 60)){ CP.once.water = 1; return; }
+      if(kind === 'runway' && d < 6000){
+        if(!S.flaps && !CP.once.flaps && d < 5000 && fab('f_flaps', 40, 'Flaps down', '')){ CP.once.flaps = 1; return; }
+        if(agl < 18 && S.vs < -1.5 && !CP.once.flare && fab('f_flare', 30, 'Nose up a touch', '')){ CP.once.flare = 1; return; }
+        if(ar > 8 && ar <= 40 && d < 4000 && !CP.once.line && fab('f_line', 30, R ? 'Line up: bear right ›' : '‹ Line up: bear left', R ? 'r' : 'l')){ CP.once.line = 1; CP.steer = 'b'; return; }
+      }
+      if(ar > 110){ CP.onT = 0; if(fab(R ? 'f_hard_r' : 'f_hard_l', 7, R ? 'HARD RIGHT ▶▶' : '◀◀ HARD LEFT', R ? 'r' : 'l')) CP.steer = 'h'; return; }
+      if(ar > 30){ CP.onT = 0; if(fab(R ? 'f_turn_r' : 'f_turn_l', 8, R ? 'Turn right ▶' : '◀ Turn left', R ? 'r' : 'l')) CP.steer = 't'; return; }
+      if(ar > 8){ CP.onT = 0; if(fab(R ? 'f_bear_r' : 'f_bear_l', 9, R ? 'Bear right ›' : '‹ Bear left', R ? 'r' : 'l')) CP.steer = 'b'; return; }
+      CP.onT += st;
+      if(CP.steer && CP.onT > 1.2 && fab(CP.t % 2 < 1 ? 'f_on' : 'f_on2', 10, '✓ Continue as you are', 'ok')){ CP.steer = ''; return; }
+      if(kind === 'ring'){ const dz = tg[2] - S.alt;
+        if(d < 2500 && dz > 60 && fab('f_up', 10, '▲ Climb a little', '')) return;
+        if(d < 2500 && dz < -60 && fab('f_down', 10, '▼ Down a little', '')) return;
+        if(d < 700 && fab('f_ring', 25)) return;
+        if(M.i === M.rings.length - 1 && d < 2000 && !CP.once.nearly && fab('f_nearly', 60)){ CP.once.nearly = 1; return; } }
+    }
+    CP.goodT += st; if(CP.goodT > (SET.copilot === 'fewer' ? 90 : 45) && fab(['f_g1', 'f_g2', 'f_g3', 'f_g4'][Math.floor(CP.t) % 4], 30)) CP.goodT = 0;
+  }
+  /* Fab says hello on the hangar screen, after a tap (tablets only allow sound to start from a tap) */
+  function fabHello(){
+    if(!sndPrime()) return false;
+    vget('f_hello').then(b => { if(!b || !AU.ctx) return; const s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(voiceChain('Fab')); s.start(); }); return true;
   }
 
   /* ---------- controls: keys, touch, mouse and a gamepad ---------- */
@@ -802,10 +861,17 @@
       <small class="m-note">${SET.assist === 'easy' ? 'Easy: the aircraft can’t stall, levels its own wings and lifts off by itself.' : 'Normal: you manage the power and speed. Too slow and the wings stop lifting.'}</small></div>
     <span>Stick</span><div class="m-row" style="margin:0"><button type="button" class="b" data-set="stick:simple" aria-pressed="${SET.stick === 'simple'}">Up climbs</button><button type="button" class="b" data-set="stick:pilot" aria-pressed="${SET.stick === 'pilot'}">Pilot style (pull back climbs)</button></div></div>`;
   const SCREENS = {
-    home:() => `<div class="m-card"><div class="m-hero"><img src="code/fab.png" alt="Fab the fox, your co-pilot"><div><p class="m-tag">Fab Air</p><p><b>The whole world from your window seat.</b></p>
-        <p>Real places, real hills, real flying: the UK and Ireland, and now the Pyramids of Giza.</p><p class="m-note">${CODE ? 'Pilot ' + esc(CODE) : 'Guest pilot'} · ${totalPts()} pilot points · ${MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).stars || 0), 0)} of ${MISSIONS.length * 3} stars</p></div></div>
-      <div class="m-row"><button type="button" class="b go big" data-go="missions" data-first>Missions</button><button type="button" class="b big" data-go="free">Free flight</button><button type="button" class="b" data-go="logbook">Logbook</button>
-        <button type="button" class="b" data-go="help">How to fly</button><button type="button" class="b" data-go="settings">Settings</button><button type="button" class="b soft" data-go="credits">Credits</button><button type="button" class="b soft" data-leave="1">‹ Back to Games</button></div></div>`,
+    home:() => { const st = MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).stars || 0), 0), max = MISSIONS.length * 3, rk = rank(st), nx = MISSIONS.find(m => ((SAVE.best[m.id] || {}).stars || 0) < 3) || MISSIONS[0], nb = (SAVE.best[nx.id] || {}).stars || 0;
+      return `<div class="hz">${hangarSky()}<div class="hz-main">
+      <div class="hz-title"><h1>Fab Air</h1><p>The whole world from your window seat</p></div>
+      <div class="hz-row"><div class="hz-fab"><img src="code/fab.png" alt="Fab the fox, your co-pilot"><div class="hz-bub"><p id="hzTip">${esc(HZTIPS[Math.floor(Date.now() / 6e4) % HZTIPS.length])}</p><button type="button" class="hz-hear" data-hello="1">${SPK} Hear Fab</button></div></div>
+        <div class="hz-pilot"><div class="hz-badge">${WINGS}<b>${rk[0]}</b></div><p class="hz-name">${CODE ? 'Pilot ' + esc(CODE) : 'Guest pilot'}</p>
+          <div class="hz-bar" role="img" aria-label="${st} of ${max} stars"><span style="width:${Math.round(st / max * 100)}%"></span></div><p class="hz-stat"><b>★ ${st}</b> of ${max} stars · <b>${totalPts()}</b> pilot points</p><p class="hz-next">${rk[1]}</p></div></div>
+      <div class="hz-go"><button type="button" class="b go big hz-play" data-mission="${nx.id}" data-first><small>${nb ? 'Fly again for 3 stars' : st ? 'Your next mission' : 'Your first mission'}</small><span>${esc(nx.n)}</span>${stars(nb)}</button>
+        <button type="button" class="b big hz-btn" data-go="missions">${ICO.map} All missions</button><button type="button" class="b big hz-btn" data-go="free">${ICO.cloud} Free flight</button></div>
+      <p class="hz-places">${['London', 'Edinburgh', 'Belfast', 'Manchester', 'Cardiff', 'Dublin', 'the Lake District', 'Loch Lomond', 'Giza'].map(p => '<span>' + p + '</span>').join('')}</p>
+      <div class="hz-small"><button type="button" class="b" data-go="logbook">Logbook</button><button type="button" class="b" data-go="help">How to fly</button><button type="button" class="b" data-go="settings">Settings</button><button type="button" class="b soft" data-go="credits">Credits</button><button type="button" class="b soft" data-leave="1">‹ Back to Games</button></div>
+      </div></div>`; },
     missions:() => `<div class="m-card"><div class="m-head">${backBtn('home', 'Hangar')}<h2>Missions</h2></div>
       <div class="m-grid">${MISSIONS.map(m => { const b = SAVE.best[m.id] || {}; return `<button type="button" class="m-pick" data-mission="${m.id}"><b>${esc(m.n)}</b><small>${esc(m.where)} · ${AC[m.ac].kind} · about ${m.mins} minutes</small><span>${esc(m.blurb)}</span>${stars(b.stars || 0)}${b.pts ? '<small>Best: ' + b.pts + ' points</small>' : ''}</button>`; }).join('')}</div>
       ${assistRow()}<p class="m-note">Stuck or tired? Press <b>Autopilot</b> at any time and it flies the next part for you. A mission flown with the autopilot still counts, for one star.</p></div>`,
@@ -836,6 +902,7 @@
       <small class="m-note">Automatic picks what suits this device and gets lighter if the flying turns jerky. Now using: ${QN}.</small></div>
       <span>Sound</span><div class="m-row" style="margin:0">${[['on', 'On'], ['quiet', 'Quiet'], ['off', 'Off']].map(q => `<button type="button" class="b" data-set="sound:${q[0]}" aria-pressed="${SET.sound === q[0]}">${q[1]}</button>`).join('')}<small class="m-note">The engine, the wind and small sounds.</small></div>
       <span>Radio and cabin voices</span><div class="m-row" style="margin:0"><button type="button" class="b" data-set="radio:on" aria-pressed="${SET.radio === 'on'}">On</button><button type="button" class="b" data-set="radio:off" aria-pressed="${SET.radio === 'off'}">Off</button><small class="m-note">The tower and the cabin crew speak, and their words are always shown on screen too.</small></div>
+      <span>Fab’s tips</span><div class="m-row" style="margin:0">${[['on', 'On'], ['fewer', 'Fewer'], ['off', 'Off']].map(q => `<button type="button" class="b" data-set="copilot:${q[0]}" aria-pressed="${SET.copilot === q[0]}">${q[1]}</button>`).join('')}<small class="m-note">Fab, your co-pilot, says which way to turn, warns you kindly when you are low or slow, and cheers you on.</small></div>
       <span>Map detail</span><div><b>${SHARP ? 'Sharper everywhere' : 'Standard'}</b> <small class="m-note">${SHARP ? 'Sharper satellite pictures and hills are streaming from the internet when it allows.' : 'Using the map pack that comes with the app: sharp around the missions and airports, softer in between. Sharper pictures everywhere can be switched on by a grown-up.'}</small></div></div></div>`,
     credits:() => `<div class="m-card"><div class="m-head">${backBtn('home', 'Hangar')}<h2>Credits</h2></div>
       <p><b>Satellite pictures:</b> Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 &amp; 2017. Licence: CC BY 4.0.</p>
@@ -845,18 +912,39 @@
       <p><b>Aircraft and landmarks:</b> our own simple designs. The Skyliner is not a real make or model.</p>
       <p class="m-note">The pictures were taken in 2016 and 2017, so newer buildings and runways may be missing. Fab Air is a game: please never use it to plan a real flight.</p></div>`
   };
+  /* the hangar's pictures: our own drawings (a Fab Air plane in BMF colours, hills, a runway), nothing copied */
+  const HZTIPS = ['Ready when you are, Captain!', 'I’ll call out which way to turn while we fly.', 'Tired? Press Autopilot and I’ll sit back with you.', 'Try Free flight and look for places you know.', 'Can you get three stars on every mission?', 'Go through the middle of each ring.'];
+  const SPK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.5 1.8 1.5 5.2 0 7M18.5 6c2.8 3.3 2.8 8.7 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  const WINGS = '<svg viewBox="0 0 120 44" width="110" height="40" aria-hidden="true"><path d="M60 22C46 10 24 7 4 9c8 4 14 7 20 9-6 1-11 2-16 4 9 2 17 3 25 3-4 2-7 4-10 6 13 0 25-3 37-9zM60 22c14-12 36-15 56-13-8 4-14 7-20 9 6 1 11 2 16 4-9 2-17 3-25 3 4 2 7 4 10 6-13 0-25-3-37-9z" fill="#F0B913" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="10" fill="#FE4D02" stroke="#2B1A12" stroke-width="2.5"/><path d="M60 16l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#FFF6E6"/></svg>';
+  const ICO = { map:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#2B1A12" stroke-width="2"/></svg>',
+    cloud:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2" stroke-linejoin="round"/></svg>' };
+  function rank(st){ const R = [[0, 'Cadet'], [3, 'Junior Pilot'], [8, 'First Officer'], [14, 'Captain'], [20, 'Ace Captain']];
+    let i = 0; R.forEach((r, k) => { if(st >= r[0]) i = k; }); const nx = R[i + 1]; return [R[i][1], nx ? (nx[0] - st) + ' more ' + (nx[0] - st === 1 ? 'star' : 'stars') + ' to ' + nx[1] : 'The top rank. Well flown!']; }
+  function hangarSky(){
+    return `<div class="hz-sky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><i class="cl c5"></i>
+      <div class="hz-flight"><svg class="hz-plane" viewBox="0 0 220 90"><path d="M8 50c30-4 70-4 96-3" stroke="#FFF6E6" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round" opacity=".8" fill="none"/>
+        <path d="M100 52c4-12 18-16 40-16h40c14 0 22 6 26 14 2 4-1 8-6 9-22 4-62 5-88 3-8-1-13-5-12-10z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M104 52c26 3 66 2 98-2" stroke="#FE4D02" stroke-width="7" fill="none"/><path d="M110 40l-6-20h12l14 18z" fill="#FE4D02" stroke="#2B1A12" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M140 56l-14 22h16l22-22z" fill="#F0B913" stroke="#2B1A12" stroke-width="3.5" stroke-linejoin="round"/><path d="M186 40c6 0 10 3 12 8h-14z" fill="#8fc3ea" stroke="#2B1A12" stroke-width="3"/>
+        <circle cx="152" cy="45" r="3" fill="#8fc3ea" stroke="#2B1A12" stroke-width="2"/><circle cx="165" cy="45" r="3" fill="#8fc3ea" stroke="#2B1A12" stroke-width="2"/><circle cx="139" cy="45" r="3" fill="#8fc3ea" stroke="#2B1A12" stroke-width="2"/>
+        <g class="hz-prop"><ellipse cx="210" cy="50" rx="3" ry="15" fill="#2B1A12" opacity=".55"/></g></svg></div>
+      <svg class="hz-land" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 92c120-42 230-50 360-22s220 8 330-26 250-30 330 6 130 30 180 22v88H0z" fill="#9BBF7A" stroke="#2B1A12" stroke-width="4"/>
+        <path d="M0 122c160-30 330-26 480-6s330 10 460-14 200-6 260 8v50H0z" fill="#7FA95F" stroke="#2B1A12" stroke-width="4"/><path d="M380 160l70-34h300l70 34z" fill="#8a8178" stroke="#2B1A12" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M600 132v6M600 146v8" stroke="#FFF6E6" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+  }
   let SCREEN = 'home', BACKTO = 'home';
   function show(name, arg){ SCREEN = name; menu(SCREENS[name](arg), flying); }
   $('menu').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return; const d = b.dataset; if(d.mission || d.fly || d.again) sndPrime();
     if(d.go){ if(d.go === 'resume') return pause(false); if(d.go === 'pause') return pauseCard(); show(d.go, flying && (d.go === 'help' || d.go === 'settings') ? 'pause' : undefined); }
-    else if(d.set){ const [k, v] = d.set.split(':'); if(k === 'sound') sndSet(v); else { SET[k] = v; save(); } if(k === 'radio' && v === 'off') sndQuiet(); if(k === 'quality'){ if(v !== 'auto') QN = v; applyQuality(); } show(SCREEN, flying ? 'pause' : undefined); }
+    else if(d.set){ const [k, v] = d.set.split(':'); if(k === 'sound') sndSet(v); else { SET[k] = v; save(); } if((k === 'radio' || k === 'copilot') && v === 'off') sndQuiet(); if(k === 'quality'){ if(v !== 'auto') QN = v; applyQuality(); } show(SCREEN, flying ? 'pause' : undefined); }
     else if(d.ff){ const [k, v] = d.ff.split(':'); FF[k] = v; show('free'); }
     else if(d.mission){ const m = MISSIONS.find(x => x.id === d.mission); fly({ ac:m.ac, start:m.start, tod:m.tod, mission:m, station:m.station }); }
     else if(d.fly === 'free'){ const w = WATER.find(x => x.id === FF.place), ap = AIRPORTS.find(x => x.id === FF.place), ar = AIR.find(x => x.id === FF.place);
       let start = ar ? { air:[ar.lat, ar.lon, ar.alt, ar.hdg] } : w ? { water:w.id } : { ap:ap.id };
       if(!ar && FF.how === 'air'){ const la = w ? w.lat : (ap.rw[0] + ap.rw[2]) / 2, lo = w ? w.lon : (ap.rw[1] + ap.rw[3]) / 2, h = w ? w.hdg : rwInfo(ap, ap.from).hdg * R2D; start = { air:[la, lo, packElev(la * D2R, lo * D2R) + (AC[FF.ac].jet ? 1000 : 600), h] }; }
       fly({ ac:FF.ac, start, tod:FF.tod, mission:null, station:FF.place }); }
+    else if(d.hello){ if(!fabHello()) b.textContent = 'Sound is off in Settings'; }
     else if(d.again){ fly(FL); } else if(d.end){ endFlight(); if(d.end !== '1') show(d.end); } else if(d.leave){ leave(); }
   });
   function pauseCard(){ menu(`<div class="m-card small"><h2>Paused</h2><p>${M ? esc(M.def.n) : 'Free flight'}. Take as long as you like.</p>
@@ -901,5 +989,5 @@
     start:(cfg, opt) => fly(cfg, opt), mission:(id, opt) => { const m = MISSIONS.find(x => x.id === id); return fly({ ac:m.ac, start:m.start, tod:m.tod, mission:m, station:m.station }, opt); },
     sim:(secs, inp) => { const n = Math.round(secs * 60); for(let i = 0; i < n; i++){ if(inp){ IN.x = inp.x || 0; IN.y = inp.y || 0; IN.kthr = 0; IN.brake = !!inp.brake; if(inp.thr !== undefined && !AP.on) S.thr = inp.thr; } simStep(1 / 60); missionStep(); handle(); } return window.FabAir.state(); },
     auto:on => apSet(on), poke:o => Object.assign(S, o), save:() => SAVE, packElev:(lat, lon) => packElev(lat * D2R, lon * D2R), surface:(lat, lon) => surface(lat * D2R, lon * D2R, packElev(lat * D2R, lon * D2R)).k,
-    world:() => W, net:() => NET, sharp:() => SHARP, AIR, cities:() => CITIES.map(c => c.id + ':' + (c.n || 0)), mos:mosFor, voices:VO, landmarks:() => LMS.map(L => L[0] + (L.done ? '*' : '')), snd:() => ({ sound:SET.sound, radio:SET.radio, ctx:AU.ctx ? AU.ctx.state : '', eng:AU.eng ? (AU.eng.jet ? 'jet' : 'prop') : '', log:AU.log.slice() }), view:() => view, fov:() => fovS, quality:() => QN, screen:() => SCREEN, flying:() => flying && !paused, show };
+    world:() => W, net:() => NET, sharp:() => SHARP, AIR, cities:() => CITIES.map(c => c.id + ':' + (c.n || 0)), mos:mosFor, voices:VO, landmarks:() => LMS.map(L => L[0] + (L.done ? '*' : '')), snd:() => ({ sound:SET.sound, radio:SET.radio, ctx:AU.ctx ? AU.ctx.state : '', eng:AU.eng ? (AU.eng.jet ? 'jet' : 'prop') : '', log:AU.log.slice() }), view:() => view, fov:() => fovS, quality:() => QN, screen:() => SCREEN, flying:() => flying && !paused, show, cop:{ step:dt => fabStep(dt), reset:cpReset, quiet:sndQuiet, CP } };
 })();
