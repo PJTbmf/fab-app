@@ -372,6 +372,8 @@
     a.addEventListener('error', fail, { once:true });
     try{ const pr = a.play(); if(pr && pr.catch) pr.catch(fail); }catch(e){ fail(); }
   }
+  /* Round 66: her recording carries on through a list of short clips ("Is it:", a choice, "or", the next choice…). text stays the question's words, so a second tap on the same button still stops her. */
+  function bellSeq(list, text, i){ i = i || 0; if(i >= list.length) return; const c = bellClip(list[i]); if(!c) return; bellPlay(c, text, () => {}, () => bellSeq(list, text, i + 1)); if(bellNow){ bellNow.part = list[i]; bellNow.i = i + 1; bellNow.n = list.length; } }
   function deviceSay(text, voice){
     try{ const sp = window.speechSynthesis; if(!sp || !window.SpeechSynthesisUtterance) return false; sp.cancel();
       const go = () => { try{
@@ -386,11 +388,11 @@
       return true; }catch(e){ return false; }
   }
   /* Read to me: Miss Bell's recording when there is one for these exact words (tap again to stop), otherwise the device voice. */
-  function readAloud(text, voice, more){
+  function readAloud(text, voice, more, seq){
     try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
     try{ window.FabCast && FabCast.stop(); }catch(e){}      /* Mr Elder stops when Miss Bell starts (cast-voices.js) */
     const was = bellNow; bellStop();
-    if(!voice){ const clip = bellClip(text); if(clip){ if(was && was.text === text) return true; bellPlay(clip, text, () => deviceSay(more ? text + ' ' + more : text), more ? () => deviceSay(more) : null); return true; } }
+    if(!voice){ const clip = bellClip(text); if(clip){ if(was && was.text === text) return true; bellPlay(clip, text, () => deviceSay(more ? text + ' ' + more : text), seq ? () => bellSeq(seq, text) : more ? () => deviceSay(more) : null); return true; } }
     return deviceSay(more ? text + ' ' + more : text, voice);
   }
   /* Ask for the voice list as soon as the app opens, so it is ready before the first tap. */
@@ -410,7 +412,7 @@
     }));
     try{ if(window.speechSynthesis && !wireVoices.hooked){ wireVoices.hooked = true; speechSynthesis.addEventListener('voiceschanged', () => { try{ rerender && rerender(); }catch(e){} }); } }catch(e){}
   }
-  window.FabVoice = { bestVoices, chosenVoice, voiceScore, voiceLabel, isMaleVoice, bellClip, bellKey, bellNow:() => bellNow && { text:bellNow.text, file:bellNow.file, t:bellNow.a.currentTime, paused:bellNow.a.paused }, bellStop };
+  window.FabVoice = { bestVoices, chosenVoice, voiceScore, voiceLabel, isMaleVoice, bellClip, bellKey, bellNow:() => bellNow && { text:bellNow.text, file:bellNow.file, t:bellNow.a.currentTime, paused:bellNow.a.paused, part:bellNow.part || '', i:bellNow.i || 0, n:bellNow.n || 0 }, bellStop };
   function sayBtn(label, fn){ const b = document.createElement('button'); b.type = 'button'; b.className = 'say-btn'; b.textContent = '🔊'; b.setAttribute('aria-label', label); b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); fn(); }); return b; }
   function addSay(root){
     if(!window.speechSynthesis && !window.FAB_BELL) return;
@@ -425,7 +427,10 @@
         const box = p.closest('.pw-main') || p.parentNode;
         const ch = [...new Set([...box.querySelectorAll('.pw-choices button, button.pw-choice')].map(x => x.textContent.trim()).filter(Boolean))];
         const qt = p.textContent.replace('🔊', '').trim();
-        if(bellClip(qt)){ const rest = ch.length ? 'Is it: ' + ch.join(', or ') + '?' : ''; window.__fabSaid = qt + (rest ? ' ' + rest : ''); readAloud(qt, null, rest); return; } /* Miss Bell's recording of the question, then the choices in the device voice */
+        if(bellClip(qt)){ const rest = ch.length ? 'Is it: ' + ch.join(', or ') + '?' : '';
+          /* Miss Bell's recording of the question, then the choices: in her recording too when every choice has one (round 66), otherwise in the device voice */
+          const seq = ch.length && bellClip('Is it:') && bellClip('or') && ch.every(c => bellClip(c)) ? ['Is it:'].concat(...ch.map((c, i) => i ? ['or', c] : [c])) : null;
+          window.__fabSaid = qt + (rest ? ' ' + rest : ''); window.__fabSaidHow = seq ? 'recording' : 'device'; readAloud(qt, null, rest, seq); return; }
         window.__fabSaid = qt + (/[?.!]$/.test(qt) ? '' : '.') + (ch.length ? ' Is it: ' + ch.join(', or ') + '?' : '');
         readAloud(window.__fabSaid);
       }));

@@ -262,7 +262,7 @@
     if(V.act === 'sort') return sortHTML(w);
     if(V.act === 'match') return matchHTML(w);
     const all = me.m.length >= 3;
-    const head = all ? `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All three missions done. You’ve earned your ${h(w.n)} stamp!</b><span class="tm-stamprow">${stampHTML(w, p, true)}<span>A gem and your berries are waiting in Fab Fox World.</span></span></div></div>`
+    const head = all ? `<div class="fab-say"><span class="fab-char elder" role="img" aria-label="Mr Elder, the head teacher"></span><div class="bubble"><b>All three missions done. You’ve earned your ${h(w.n.replace(/^The /, ''))} stamp!</b><span class="tm-stamprow">${stampHTML(w, p, true)}<span>A gem and your berries are waiting in Fab Fox World.</span></span></div></div>`
       : `<div class="fab-say"><span class="fab-char fab" role="img" aria-label="Fab"></span><div class="bubble"><b>Three missions, in any order</b>Each one earns 2 berries. Do all three for your passport stamp. You can stop after any of them.</div></div>`;
     return `${head}<ol class="tm-missions">
       <li class="tm-mis ${done(1) ? 'done' : ''}"><b>1. Find three things</b><span>Find them in ${h(w.where || 'the picture')} and tap them: ${w.find.map(id => { const s = w.spots.find(x => x.id === id); return `<span class="tm-chip ${me.seen.includes(id) ? 'got' : ''}">${s.e} ${h(s.n.replace(/^The /, ''))}</span>`; }).join(' ')}</span>${done(1) ? '<em>⭐ Done</em>' : '<button type="button" class="btn small soft" data-tm="tab" data-id="explore">Go and look</button>'}</li>

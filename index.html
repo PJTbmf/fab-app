@@ -2109,7 +2109,11 @@ ${r.toString()}`)},wi=class{constructor(t){this.patterns=[],this.$state=t}if(t,r
 <script src="vis.js"></script>
 <script src="vis-dia.js"></script>
 <script src="vis-math.js"></script>
-<script src="games.js"></script>
+<script>
+/* Round 66 (tidy-up): the games bundle (1.3 MB) is fetched when a child first opens the Games page, a game or Fab Fox World, not with the landing page.
+   A lesson-only session never downloads it. fabLoadGames() gives a promise; it is safe to call any number of times. */
+window.fabLoadGames = (() => { let wait = null; return () => { if(typeof FAB_GAMES !== 'undefined') return Promise.resolve(); return wait || (wait = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'games.js'; s.onload = () => res(); s.onerror = () => { wait = null; s.remove(); rej(new Error('The games did not load')); }; document.head.appendChild(s); })); }; })();
+</script>
 <script src="treasure.js"></script>
 <script>
 /* ============ Safe storage (falls back gracefully if unavailable) ============ */
@@ -2256,9 +2260,10 @@ const rand = arr => arr[Math.floor(Math.random()*arr.length)];
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
 
-/* FAB_GAMES lives in games.js (loaded before this script) */
+/* FAB_GAMES lives in games.js, fetched on first need by fabLoadGames() (round 66) */
 /* Lets Fab Fox World open one of the other games on top of itself, then returns the child to the world. */
 function fabOverlayGame(key){
+  if(typeof FAB_GAMES === 'undefined'){ fabLoadGames().then(() => fabOverlayGame(key), () => {}); return; }
   if(!FAB_GAMES[key]) return;
   closeFabOverlay(false);
   /* The world sleeps underneath (frees its big canvases: iPads run out of canvas memory with two games at once),
@@ -2387,10 +2392,14 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeFabOverl
 function fabGameMount(id){
   const map = { 'screen-pinball':'pinball', 'screen-shuffleboard':'shuffleboard', 'screen-battleships2':'battleships2', 'screen-pairs':'pairs', 'screen-world':'world', 'screen-invaders':'invaders' };
   if(id !== 'screen-world') fabWorldFull(false);
+  if(id === 'screen-games') fabLoadGames().catch(() => {});      /* the Games page: fetch the bundle now, so a tile opens at once */
   document.querySelectorAll('.game-frame').forEach(fr => { if(!map[id] || fr.dataset.game !== map[id]) fr.removeAttribute('srcdoc'); });
   if(!map[id]) return;
   const fr = document.querySelector('.game-frame[data-game="'+map[id]+'"]');
-  if(fr && !fr.getAttribute('srcdoc')) fr.srcdoc = fabGameDoc(FAB_GAMES[map[id]]);
+  if(fr && !fr.getAttribute('srcdoc')){
+    if(typeof FAB_GAMES !== 'undefined') fr.srcdoc = fabGameDoc(FAB_GAMES[map[id]]);
+    else fabLoadGames().then(() => { const sc = document.getElementById(id); if(sc && sc.classList.contains('active') && !fr.getAttribute('srcdoc')){ fr.srcdoc = fabGameDoc(FAB_GAMES[map[id]]); fabFitGames(); } }, () => {});
+  }
   fabFitGames();
 }
 /* Games were drawn for a space about 1100 x 760. On a bigger screen each game is magnified to fill the room that is
