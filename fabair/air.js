@@ -11,7 +11,8 @@
    Round 63 (3 Dec, "search high and low and improve the mapping"): England has open 1 m laser-survey heights (Environment Agency LIDAR, Open Government
    Licence). From them the pack now carries pictures at about 1.5 m a dot for the hero areas, in which every building, tree and bridge is drawn from
    real measurements over the satellite's colour, and the real tall buildings stand up in 3D. All map pictures are also brightened and the haze thinned.
-   Round 64 (3 Dec): the same for Manchester Airport, Cardiff Airport (Welsh LiDAR) and, at 3 m, the central Lake District. */
+   Round 64 (3 Dec): the same for Manchester Airport, Cardiff Airport (Welsh LiDAR) and, at 3 m, the central Lake District.
+   Round 67 (8 Dec): Belfast (Belfast City LIDAR, 2006) and central Edinburgh at 1.5 m. */
 (function(){
   'use strict';
   const Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
@@ -95,8 +96,8 @@
      at about 88 m a dot; level 11 holds 10 m detail for the mission and airport areas; levels 6 to 12 near the end are Giza. */
   const MOS = { 5:[[15, 16, 9, 10]], 6:[[30, 32, 18, 21], [37, 37, 26, 26]], 7:[[60, 64, 37, 43]], 8:[[120, 129, 75, 87], [149, 150, 105, 105]], 10:[[600, 601, 421, 422]],
     11:[[1022, 1024, 680, 681], [1004, 1006, 637, 638], [996, 998, 634, 638], [1004, 1007, 652, 654], [989, 991, 650, 652], [1010, 1011, 663, 664], [1004, 1005, 681, 682], [987, 988, 662, 663]],
-    /* levels 13 and 14 hold 3 m and 1.5 m detail drawn from laser-survey heights (13: Edinburgh and the Lake District; 14: London, Manchester Airport, Cardiff Airport); level 12 is the level-14 areas again at 6 m, for looking across them (the first rectangle of level 12 is Giza) */
-    12:[[2401,  2403,  1689,  1690],  [2045,  2049,  1361,  1362],  [2021,  2022,  1327,  1328],  [2009,  2010,  1363,  1364]], 13:[[4018,  4024,  2550,  2553],  [4020,  4030,  2611,  2617]], 14:[[8183,  8196,  5447,  5450],  [8086,  8091,  5308,  5312],  [8037,  8042,  5454,  5457]] };
+    /* levels 13 and 14 hold 3 m and 1.5 m detail drawn from laser-survey heights (13: Edinburgh and the Lake District; 14: London, Manchester Airport, Cardiff Airport, central Edinburgh, Belfast); level 12 is the level-14 areas again at 6 m, for looking across them (the first rectangle of level 12 is Giza) */
+    12:[[2401,  2403,  1689,  1690],  [2045,  2049,  1361,  1362],  [2021,  2022,  1327,  1328],  [2009,  2010,  1363,  1364],  [1980,  1981,  1302,  1303]], 13:[[4018,  4024,  2550,  2553],  [4020,  4030,  2611,  2617]], 14:[[8183,  8196,  5447,  5450],  [8086,  8091,  5308,  5312],  [8037,  8042,  5454,  5457],  [8044,  8048,  5103,  5107],  [7921,  7925,  5211,  5214]] };
   const MAXP = 14;
   const hasMos = (P, px, py) => { const R = MOS[P]; if(R) for(const r of R) if(px >= r[0] && px <= r[1] && py >= r[2] && py <= r[3]) return true; return false; };
   /* the best mosaic for one map square: one with enough detail if there is one, else the most detailed coarser one (0 = none) */
@@ -518,7 +519,7 @@
   }
 
   /* the real tall buildings of a city, as plain boxes with their measured heights (from the laser survey; made by towers.py). One file per city. */
-  const CITIES = [{"id": "london", "lat": 51.5055, "lon": -0.045}, {"id": "edinburgh", "lat": 55.955, "lon": -3.25}, {"id": "manchester", "lat": 53.355, "lon": -2.27}, {"id": "cardiff", "lat": 51.397, "lon": -3.34}];
+  const CITIES = [{"id": "london", "lat": 51.5055, "lon": -0.045}, {"id": "edinburgh", "lat": 55.955, "lon": -3.25}, {"id": "manchester", "lat": 53.355, "lon": -2.27}, {"id": "cardiff", "lat": 51.397, "lon": -3.34}, {"id": "belfast", "lat": 54.607, "lon": -5.905}];
   const TOWERCOL = ['#9fb4c4', '#b9c5cd', '#8ea5b8', '#c8cdd0', '#a9b3ad', '#b3a999', '#96a9bf'];
   async function buildTowers(){
     if(!W) return; for(const c of CITIES){ if(c.done || distM(S.lat, S.lon, c.lat * D2R, c.lon * D2R) > 60000) continue; c.done = true;
@@ -840,7 +841,7 @@
       <p><b>Satellite pictures:</b> Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 &amp; 2017. Licence: CC BY 4.0.</p>
       <p><b>Hills and mountains:</b> Mapzen terrain tiles on Amazon’s open data registry, built from open height data, including SRTM and GMTED2010 courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data and information funded by the European Union, ETOPO1 from U.S. National Oceanic and Atmospheric Administration, and Environment Agency LIDAR © Environment Agency copyright and/or database right 2015.</p>
       <p><b>Airports and runways:</b> OurAirports (public domain). <b>3D globe:</b> CesiumJS (Apache 2.0).</p>
-      <p><b>Buildings, trees and bridges in the sharpest areas:</b> drawn from open laser-survey (LiDAR) heights. London, Manchester and the Lake District: the Environment Agency’s LIDAR Composite surface and terrain models (1 m), © Environment Agency copyright and/or database right 2022. All rights reserved. Edinburgh and the Forth: Scottish Public Sector LiDAR Phase 5, Crown copyright Scottish Government and Fugro (2020). Cardiff: the Welsh 1 m LiDAR surface and terrain models from DataMapWales. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. All under the Open Government Licence v3.0.</p><p> <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
+      <p><b>Buildings, trees and bridges in the sharpest areas:</b> drawn from open laser-survey (LiDAR) heights. London, Manchester and the Lake District: the Environment Agency’s LIDAR Composite surface and terrain models (1 m), © Environment Agency copyright and/or database right 2022. All rights reserved. Edinburgh and the Forth: Scottish Public Sector LiDAR Phase 5, Crown copyright Scottish Government and Fugro (2020). Cardiff: the Welsh 1 m LiDAR surface and terrain models from DataMapWales. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. Belfast: Belfast City LIDAR is provided by the Department for Infrastructure (Rivers) with the permission of the copyright owner, Cyient Europe Limited, and licensed under the Open Government Licence v3.0. It was flown in 2006, so newer buildings are missing. All under the Open Government Licence v3.0.</p><p> <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
       <p><b>Aircraft and landmarks:</b> our own simple designs. The Skyliner is not a real make or model.</p>
       <p class="m-note">The pictures were taken in 2016 and 2017, so newer buildings and runways may be missing. Fab Air is a game: please never use it to plan a real flight.</p></div>`
   };
