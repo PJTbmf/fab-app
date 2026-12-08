@@ -96,6 +96,18 @@
   ];
   const H = k => HOMES.find(h => h.k === k), X = k => EXTRAS.find(x => x.k === k);
   const thing = k => H(k) || X(k);
+  /* Round 67 (8 Dec, update 9): the seasons. The gardens follow the real time of year (a teacher can show another with ?season=summer).
+     A season changes how the sanctuary looks and one friendly line; it never changes money, visitors or the animals' needs. */
+  const SEASONS = { winter:{ n:'Winter', line:'It’s winter. The animals have extra straw to keep them cosy, and the paths sparkle with frost.' },
+    spring:{ n:'Spring', line:'It’s spring. Blossom is out and the days are getting longer.' },
+    summer:{ n:'Summer', line:'It’s summer. Butterflies visit the flowers, and visitors love a sunny day.' },
+    autumn:{ n:'Autumn', line:'It’s autumn. Leaves are falling, and the hedgehog is getting ready for a long winter sleep.' } };
+  const seasonNow = () => { const q = String(Q.get('season') || ''); if(SEASONS[q]) return q; const m = new Date().getMonth(); return m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'; };
+  /* Pip (the cub from Fab Fox World) comes to help at feeding time, once the child has a cub; its name is whatever the child chose there */
+  const pipName = () => { try{ const c = world().cub; return c && c.has ? String(c.name || 'Pip').replace(/[<>&"]/g, '').slice(0, 14) || 'Pip' : ''; }catch(e){ return ''; } };
+  /* a fundraising day: ready on the second day open, then every 5 days. Visitors give extra, and all of it goes in the savings jar. */
+  const FUNDS = [ { k:'cakes', n:'A cake stall', d:'Visitors buy a cake for the animals.' }, { k:'walk', n:'A sponsored walk', d:'Fab walks round the paths, and visitors sponsor him.' }, { k:'raffle', n:'A raffle', d:'Visitors buy a ticket to win a hedgehog teddy.' } ];
+  const fundReady = () => homesBuilt().length > 0 && S.day >= 1 && S.day - (S.fund == null ? -99 : S.fund) >= 5;
   /* a thing's name inside a sentence: "the bench", "the café" (round 66: it used to say "the a bench" and "the the café") */
   const low = t => t.n.replace(/^(A|The) /, '').toLowerCase();
   /* six plots: four along the top path, two beside the main path; filled in this order unless a plot is chosen */
@@ -226,6 +238,7 @@
     [[622, 560], [585, 400], [300, 306], [880, 290], [1040, 304], [180, 296], [700, 300], [510, 488], [700, 494], [420, 626], [790, 624]].forEach((p, i) => { s += E(p[0], p[1], 7 + (i % 3) * 2, 5, STONE, 2.4); });
     /* trees at the sides */
     s += g(70, 520, TREE(1, 2)) + g(1135, 520, TREE(.95, 3)) + g(40, 820, TREE(1.1, 4)) + g(1165, 830, TREE(1.05, 6));
+    s += seasonSVG();
     /* bunting (a want) */
     if(S.extras.bunting){ const pts = [[40, 66], [300, 96], [600, 70], [900, 96], [1160, 66]]; s += P(smooth(pts, false), 'none', 3);
       const cols = [ORANGE, GOLD, GLASS, GRASS, PINK]; let k = 0;
@@ -240,11 +253,36 @@
     const fence = (x0, x1) => { let f = R(x0, 772, x1 - x0, 10, 3, WOOD, 3.6) + R(x0, 794, x1 - x0, 10, 3, WOOD, 3.6); for(let x = x0 + 14; x < x1; x += 44) f += R(x - 6, 760, 12, 62, 3, DARKWOOD, 3.6); return f; };
     s += fence(-10, 532) + fence(668, 1210);
     s += R(412, 712, 104, 86, 6, WOOD) + P('M402 714L464 674L526 714Z', ORANGE) + R(426, 728, 76, 34, 4, CREAM, 3.4) + P('M440 752h48l-5 9h-38z', WOOD, 3) + berryDot(454, 746, 6.5) + berryDot(468, 746, 6.5) + berryDot(461, 737, 6.5) + R(428, 772, 72, 20, 3, GOLD, 3) + T(464, 788, 15, 'Pay here');
-    s += '<g id="snVis"></g><g id="snFab" aria-hidden="true"></g>';
+    s += '<g id="snVis"></g><g id="snPip" aria-hidden="true"></g><g id="snFab" aria-hidden="true"></g>';
     s += '<g data-place="gate">' + R(534, 700, 22, 122, 4, STONE) + R(644, 700, 22, 122, 4, STONE) + P('M526 704C560 672 640 672 674 704', 'none', 14) + P('M526 704C560 672 640 672 674 704', 'none', 7, ` stroke="${WOOD}"`) +
       R(500, 642, 200, 46, 8, GOLD) + T(600, 673, 22, 'Fab’s Sanctuary') + '</g>';
     s += '<g id="snPop"></g>';
     return s;
+  }
+  /* the season's touches: snow and frost, blossom, butterflies and sunflowers, or falling leaves (ink outline, flat fill, like the rest) */
+  function seasonSVG(){
+    const k = seasonNow(), r = rng(77), spots = []; let t = `<g class="sn-season" data-season="${k}" aria-hidden="true">`;
+    const free = (x, y) => !(Math.abs(x - 600) < 70 && y > 280) && !(y > 270 && y < 330) && !PLOTS.some(p => Math.abs(p.x - x) < 130 && Math.abs(p.y - y) < 95) && y < 740;
+    for(let i = 0; spots.length < 16 && i < 300; i++){ const x = 30 + r() * 1140, y = 80 + r() * 650; if(free(x, y)) spots.push([x, y]); }
+    if(k === 'winter'){
+      for(let x = -20; x <= 1220; x += 52) t += E(x, 18 + (Math.floor(x / 52) % 2) * 8, 26, 9, '#FFFFFF', 2.6);      /* snow on the hedge */
+      spots.forEach(([x, y], i) => { t += P(`M${f1(x - 7)} ${f1(y)}h14M${f1(x)} ${f1(y - 7)}v14M${f1(x - 5)} ${f1(y - 5)}l10 10M${f1(x + 5)} ${f1(y - 5)}l-10 10`, 'none', 2.2, ' stroke="#FFFFFF"'); });
+    } else if(k === 'spring'){
+      spots.forEach(([x, y], i) => { const c = i % 2 ? '#F6B7C8' : '#FFFFFF'; for(let a = 0; a < 5; a++){ const q = a / 5 * Math.PI * 2; t += E(x + Math.cos(q) * 6, y + Math.sin(q) * 6, 4.6, 4.6, c, 1.6); } t += E(x, y, 3, 3, GOLD, 1.4); });
+    } else if(k === 'summer'){
+      [[120, 740], [200, 748], [1000, 742], [1090, 750]].forEach(([x, y]) => { t += P(`M${x} ${y}v-46`, 'none', 4, ` stroke="${GRASS}"`); for(let a = 0; a < 10; a++){ const q = a / 10 * Math.PI * 2; t += E(x + Math.cos(q) * 13, y - 52 + Math.sin(q) * 13, 7, 4, GOLD, 1.6); } t += E(x, y - 52, 8, 8, DARKWOOD, 1.8); });
+      spots.slice(0, 4).forEach(([x, y], i) => { const c = [ORANGE, GLASS, PINK, GOLD][i]; t += `<g class="sn-fly" transform="translate(${f1(x)} ${f1(y)})">` + E(-6, 0, 7, 5, c, 1.8) + E(6, 0, 7, 5, c, 1.8) + P('M0 -5v10', 'none', 2) + '</g>'; });
+    } else {
+      spots.forEach(([x, y], i) => { const c = [ORANGE, '#C8452B', GOLD][i % 3]; t += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${(i * 47) % 180})">` + P('M0 -9C7 -4 7 4 0 9C-7 4 -7 -4 0 -9Z', c, 1.8) + P('M0 -8v16', 'none', 1.4) + '</g>'; });
+    }
+    return t + '</g>';
+  }
+  /* Pip at feeding time: a small cub (the BMF fox drawing, smaller) beside the first home */
+  function paintPip(){
+    const el = $('snPip'); if(!el) return; const D = DAY, nm = D && D.pip, p = PLOTS.find(x => S.homes[x.id]);
+    if(!nm || D.step !== 'needs' || !p){ el.innerHTML = ''; return; }
+    el.innerHTML = `<g transform="translate(${p.x + 24} ${p.y + 122})"><ellipse cx="0" cy="0" rx="18" ry="5" fill="rgba(43,26,18,.2)"/><g transform="scale(-.58 .58)"><image href="code/fab.png" x="-42.8" y="-120" width="85.6" height="120"/></g>`
+      + `<g transform="translate(0 -96)">${R(-58, -20, 116, 34, 10, '#FFFFFF', 3)}${T(0, 3, 18, nm)}</g></g>`;
   }
   /* a small picture of one thing for the build sheet */
   function thumb(k){
@@ -480,7 +518,7 @@
   /* ---------- the panel ---------- */
   let DAY = null, VIEW = 'home';
   function side(view, line, w){
-    VIEW = view || VIEW; const el = $('snSide'); let h = '';
+    VIEW = view || VIEW; const el = $('snSide'); let h = ''; paintPip();
     if(VIEW === 'home') h = homePanel(line, w);
     else if(DAY) h = dayPanel();
     el.innerHTML = h; el.scrollTop = 0; paintMoney(); wire(el);
@@ -503,6 +541,7 @@
       else if(!homes.length) line = 'No animals live here yet. A hedgehog house costs 10 berries. Shall we build one?';
       else line = 'Hello again! ' + listNames(homes) + (homes.length === 1 ? ' is' : ' are') + ' happy and safe. What shall we do today?';
       if(!first && lowToday()) line += ' Taking it gently today? <b>Do the rounds for me</b> runs a whole day in one tap.';
+      else if(!first) line += ' ' + SEASONS[seasonNow()].line;
     }
     const acts = first ? `<button type="button" class="sn-b big gold wide" data-a="buildhomes">${svg('build')}<span>Build a home for an animal</span></button>
         <button type="button" class="sn-b wide" data-a="look">${svg('eye')}<span>Have a look around first</span></button>`
@@ -524,7 +563,8 @@
       <p>A first draft. The money wording, animal facts and curriculum links are for a teacher to check.</p>
       <ul><li><b>Maths</b> (statutory): counting and money in Years 1–2, adding and subtracting amounts and what’s left in Years 3–4, multiplying and planning a budget in Years 5–6. Berries stand in for coins; a teacher can link back to £ and p.</li>
       <li><b>Citizenship</b>: financial literacy (budgeting, saving, spending, needs and wants) becomes statutory in primary from September 2028.</li>
-      <li><b>PSHE</b> (economic wellbeing, non-statutory): spending, saving and sharing; making choices; how charities raise money.</li></ul>
+      <li><b>PSHE</b> (economic wellbeing, non-statutory): spending, saving and sharing; making choices; how charities raise money. A fundraising day (every few days) shows money raised for a cause going straight to savings.</li>
+      <li><b>Science</b> (Year 2 and Year 4, living things): the gardens change with the real seasons. The season lines are drafts for a teacher to check.</li></ul>
       <p>Oak National Academy units that sit nearby: Year 2 <i>Money: recognise coins and use £ and p symbols</i>; Year 4 <i>Money: apply efficient strategies when calculating with money</i>. Contains public sector information licensed under the Open Government Licence v3.0.</p>
       <p>Wellbeing: no debt, nothing is lost, animals are always looked after, no timers or scores. Every question has “Work it out for me”, and “Do the rounds for me” runs a whole day in one tap.</p></details>`;
   }
@@ -533,7 +573,7 @@
   function startDay(){
     if(DAY) return; SFX.pop();
     const needs = needsToday();
-    DAY = { step:'needs', needs, paid:0, friends:0, q:null, done:{}, visitors:0, price:priceFor(), gate:0, cafe:0, stall:0, box:0, total:0, save:0, share:0, auto:false };
+    DAY = { step:'needs', needs, paid:0, friends:0, q:null, done:{}, visitors:0, price:priceFor(), gate:0, cafe:0, stall:0, box:0, total:0, save:0, share:0, auto:false, pip:homesBuilt().length ? pipName() : '', fund:0, fundIdea:'' };
     if(!homesBuilt().length) DAY.done.needs = true;
     else if(S.box < needs){ DAY.friends = needs - S.box; DAY.paid = S.box; S.box = 0; S.helped += DAY.friends; DAY.done.needs = true; save(); }
     else DAY.q = needsQ();
@@ -550,6 +590,7 @@
       h += `<div class="sn-box"><span class="sn-plaque leaf">1. Needs first</span>`;
       if(!hs.length) h += `<p>No animals live here yet, so there are no needs to pay today. Visitors still like to see the garden.</p>`;
       else {
+        if(D.pip) h += `</div>` + sayHTML('fab', `<b>${esc(D.pip)}</b> has come to help at feeding time! ${esc(D.pip)} carries the straw while we work out the food.`) + `<div class="sn-box">`;
         h += `<p>Every day the animals need food and fresh bedding. Needs come before wants.</p><ul class="sn-lines">` +
           hs.map(x => `<li><span>${nameOf(x.k) ? esc(nameOf(x.k)) + ' (' + esc(x.a === 'duck' ? 'duck and duckling' : x.a) + ')' : esc(x.a === 'duck' ? 'The duck and duckling' : 'The ' + x.a)}</span>${B(x.need)}</li>`).join('') + `<li class="total"><span>Needs today</span>${B(D.needs)}</li></ul>`;
         if(D.friends) h += `</div>` + sayHTML('fab', `The money box had ${bry(D.paid)}, and food and bedding cost ${D.needs} today. The <b>Friends of the Sanctuary</b> paid the other ${D.friends}, so every animal has what it needs. Animals here are always looked after.`) + `<div class="sn-box">`;
@@ -567,7 +608,10 @@
         const tr = (S.tries || []).slice(-3).reverse();
         if(tr.length) h += `<ul class="sn-lines">${tr.map(t => `<li><span>Day ${t.d}: ${t.p} each, ${t.v} visitors</span>${B(t.g)}</li>`).join('')}</ul>`;
       } else h += `<p>Visitors pay <b>${bry(D.price)}</b> each at the gate to see the animals.</p>`;
-      h += `</div><button type="button" class="sn-b big gold wide" data-a="open">${svg('gate')}<span>Open the gate</span></button>`;
+      h += `</div>`;
+      if(D.fundIdea){ const f = FUNDS.find(x => x.k === D.fundIdea); h += `<div class="sn-box sn-fund"><span class="sn-plaque sky">A fundraising day</span><p><b>${esc(f.n)}.</b> ${esc(f.d)} Everything it raises goes in the savings jar.</p><button type="button" class="sn-b wide" data-fund="">Not today</button></div>`; }
+      else if(fundReady()) h += `<div class="sn-box sn-fund"><span class="sn-plaque sky">A fundraising day?</span><p>Charities hold fundraising days to raise money for a good cause. Visitors give a little extra, and it all goes in the <b>savings jar</b>. Choose one, or just open as usual.</p><div class="sn-acts">${FUNDS.map(f => `<button type="button" class="sn-b wide" data-fund="${f.k}">${svg('jar')}<span>${esc(f.n)}</span></button>`).join('')}</div></div>`;
+      h += `<button type="button" class="sn-b big gold wide" data-a="open">${svg('gate')}<span>Open the gate</span></button>`;
     }
     else if(D.step === 'walk'){
       h += `<div class="sn-box"><span class="sn-plaque leaf">2. Open the gate</span><p>Visitors are arriving…</p></div><button type="button" class="sn-b wide" data-a="skip">Skip to the money</button>`;
@@ -576,7 +620,8 @@
       h += `<div class="sn-box"><span class="sn-plaque leaf">Money in</span><ul class="sn-lines">` +
         `<li><span>Gate: ${D.visitors} visitors × ${D.price}</span>${B(D.gate)}</li>` +
         (S.extras.cafe ? `<li><span>Café drinks</span>${B(D.cafe)}</li>` : '') + (S.extras.stall ? `<li><span>Gift stall badges</span>${B(D.stall)}</li>` : '') +
-        `<li><span>Friends of the Sanctuary box</span>${B(D.box)}</li>` + (D.done.money ? `<li class="total"><span>Money in today</span>${B(D.total)}</li>` : '') + `</ul>`;
+        `<li><span>Friends of the Sanctuary box</span>${B(D.box)}</li>` + (D.done.money ? `<li class="total"><span>Money in today</span>${B(D.total)}</li>` : '') + `</ul>` +
+        (D.fund ? `<ul class="sn-lines sn-fundline"><li><span>${esc(FUNDS.find(x => x.k === D.fundIdea).n)}: raised for the savings jar</span>${B(D.fund)}</li></ul>` : '');
       if(!D.done.money) h += (S.level === 1 ? `<div class="sn-faces" aria-hidden="true">${Array.from({ length:D.visitors }, (_, i) => visFace(i)).join('')}</div>` : '') + qHTML(D.q);
       h += `</div>`;
       if(D.done.money) h += `<button type="button" class="sn-b big gold wide" data-a="tojars">${svg('jar')}<span>Next: spend, save or share</span></button>`;
@@ -603,6 +648,7 @@
     let h = `<div class="sn-box"><h2>${svg('sign')} Today’s budget card</h2><ul class="sn-lines">
       <li><span>Money in</span>${B(D.total)}</li><li><span>Money out (needs)</span>${B(out)}</li><li class="total"><span>What’s left</span>${B(left)}</li></ul>
       <p>${D.total - D.save - D.share} to spend, ${D.save} saved, ${D.share} shared.${D.friends ? ' The Friends of the Sanctuary helped with ' + bry(D.friends) + ' of the needs.' : ''}</p>
+      ${D.fund ? `<p>The fundraising day raised <b>${bry(D.fund)}</b>, and it all went in the savings jar.</p>` : ''}
       <p>${D.thank ? 'Visitors left a <b>thank-you berry</b> in Fab’s basket.' : 'Fab’s basket has had its three thank-you berries today.'}</p></div>`;
     if(D.weekCard) h += `<div class="sn-box"><h2>${svg('week')} Your week</h2><ul class="sn-lines"><li><span>Money in this week</span>${B(D.weekCard.inn)}</li><li><span>Money out this week</span>${B(D.weekCard.out)}</li><li class="total"><span>What’s left this week</span>${B(D.weekCard.inn - D.weekCard.out)}</li></ul></div>`;
     h += D.cheer ? sayHTML('elder', D.cheer) : sayHTML('fab', D.auto ? 'I did the rounds: the animals are fed, the gate was open and today’s berries are in the money box.' : 'What a lovely day. The animals are fed, safe and happy.');
@@ -665,6 +711,7 @@
     const D = DAY; if(!D || D.step !== 'gate') return;
     D.visitors = visitorsFor(D.price); D.gate = D.visitors * D.price; D.cafe = S.extras.cafe ? Math.floor(D.visitors / 2) : 0; D.stall = S.extras.stall ? Math.floor(D.visitors / 3) : 0;
     D.box = 1 + Math.floor(D.visitors / 6); D.total = D.gate + D.cafe + D.stall + D.box;
+    D.fund = D.fundIdea ? 2 + Math.ceil(D.visitors / 2) : 0;      /* kept apart from money in: it is for the savings jar, so today's sums stay the same */
     if(S.level === 3){ S.tries = (S.tries || []).concat([{ d:S.day + 1, p:D.price, v:D.visitors, g:D.gate }]).slice(-12); S.price = D.price; save(); }
     D.step = 'walk'; side(); walkIn(D.visitors, () => { if(DAY === D && D.step === 'walk') toMoney(); });
   }
@@ -711,12 +758,14 @@
   /* jars, then the end of the day */
   function putAway(){
     const D = DAY; if(!D || D.step !== 'jars') return;
-    const spend = D.total - D.save - D.share; S.box += spend; S.jar += D.save; S.shared += D.share;
+    const spend = D.total - D.save - D.share; S.box += spend; S.jar += D.save + (D.fund || 0); S.shared += D.share;
+    if(D.fund){ S.fund = S.day; S.raised = (S.raised || 0) + D.fund; }
     S.day += 1; S.visitors += D.visitors; S.last = { d:S.day, inn:D.total, out:D.needs - D.friends, v:D.visitors };
     S.week.inn += D.total; S.week.out += D.needs - D.friends; S.week.n += 1;
     if(S.week.n >= 7){ D.weekCard = { inn:S.week.inn, out:S.week.out }; S.week = { inn:0, out:0, n:0 }; S.weeks = (S.weeks || 0) + 1; }
     D.thank = thankYou();
     D.cheer = celebrate([['day1', S.day === 1, 'Your first day open! Visitors came, the animals were fed, and you looked after the money. That’s real enterprise.'],
+      ['fund1', !!D.fund, 'Your first fundraising day! People gave because they care about the animals. That’s how real charities raise money.'],
       ['share1', D.share > 0, 'Sharing is a kind thing to do. The Friends of the Sanctuary say thank you: your berries will help other animals find a home.'],
       ['week1', !!D.weekCard, 'A whole week of running the sanctuary! Look at your week card: money in, money out and what’s left.'],
       ['goal' + (S.goal || ''), !!(S.goal && S.jar >= thing(S.goal).cost), S.goal ? `You saved enough for the ${low(thing(S.goal))}! Saving takes patience, and you did it.` : '']]);
@@ -828,6 +877,7 @@
     el.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.goal = b.dataset.goal; save(); SFX.pop(); const it = thing(S.goal); closeSheet(); paintMoney();
       if(DAY && DAY.step === 'jars') side(); else side('home', `Your savings goal is the <b>${esc(low(it))}</b>: ${bry(it.cost)}. Put a little in the savings jar at the end of each day.`); });
     el.querySelectorAll('[data-name]').forEach(b => b.onclick = () => setName(b.dataset.name));
+    el.querySelectorAll('[data-fund]').forEach(b => b.onclick = () => { if(!DAY || DAY.step !== 'gate') return; DAY.fundIdea = b.dataset.fund; SFX.pop(); side(); });
     el.querySelectorAll('[data-care]').forEach(b => b.onclick = () => { if(b.classList.contains('done')) return; careDo(b.dataset.care, true); });
     el.querySelectorAll('[data-careall]').forEach(b => b.onclick = () => careDo('all', false));
   }
