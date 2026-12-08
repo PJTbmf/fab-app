@@ -4,7 +4,7 @@ FR = {'1/2':'one half','1/3':'one third','2/3':'two thirds','1/4':'one quarter',
 PL = {'2':'halves','3':'thirds','4':'quarters','5':'fifths','6':'sixths','8':'eighths','10':'tenths','100':'hundredths'}
 NS = {'2':'twos','3':'threes','4':'fours','5':'fives','6':'sixes','7':'sevens','8':'eights','9':'nines','10':'tens','11':'elevens','12':'twelves','100':'hundreds','1000':'thousands'}
 UN = {'mm':'millimetre','cm':'centimetre','km':'kilometre','kg':'kilogram','ml':'millilitre','m':'metre','g':'gram'}
-NAMES = [(r'Gaudí', 'Gowdy'), (r'(?i)trencadís', 'trenkadeess'), (r'Güell', 'Gwell'), (r'\bIX\b', 'I, X'), (r'\bVIII\b', 'V, I, I, I'), (r'\bVR\b', 'V, R'), (r'shaduf', 'shadoof'), (r'\bChaire\b', 'Kye-reh'), (r'\bSalve\b', 'Salway'), (r'\bchiton\b', 'kyton'), (r'\bNakht\b', 'Nahkt')]
+NAMES = [(r'Gaudí', 'Gowdy'), (r'(?i)trencadís', 'trenkadeess'), (r'Güell', 'Gwell'), (r'\bIX\b', 'I, X'), (r'\bVIII\b', 'V, I, I, I'), (r'\bVR\b', 'V, R'), (r'shaduf', 'shadoof'), (r'\bChaire\b', 'Kye-reh'), (r'\bSalve\b', 'Salway'), (r'\bchiton\b', 'kyton'), (r'\bNakht\b', 'Nahkt'), (r'\bLED\b', 'L E D'), (r'ar[êe]te', 'a-ret'), (r'(\d) ?°C\b', r'\1 degrees Celsius')]
 def frac(m):
     a, b = m.group(1), m.group(2)
     return FR.get(a + '/' + b) or (a + ' ' + PL[b] if b in PL else a + ' over ' + b)
@@ -23,7 +23,7 @@ def speak(t):
     t = re.sub(r'\b(\d[\d,]*) ?(mm|cm|km|kg|ml|m|g)\b', unit, t)
     t = t.replace('×', ' times ').replace('÷', ' divided by ').replace('=', ' equals ').replace('+', ' add ').replace('−', ' subtract ').replace(' – ', ', ').replace('–', ' to ')
     t = re.sub(r'(\d+)°', r'\1 degrees', t)
-    t = re.sub(r'£1\b(?!\.\d)', '1 pound', t); t = re.sub(r'£(\d+)\.(\d\d)', r'\1 pounds \2', t); t = re.sub(r'£(\d+)', r'\1 pounds', t)
+    t = re.sub(r'£1\b(?!\.\d)', '1 pound', t); t = re.sub(r'£1\.(\d\d)', r'1 pound \1', t); t = re.sub(r'£(\d+)\.(\d\d)', r'\1 pounds \2', t); t = re.sub(r'£(\d+)', r'\1 pounds', t)
     t = re.sub(r'\b(\d+)p\b', r'\1 p', t)
     t = t.replace('“', '"').replace('”', '"').replace('’', "'").replace('‘', "'").replace('…', '...')
     t = re.sub(r'[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]', '', t)

@@ -1,4 +1,4 @@
-# usage: python3 gen65.py lines.json outdir [default voice]   lines: [{k or f, t, v?, child?:[resonance, pitch], speed?}]
+# usage: python3 gen65.py lines.json outdir [default voice]   lines: [{k or f, t, say?, v?, child?:[resonance, pitch], speed?}]  (say = words to speak when they differ from the words on screen)
 import json, os, subprocess, sys, soundfile as sf, time
 sys.path.insert(0, '/home/claude/work/voice/r65'); from speakfix import speak
 from kokoro_onnx import Kokoro
@@ -10,7 +10,7 @@ for i, o in enumerate(L):
     if os.path.exists(mp3) and os.path.getsize(mp3) > 3000: continue
     v = o.get('v') or DV
     try:
-        s, sr = k.create(speak(o['t']), voice=v, speed=o.get('speed') or (0.92 if v == 'bf_emma' else 0.95), lang='en-gb')
+        s, sr = k.create(speak(o.get('say') or o['t']), voice=v, speed=o.get('speed') or (0.92 if v == 'bf_emma' else 0.95), lang='en-gb')
         tmp = OUT + '_tmp.wav'; sf.write(tmp, s, sr)
         af = 'apad=pad_dur=0.2'
         if o.get('child'):      # a child's smaller voice: resonances up, then pitch alone a little further, speed unchanged
