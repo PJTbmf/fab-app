@@ -1,0 +1,272 @@
+[
+ {
+  "k": "f_hello",
+  "t": "Hi, Captain! I'm Fab, your co-pilot. Ready when you are!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_bear_r",
+  "t": "Bear right a little.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_bear_l",
+  "t": "Bear left a little.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_turn_r",
+  "t": "Turn right.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_turn_l",
+  "t": "Turn left.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_hard_r",
+  "t": "Hard right! It's behind us.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_hard_l",
+  "t": "Hard left! It's behind us.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_on",
+  "t": "Spot on. Continue as you are.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_on2",
+  "t": "That's it! Keep going straight.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_up",
+  "t": "Climb a little.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_down",
+  "t": "Down a little.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_ring",
+  "t": "Fly through the middle of the ring!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_w_low",
+  "t": "Warning! We're getting low. Pull up gently.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_w_slow",
+  "t": "Warning! We're too slow. Nose down and add some power.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_w_steep",
+  "t": "Whoa, that's a steep turn. Level the wings a bit.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_go",
+  "t": "Full power, and keep it straight!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_lift",
+  "t": "Now ease the stick back. Up we go!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_line",
+  "t": "Line up with the runway.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_flaps",
+  "t": "Flaps down will help us slow down.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_flare",
+  "t": "Nose up a touch. Gently does it.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_brakes",
+  "t": "Brakes on!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_water",
+  "t": "Aim for the orange circle on the water.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_g1",
+  "t": "Great flying!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_g2",
+  "t": "Wow, you're a natural!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_g3",
+  "t": "Smooth as anything!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_g4",
+  "t": "I love this view!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_nearly",
+  "t": "Nearly there! Keep going.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_ring_hit",
+  "t": "Got it! On to the next one.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_landed",
+  "t": "We did it! Brilliant landing!",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ },
+ {
+  "k": "f_again",
+  "t": "Don't worry. Let's try again.",
+  "v": "bm_daniel",
+  "child": [
+   1.2,
+   1.4
+  ]
+ }
+]
