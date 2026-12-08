@@ -80,7 +80,7 @@ Four stages: 1. Set up once a term → 2. Plan once a week → 3. Teach every se
 | screen-spot |  | index.html |
 | screen-staff |  | me.js |
 | screen-stem |  | index.html |
-| screen-teach |  | teacher.js |
+| screen-teach |  | teacher.js, checks.js (Suggest and check: drafts to check, Listen) |
 | screen-time |  | timemachine.js |
 | screen-ttt |  | index.html |
 | screen-uno |  | index.html |
@@ -96,6 +96,8 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 | --- | --- |
 | `fab-air-sharp` | fabair/air.js |
 | `fab-app-ideas-bank` | teacher.js |
+| `fab-teach-checks` | checks.js (drafts ticked as checked, this computer only) |
+| `fab-teach-listen` | checks.js (voices ticked as sounding wrong) |
 | `fab-art` | artists.js, burrow.js |
 | `fab-bk-one` | booklets.js |
 | `fab-bk-text` | booklets.js |

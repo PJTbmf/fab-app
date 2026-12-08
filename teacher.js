@@ -71,7 +71,7 @@
   const T = { view:'home', cls:0, one:'', kind:'', sub:'all', st:'auto', pick:'', step:'own', text:'', part:'', label:'', day:'', note:'', links:[], msg:'',
     edit:null, en:'', ec:'', emsg:'', rm:-1, open:'', own:'', badd:false, bt:'', bsub:'', bst:'', bmsg:'', brm:-1,
     iw:'', ik:'A lesson', isub:'', ist:'', iy:'', imsg:'', irm:-1, iclear:0, tv:'active', pw:'', pc:0, plinks:[], pmsg:'', td:-1, lib:'', ladd:false, ltext:'', lmsg:[], lok:'', lrm:'' };
-  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Set one task', tasks:'What I’ve set', library:'Library', gather:'Gather the work', progress:'Work', profile:'Assessment profiles', suggest:'Suggest a resource', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
+  const TITLES = { home:'Teachers’ area', plan:'Plan a week', today:'Today’s session', assign:'Set one task', tasks:'What I’ve set', library:'Library', gather:'Gather the work', progress:'Work', profile:'Assessment profiles', suggest:'Suggest and check', print:'Print achievements', classes:'My classes', tourney:'Tournaments' };
 
   /* ---------- assign: who, what kind, which one ---------- */
   function targets(){ const C = classes(); if(T.cls === 'one') return CODE_RE.test(T.one) ? [T.one] : []; if(T.cls === 'all') return [...new Set([].concat(...C.map(c => c.codes)))]; const c = C[Number(T.cls)]; return c ? c.codes : []; }
@@ -213,7 +213,7 @@
         + tile('tcGoProgress', 'progress', 'map', '🗂️', 'Work', 'Lessons to look at: answers, writing, your assessment, a comment and a reward')
         + tile('tcGoProfile', 'profile', 'compass', '🧭', 'Assessment profiles', 'Marks by strand, and what the app notices in their writing')
         + tile('tcGoPrint', 'print', 'star', '🏅', 'Print achievements', 'Certificates for steps, checkpoints and super effort')
-        + tile('tcGoSuggest', 'suggest', 'pencil', '💡', 'Suggest a resource', 'Tell us what would help. It goes into the ideas bank'))}`;
+        + tile('tcGoSuggest', 'suggest', 'pencil', '💡', 'Suggest and check', 'The ideas bank, drafts to check, and the voices to listen to'))}`;
   }
 
   /* ---------- set tasks: what is coming up, active and past (like a to-do list for the school) ---------- */
@@ -328,6 +328,7 @@
       ${unitFillHTML(p, wk)}
       ${weekDaysHTML(p, wk)}
       ${p.days.map(day).join('')}
+      ${schoolHTML(c, p, wk)}
       <div class="st-row"><button type="button" class="btn leaf" id="tpMake">Make one link per child for the week</button>${T.plinks.length > 1 ? '<button type="button" class="btn small soft" id="tpCopyAll">Copy all links</button>' : ''}<button type="button" class="btn small soft" data-tcview="today">See today’s session</button></div>
       <p class="learn-msg" id="tpMsg" aria-live="polite">${h(T.pmsg)}</p>
       ${T.plinks.length ? `<div class="cl-links">${T.plinks.map(x => `<div><b>${h(x.c)}</b><input readonly value="${h(x.l)}" aria-label="Week link for ${h(x.c)}"><button type="button" class="btn small soft" data-tpcopy="${h(x.c)}">Copy link</button></div>`).join('')}</div>` : ''}
@@ -367,7 +368,7 @@
           ${row('Low energy; where to stop', h(d.low) || '<span class="bk-na">No note</span>')}
           ${row('Goodbye (' + mn[4] + ')', 'Goodbye Circle: one thing I can do now. Children who handed in a lesson tap <b>📤 Send to my teacher</b>')}
           ${row('After the session', '<b>Gather the work</b>: paste the children’s work codes, then comment and reward in Work')}</tbody></table>
-          <div class="st-row">${b && b.app ? `<button type="button" class="btn small leaf" data-ttlook="${h(b.id)}">Open the lesson to teach from</button>` : ''}<button type="button" class="btn small soft" data-ttplan="${x.k}">Change this plan</button><button type="button" class="btn small soft" data-tcview="gather">📥 Gather the work</button></div>`
+          <div class="st-row">${b && b.app ? `<button type="button" class="btn small leaf" data-ttlook="${h(b.id)}">Open the lesson to teach from</button>` : ''}<button type="button" class="btn small soft" data-ttplan="${x.k}">Change this plan</button><button type="button" class="btn small soft" data-tcview="gather">📥 Gather the work</button><button type="button" class="btn small ${T.tcatch === x.k ? 'leaf' : 'soft'}" data-ttcatch="${x.k}" aria-expanded="${T.tcatch === x.k}">📝 Catch-up note</button></div>${T.tcatch === x.k ? catchHTML(x, d, addDays(wk, i)) : ''}`
           : `<p class="hint">Nothing planned for ${DAYS[i]}. After a session, gather any work the children handed in.</p><div class="st-row"><button type="button" class="btn small leaf" data-ttplan="${x.k}">Plan this week</button><button type="button" class="btn small soft" data-tcview="gather">📥 Gather the work</button></div>`}${connectHTML(x.c.n, addDays(wk, i))}</div>`; };
     return `${guideHTML()}<div class="me-card" id="tcToday"><h2>${ic('sun', '☀️')} ${T.td < 0 && wd >= 1 && wd <= 5 ? 'Today' : DAYS[i]}: ${h(niceDay(addDays(wk, i)))}</h2>
       <div class="tc-chips" id="ttDays">${DAYS.map((n, k) => chip('data-ttday', k, n, k === i)).join('')}</div>
@@ -638,6 +639,47 @@
       ${whereHint}</div>`;
   }
 
+  /* ---------- round 68 (update 18): a catch-up note from the day's plan, to sit beside the session recording ---------- */
+  function bookOf(d){ return (d.main || '').indexOf('b:') === 0 ? lib().find(z => z.id === d.main.slice(2)) : null; }
+  function sesNum(d, b){ const m = /session\s*(\d+)/i.exec(d.mt || ''); if(m) return Number(m[1]); if(b && Array.isArray(b.sessions) && b.sessions.length === 1){ const n = Number(String(b.sessions[0][0]).replace(/\D/g, '')); return n || 0; } return 0; }
+  function catchText(cn, d, day){
+    const b = bookOf(d), n = sesNum(d, b), cu = b && Array.isArray(b.catchup) && n ? b.catchup[n - 1] : null, m = mainName(d), pr = pracName(d), L = [];
+    L.push('Catch-up note: ' + DAYS[new Date(day + 'T12:00:00').getDay() - 1] + ' ' + niceDay(day));
+    if(cu){ L.push('', cu[0], 'What we did: ' + cu[1], 'To catch up: ' + cu[2]); }
+    const did = [d.c1 || d.c2 ? 'We started with Today’s Hello, the energy check and a game (' + [d.c1, d.c2].filter(Boolean).join(' or ') + ').' : 'We started with Today’s Hello, the energy check and a game.'];
+    if(d.teach) did.push('On the carpet: ' + d.teach + (/[.!?]$/.test(d.teach) ? '' : '.'));
+    if(m) did.push('The main task: ' + m.replace(/^Lesson: /, '') + '. It is in your week link, under My tasks.');
+    if(pr) did.push('Practice: ' + pr + '.');
+    if(d.fin) did.push('If you finish: ' + d.fin + (/[.!?]$/.test(d.fin) ? '' : '.'));
+    L.push('', 'In the session'); did.forEach(x => L.push('• ' + x));
+    L.push('', (cu ? 'The recording is kept for 90 days.' : 'Watch the recording if you can: it is kept for 90 days.') + ' Do as much as feels right today. You can stop after any page, and your place is kept.');
+    if(d.low) L.push('A shorter way in: ' + d.low + (/[.!?]$/.test(d.low) ? '' : '.'));
+    return L.join('\n');
+  }
+  function catchHTML(x, d, day){
+    const t = catchText(x.c.n, d, day), id = 'ttCatch' + x.k;
+    return `<div class="tt-catch"><div class="bk-printme" id="${id}"><pre class="tt-note">${h(t)}</pre></div>
+      <div class="st-row"><button type="button" class="btn small leaf" data-bkcopy="${h(t)}">Copy the note</button><button type="button" class="btn small soft" data-bkprint="${id}">🖨️ Print it</button></div>
+      <p class="hint">A draft made from your plan: read it before it goes beside the recording. It names no child.</p></div>`;
+  }
+  /* ---------- round 68 (update 19): a short note for the child's own school, from the week's plan ---------- */
+  function schoolText(c, p, wk){
+    const st = usualStage(c.n), B0 = p.days.map(bookOf).filter(Boolean), f = B0.map(b => FabBooklets.folderOf ? FabBooklets.folderOf(b.id) : null).find(z => z && z.school);
+    const base = (B0.find(b => b.school) || {}).school || (f && f.school) || '', L = [];
+    L.push('Week beginning Monday ' + niceDay(wk) + ': BeMoreFab Primary Virtual School, ' + (stageName(st) || 'primary') + ' group');
+    L.push('', base || ('This week our ' + (stageName(st) || 'primary') + ' group' + (p.unit ? ' worked on ' + p.unit : ' carried on with its learning') + '.'));
+    const rows = p.days.map((d, i) => { const m = mainName(d).replace(/^Lesson: /, ''), pr = pracName(d).replace(/, each child’s own step$/, ''); return m || pr ? DAYS[i] + ': ' + [m, pr ? 'practice: ' + pr : ''].filter(Boolean).join('; ') : ''; }).filter(Boolean);
+    if(rows.length){ L.push('', 'Planned this week:'); rows.forEach(r => L.push('• ' + r)); }
+    L.push('', 'Sessions are live and online, taught by qualified primary teachers, and follow the National Curriculum for England. Each session starts with wellbeing and confidence, and children work at their own pace.');
+    return L.join('\n');
+  }
+  function schoolHTML(c, p, wk){
+    const t = schoolText(c, p, wk);
+    return `<details class="tp-unit tp-school" id="tpSchool" ${T.sopen ? 'open' : ''}><summary>A note for the child’s own school</summary>
+      <pre class="tt-note" id="tpSchoolTxt">${h(t)}</pre>
+      <div class="st-row"><button type="button" class="btn small leaf" data-bkcopy="${h(t)}">Copy the note</button></div>
+      <p class="hint">A draft made from this week’s plan. It names no child and no class: add your own cover note when you send it, and check it first.</p></details>`;
+  }
   /* ---------- suggest a resource: the ideas bank ---------- */
   const IDEA_KINDS = ['A lesson', 'A flightpath', 'A topic world', 'A game or activity', 'Something else'];
   const cell = v => { v = String(v == null ? '' : v); if(/^[=+\-@]/.test(v)) v = '\'' + v; return v; };
@@ -646,6 +688,8 @@
     const I = ideas().slice(0, 12), body = ['Ideas bank from the Fab App', ''].concat(I.map((x, i) => `${i + 1}. ${x.w}\n   ${[x.k, x.sub, x.st].filter(Boolean).join(' · ')}${x.y ? '\n   Why or when: ' + x.y : ''}`)).join('\n');
     return 'mailto:' + IDEAS_TO + '?subject=' + encodeURIComponent('Fab App ideas bank: ' + I.length + (I.length === 1 ? ' idea' : ' ideas')) + '&body=' + encodeURIComponent(body);
   }
+  /* round 68: the Suggest page also holds Drafts to check and Listen (checks.js) */
+  function suggestPage(){ const C = window.FabChecks; if(!C) return suggestHTML(); const t = C.tab(); return C.tabsHTML() + (t === 'drafts' ? C.draftsHTML() : t === 'listen' ? C.listenHTML() : suggestHTML()); }
   function suggestHTML(){
     const I = ideas(), sel = (id, cur, opts, any) => `<select id="${id}">${any ? `<option value="">${any}</option>` : ''}${opts.map(o => `<option ${cur === o ? 'selected' : ''}>${h(o)}</option>`).join('')}</select>`;
     return `<div class="me-card" id="tcSuggest"><h2>${ic('pencil', '💡')} Suggest a resource</h2>
@@ -680,10 +724,10 @@
     const ttl = document.querySelector('#screen-teach .screen-title'); if(ttl) ttl.textContent = TITLES[T.view];
     const bk = document.querySelector('#screen-teach .btn-back'); if(bk) bk.textContent = T.view === 'home' ? '← Back' : '← Teachers’ area';
     box.dataset.view = T.view;
-    box.innerHTML = T.view === 'gather' ? (window.FabSend ? FabSend.gatherHTML() : '') : T.view === 'tourney' ? (window.FabTourney ? FabTourney.html() : '') : (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestHTML() : T.view === 'classes' ? classesHTML() : homeHTML();
+    box.innerHTML = T.view === 'gather' ? (window.FabSend ? FabSend.gatherHTML() : '') : T.view === 'tourney' ? (window.FabTourney ? FabTourney.html() : '') : (T.view === 'profile' || T.view === 'progress') && !T.seeMarks ? coverHTML() : T.view === 'plan' ? planHTML() : T.view === 'today' ? todayHTML() : T.view === 'assign' ? assignHTML() : T.view === 'tasks' ? tasksHTML() : T.view === 'library' ? libraryHTML() : T.view === 'profile' ? profileHTML() : T.view === 'progress' ? progressHTML() : T.view === 'print' ? printHTML() : T.view === 'suggest' ? suggestPage() : T.view === 'classes' ? classesHTML() : homeHTML();
     wire(box);
   }
-  function go(v){ T.view = TITLES[v] ? v : 'home'; T.lmsg = []; T.lok = ''; T.lrm = ''; if(v === 'library' && T.st === 'auto') T.st = 'all'; T.rm = -1; T.irm = -1; T.iclear = 0; T.brm = -1; if(v !== 'classes'){ T.edit = null; T.emsg = ''; } render(); try{ window.scrollTo(0, 0); }catch(e){} }
+  function go(v){ if(window.FabChecks){ FabChecks.stop(); if(v !== 'suggest') FabChecks.setTab('idea'); } T.view = TITLES[v] ? v : 'home'; T.lmsg = []; T.lok = ''; T.lrm = ''; if(v === 'library' && T.st === 'auto') T.st = 'all'; T.rm = -1; T.irm = -1; T.iclear = 0; T.brm = -1; if(v !== 'classes'){ T.edit = null; T.emsg = ''; } render(); try{ window.scrollTo(0, 0); }catch(e){} }
   /* for tests and for links from other pages: FabTeach.choose('p:christmas-flightpath'), 'a:explore:victorian', 'a:studio', 'b:0', 'c', 'k' */
   function choose(v){
     v = String(v || ''); let k = v.slice(0, 1), id = v.slice(2);
@@ -693,6 +737,7 @@
   function wire(box){
     if(T.view === 'tourney' && window.FabTourney){ FabTourney.wire(box, render); }
     if(T.view === 'gather' && window.FabSend){ FabSend.gatherWire(box, render); }
+    if(T.view === 'suggest' && window.FabChecks){ FabChecks.wire(box, render); }
     const $ = s => box.querySelector(s), on = (s, ev, f) => { const el = $(s); if(el) el.addEventListener(ev, f); };
     const all = (s, f) => box.querySelectorAll(s).forEach(el => el.addEventListener('click', () => f(el)));
     /* Work: comment, assess and reward go through FabStore */
@@ -775,6 +820,9 @@
     all('[data-tpcopy]', b => { const x = T.plinks.find(l => l.c === b.dataset.tpcopy); if(!x) return; try{ navigator.clipboard.writeText(x.l); b.textContent = 'Copied ✓'; }catch(err){ const i = b.parentNode.querySelector('input'); if(i) i.select(); b.textContent = 'Press Ctrl+C'; } });
     all('[data-ttday]', b => { T.td = Number(b.dataset.ttday); snd('tick'); redraw(); });
     all('[data-ttplan]', b => { T.pc = Number(b.dataset.ttplan); T.pw = ''; T.plinks = []; T.pmsg = ''; go('plan'); });
+    all('[data-ttcatch]', b => { const k = Number(b.dataset.ttcatch); T.tcatch = T.tcatch === k ? -1 : k; snd('tick'); redraw(); });
+    on('#tpSchool', 'toggle', e => { T.sopen = e.target.open; });
+    if(window.FabBooklets && FabBooklets.notesWire) FabBooklets.notesWire(box);
     all('[data-ttlook]', b => FabBooklets.open(b.dataset.ttlook, 1, { teach:true, back:'screen-teach' }));
     /* set tasks, the library and profiles */
     all('[data-tctv]', b => { T.tv = b.dataset.tctv; snd('tick'); redraw(); });
@@ -890,6 +938,7 @@
 .tt-table th{text-align:left;white-space:nowrap;vertical-align:top;width:13em}.tt-table td{text-align:left}
 .tc-pages{margin:6px 0;padding-left:1.4em;columns:2}.tc-how{padding-left:1.3em;display:grid;gap:4px}.tc-file{cursor:pointer}.tc-paste{display:grid;gap:4px;margin:8px 0}.tc-paste textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid #2B1A12;border-radius:12px;padding:8px 10px;background:#fff;box-sizing:border-box}
 .tc-fold{background:#FFF1CF}.tc-tag.fold{background:#F0B913;color:#2B1A12}.tc-foldhead{background:#FFFDF7;border:2.5px solid #E3C9A0;border-radius:16px;padding:10px 14px;margin:10px 0}.tc-foldhead h3{margin:6px 0}.tp-half td{font-size:.95rem}
+.tt-note{white-space:pre-wrap;font:inherit;background:#FFFDF8;border:2px dashed #E3C9A0;border-radius:12px;padding:10px 12px;margin:8px 0}.tt-catch{margin-top:8px}
 .tp-unit{background:#FFF6E6;border:2px dashed #E3C9A0;border-radius:14px;padding:8px 12px;margin:10px 0}.tp-unit summary{font-weight:700;cursor:pointer}
 .tt-connect{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.tc-guide ol{margin:6px 0}.tc-move{margin:10px 0}.tc-move summary{font-weight:700;cursor:pointer}.tc-movecode{width:100%;box-sizing:border-box;font:12px/1.3 ui-monospace,Menlo,monospace;height:64px}
 .tc-errs{background:#FFF1EC;border:2px solid #D8402B;border-radius:12px;padding:8px 12px 8px 28px;margin:8px 0}.tc-ptable td{vertical-align:middle}
