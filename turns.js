@@ -58,7 +58,7 @@
     if(!el){ el = document.createElement('div'); el.className = 'ft-gate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'polite');
       const host = board.parentNode; if(getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(el); }
     const nm = who.replace(/^\S+\s/, '');
-    el.innerHTML = `<div class="ft-card"><p class="ft-who">${esc(who)}’s go next</p>
+    el.innerHTML = `<div class="ft-card"><p class="ft-who">${esc(/s$/i.test(nm) ? who + '’' : who + '’s')} go next</p>
       <button type="button" class="btn big ft-ready">✋ ${esc(nm)}, I’m ready</button>
       <p class="ft-why">The board waits, so nobody takes someone else’s go by mistake.</p></div>`;
     const r = board.getBoundingClientRect(), h = board.parentNode.getBoundingClientRect();

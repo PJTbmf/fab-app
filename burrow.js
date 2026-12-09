@@ -38,6 +38,7 @@
     { id:'explore:greece', n:'Explorer Worlds: Ancient Greece', ic:'compass', e:'🧭' },
     { id:'explore:rome', n:'Explorer Worlds: the Romans', ic:'compass', e:'🧭' },
     { id:'explore:space', n:'Explorer Worlds: the Space Station', ic:'rocket', e:'🚀' },
+    { id:'explore:stone', n:'Explorer Worlds: Stone Age to Iron Age', ic:'compass', e:'🧭' },
     { id:'code:bush', n:'Fox Blocks: To the bramble bush', ic:'code', e:'🧩' },
     { id:'code:dance', n:'Fox Blocks: Fab’s dance', ic:'code', e:'🧩' },
     { id:'code:tap', n:'Fox Blocks: Tap and play', ic:'code', e:'🧩' },

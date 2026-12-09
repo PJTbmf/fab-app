@@ -19,6 +19,7 @@
     phoebe:['Phoebe, aged ten', 'A girl’s voice, made from “bf_alice”', 'Explorer Worlds: Ancient Greece'],
     ada:['Ada, aged nine', 'A girl’s voice, made from “bf_lily”', 'Explorer Worlds: the Victorians'],
     space:['Zara, on the space station', 'British woman’s voice (“bf_isabella”)', 'Explorer Worlds: Space'],
+    wren:['Wren, aged nine', 'A girl’s voice, made from “bf_alice” (new on 9 Dec: please listen)', 'Explorer Worlds: Stone Age to Iron Age'],
     fab:['Fab, the co-pilot in Fab Air', 'A boy’s voice, made from “bm_daniel” (new on 8 Dec: please listen)', 'Fab Air: tips, warnings and well dones while flying']
   };
   /* [key, who, words on screen, where it is used, file] */
@@ -30,6 +31,7 @@
     ['v-phoebe', 'phoebe', 'Chaire! That means hello. I’m Phoebe and I’m ten.', 'Her first line in Ancient Greece', 'explore/voice/greece-ans-hello.mp3'],
     ['v-ada', 'ada', 'Good morning! I’m Ada and I’m nine.', 'Her first line in the Victorians', 'explore/voice/victorian-ans-hello.mp3'],
     ['v-space', 'space', 'Hello from space! I’m Zara.', 'The first line in Space', 'explore/voice/space-ans-hello.mp3'],
+    ['v-wren', 'wren', 'Hello! Come in out of the wind. I’m Wren and I’m nine.', 'Her first line in Stone Age to Iron Age (new in round 71)', 'explore/voice/stone-ans-hello.mp3'],
     ['v-fab', 'fab', 'Hi, Captain! I’m Fab, your co-pilot. Ready when you are!', 'His hello on the Fab Air hangar screen', 'fabair/snd/f_hello.mp3'],
     ['v-fab2', 'fab', 'Hard left! It’s behind us.', 'A tip while flying', 'fabair/snd/f_hard_l.mp3']
   ];
@@ -47,6 +49,8 @@
     ['n-shaduf', 'nakht', 'A shaduf lifts water from the River Nile.', 'Explorer Worlds: Egypt'],
     ['n-giza', 'bell', 'The pyramids of Khufu, Khafre and Menkaure stand at Giza.', 'Explorer Worlds: Egypt'],
     ['n-hiero', 'nakht', 'I write hieroglyphs on papyrus with a reed pen.', 'Explorer Worlds: Egypt'],
+    ['n-skara', 'bell', 'Skara Brae, Creswell Crags, Stonehenge and Maiden Castle.', 'Explorer Worlds: Stone Age to Iron Age'],
+    ['n-quern', 'wren', 'I grind grain on the quern stone, and my mother weaves on the loom.', 'Explorer Worlds: Stone Age to Iron Age'],
     ['n-scafell', 'bell', 'Scafell Pike is the highest mountain in England.', 'Fab Air and geography lessons'],
     ['n-wastwater', 'bell', 'Wastwater is the deepest lake in England.', 'Fab Air and geography lessons'],
     ['n-arete', 'bell', 'Striding Edge is a narrow arête on Helvellyn.', 'Fab Air and geography lessons'],

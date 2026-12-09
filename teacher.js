@@ -44,7 +44,7 @@
     return STAGES.filter(s => s.y.some(y => ys.has(y))).map(s => s.k);
   }
   /* Explorer Worlds: where each usually sits in the National Curriculum (a draft for a teacher to check) */
-  const TOPICS = { victorian:{ sub:'Topic', st:['ks1', 'lks2', 'uks2'] }, egypt:{ sub:'Topic', st:['lks2', 'uks2'] }, greece:{ sub:'Topic', st:['lks2', 'uks2'] }, rome:{ sub:'Topic', st:['lks2', 'uks2'] }, space:{ sub:'Science', st:['lks2', 'uks2'] } };
+  const TOPICS = { victorian:{ sub:'Topic', st:['ks1', 'lks2', 'uks2'] }, egypt:{ sub:'Topic', st:['lks2', 'uks2'] }, greece:{ sub:'Topic', st:['lks2', 'uks2'] }, rome:{ sub:'Topic', st:['lks2', 'uks2'] }, space:{ sub:'Science', st:['lks2', 'uks2'] }, stone:{ sub:'Topic', st:['lks2'] } };
   /* a booklet's title often says where it sits ("Place value: Year 1"): used only when the teacher leaves the boxes empty */
   const stageIn = t => { const m = /\b(?:year|y)\s*([1-6])\b/i.exec(t); return m ? STAGES[Math.ceil(Number(m[1]) / 2)].k : /\b(reception|eyfs)\b/i.test(t) ? 'eyfs' : ''; };
   const subjectIn = t => /phonics/i.test(t) ? 'Phonics' : /\b(maths?|number|place value|fractions?|times tables?|addition|subtraction|multiplication|division|shape|measure)/i.test(t) ? 'Maths' : /\b(english|reading|writing|grammar|spelling|punctuation)/i.test(t) ? 'English' : /\bscience\b/i.test(t) ? 'Science' : /\b(history|geography|topic)\b/i.test(t) ? 'Topic' : '';
@@ -257,7 +257,7 @@
   const piecesOf = w => { try{ if(window.FabMake) return FabMake.pieces(w); }catch(e){} return []; };
   function mainName(d){
     const m = d.main || '', mt = words(d.mt, 60);
-    if(m.indexOf('b:') === 0){ const b = libAll().find(x => x.id === m.slice(2)); return b ? 'Lesson: ' + (b.short || b.t) + (mt ? ' (' + mt + ')' : '') + (b.app ? '' : ', on the board') : ''; }
+    if(m.indexOf('b:') === 0){ const b = libAll().find(x => x.id === m.slice(2)); const bn = b ? (b.short || b.t) : '', same = mt && (bn.toLowerCase().indexOf(mt.replace(/^Session \d+:\s*/i, '').toLowerCase()) >= 0); return b ? 'Lesson: ' + bn + (mt && !same ? ' (' + mt + ')' : '') + (b.app ? '' : ', on the board') : ''; }
     if(m.indexOf('t:') === 0){ const [w, ...pc] = m.slice(2).split(':'), a = topicsList().find(x => x.id === 'explore:' + w), pn = pc.length ? (piecesOf(w).find(x => x[0] === pc.join(':')) || [])[1] : ''; return a ? a.n + (pn ? ': ' + pn : '') + (mt ? ': ' + mt : '') : ''; }
     if(m.indexOf('a:') === 0){ const a = actsList().find(x => x.id === m.slice(2)); return a ? a.n + (mt ? ': ' + mt : '') : ''; }
     return m === 'c' ? mt : '';
@@ -276,6 +276,9 @@
   }
   /* fill a week from a unit's sessions: the next sessions go on the days chosen (about two English sessions a week) */
   const unitList = () => { try{ return Object.keys(FabBooklets.units).map(k => ({ k, n:FabBooklets.units[k], s:FabBooklets.sessionsOf(k) })).filter(u => u.s.length); }catch(e){ return []; } };
+  /* every unit session can be chosen as a day's main task, so a filled day never shows “Nothing set” (fresh-eyes review, 9 Dec) */
+  function unitOpts(d, opt){ const seen = new Set(lib().filter(b => !b.folder).map(b => 'b:' + b.id)); folderList().forEach(f => f.books.forEach(b => seen.add('b:' + b.id)));
+    return unitList().map(u => { const xs = u.s.filter(x => !seen.has('b:' + x.id)); xs.forEach(x => seen.add('b:' + x.id)); return xs.length ? `<optgroup label="📚 ${h(u.n)}">${xs.map(x => opt('b:' + x.id, x.label, d.main)).join('')}</optgroup>` : ''; }).join(''); }
   function nextSession(cn, u){ const P = plans(); let max = 0; Object.keys(P).filter(k => k.indexOf(cn + '|') === 0).forEach(k => (P[k].days || []).forEach(d => { const m = /^Session (\d+)/.exec(d && d.mt || ''); if(m && d.main && u.s.some(x => 'b:' + x.id === d.main)) max = Math.max(max, Number(m[1])); })); return Math.min(u.s.length, max + 1); }
   /* the unit across the next six weeks, so a teacher can see where the half term is going */
   function halfHTML(cn, u, wk){ const P = plans(), rows = [];
@@ -284,8 +287,10 @@
   function fillWeeks(c, u, weeks){
     let n = T.un || nextSession(c.n, u), put = 0; const D = unitDays().slice().sort(), wk0 = week();
     for(let w = 0; w < weeks; w++){ const wk = addDays(wk0, 7 * w), p = planOf(c.n, wk); let any = false;
-      (w === 0 ? D : (T.ud || [0, 3]).slice().sort()).forEach(k => { const x = u.s.find(z => z.n === n);      /* later weeks keep the usual days, Monday included */ if(!x) return; p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; any = true; });
-      if(any){ if(!p.unit) p.unit = u.n.slice(0, 30); savePlan(c.n, wk, p); } }
+      (w === 0 ? D : (T.ud || [0, 3]).slice().sort()).forEach(k => { const x = u.s.find(z => z.n === n);      /* later weeks keep the usual days, Monday included */ if(!x) return;
+        /* a day that already has a different main task is kept, never overwritten (fresh-eyes review, 9 Dec) */ const cur = p.days[k].main; if(cur && !u.s.some(z => 'b:' + z.id === cur)){ T.uskip = (T.uskip || 0) + 1; return; }
+        p.days[k].main = 'b:' + x.id; p.days[k].mt = x.label; n++; put++; any = true; });
+      if(any){ p.unit = u.n.slice(0, 30); savePlan(c.n, wk, p); } }
     return put; }
   function unitFillHTML(p, wk){
     const U = unitList(); if(!U.length) return '';
@@ -315,7 +320,7 @@
       <label><span>Connect (${slot[1][0]} min): choose from</span><input type="text" list="tpGames" data-tp="c1" data-day="${i}" maxlength="30" value="${h(d.c1)}" placeholder="Fab Fox Pairs"></label>
       <label><span>or</span><input type="text" list="tpGames" data-tp="c2" data-day="${i}" maxlength="30" value="${h(d.c2)}" placeholder="Charades"></label>
       <label class="wide"><span>I do, we do, on the carpet (your own note)</span><input type="text" data-tp="teach" data-day="${i}" maxlength="160" value="${h(d.teach)}" placeholder="Read the extract twice; word bank; answer the first question together"></label>
-      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Lessons">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (x => /\s/.test(x) ? x : (b.short || b.t))((b.short || b.t).replace(f.n + ': ', '')), d.main)).join('')}</optgroup>`).join('')}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
+      <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Lessons">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (x => /\s/.test(x) ? x : (b.short || b.t))((b.short || b.t).replace(f.n + ': ', '')), d.main)).join('')}</optgroup>`).join('')}${unitOpts(d, opt)}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
       <label><span>Which part, or the challenge</span><input type="text" data-tp="mt" data-day="${i}" id="tpMt${i}" maxlength="60" value="${h(d.mt)}" placeholder="Pages 1 to 5" list="tpSes${i}"></label><datalist id="tpSes${i}">${(((d.main || '').indexOf('b:') === 0 && (libAll().find(z => z.id === d.main.slice(2)) || {}).sessions) || []).map(x => `<option value="${h(x[0])}">`).join('')}</datalist>
       <label><span>Practise (${slot[1][3]} min): a flightpath</span><select data-tp="prac" data-day="${i}" id="tpPrac${i}">${opt('', 'None', d.prac)}${packs.map(k => opt(k.id, k.title + (k.years ? ' (' + k.years + ')' : ''), d.prac)).join('')}</select></label>
       <label><span>If you finish</span><input type="text" data-tp="fin" data-day="${i}" id="tpFin${i}" maxlength="60" value="${h(d.fin)}" placeholder="Draw the foggy street and label three things"></label>
@@ -647,7 +652,7 @@
     const b = bookOf(d), n = sesNum(d, b), cu = b && Array.isArray(b.catchup) && n ? b.catchup[n - 1] : null, m = mainName(d), pr = pracName(d), L = [];
     L.push('Catch-up note: ' + DAYS[new Date(day + 'T12:00:00').getDay() - 1] + ' ' + niceDay(day));
     if(cu){ L.push('', cu[0], 'What we did: ' + cu[1], 'To catch up: ' + cu[2]); }
-    const did = [d.c1 || d.c2 ? 'We started with Today’s Hello, the energy check and a game (' + [d.c1, d.c2].filter(Boolean).join(' or ') + ').' : 'We started with Today’s Hello, the energy check and a game.'];
+    const did = [d.c1 || d.c2 ? 'The plan was to start with Today’s Hello, the energy check and a game (' + [d.c1, d.c2].filter(Boolean).join(' or ') + ').' : 'The plan was to start with Today’s Hello, the energy check and a game.'];
     if(d.teach) did.push('On the carpet: ' + d.teach + (/[.!?]$/.test(d.teach) ? '' : '.'));
     if(m) did.push('The main task: ' + m.replace(/^Lesson: /, '') + '. It is in your week link, under My tasks.');
     if(pr) did.push('Practice: ' + pr + '.');
@@ -668,7 +673,7 @@
     const st = usualStage(c.n), B0 = p.days.map(bookOf).filter(Boolean), f = B0.map(b => FabBooklets.folderOf ? FabBooklets.folderOf(b.id) : null).find(z => z && z.school);
     const base = (B0.find(b => b.school) || {}).school || (f && f.school) || '', L = [];
     L.push('Week beginning Monday ' + niceDay(wk) + ': BeMoreFab Primary Virtual School, ' + (stageName(st) || 'primary') + ' group');
-    L.push('', base || ('This week our ' + (stageName(st) || 'primary') + ' group' + (p.unit ? ' worked on ' + p.unit : ' carried on with its learning') + '.'));
+    L.push('', base || ('This week our ' + (stageName(st) || 'primary') + ' group' + (p.unit ? ' is working on ' + p.unit : ' is carrying on with its learning') + '.'));
     const rows = p.days.map((d, i) => { const m = mainName(d).replace(/^Lesson: /, ''), pr = pracName(d).replace(/, each child’s own step$/, ''); return m || pr ? DAYS[i] + ': ' + [m, pr ? 'practice: ' + pr : ''].filter(Boolean).join('; ') : ''; }).filter(Boolean);
     if(rows.length){ L.push('', 'Planned this week:'); rows.forEach(r => L.push('• ' + r)); }
     L.push('', 'Sessions are live and online, taught by qualified primary teachers, and follow the National Curriculum for England. Each session starts with wellbeing and confidence, and children work at their own pace.');
@@ -765,12 +770,13 @@
     all('[data-bkpraise]', b => { const [cd, bk] = b.dataset.bkpraise.split('|'); T.cls = 'one'; T.one = cd; choose('k'); T.text = ('working so hard on ' + bk).slice(0, 60); render(); try{ window.scrollTo(0, 0); }catch(e){} });
     all('[data-ttc]', b => { const L = connectLog(), k = b.dataset.ttc; L[k] = L[k] ? 0 : 1; if(!L[k]) delete L[k]; try{ localStorage.setItem('fab-teach-connect', JSON.stringify(L)); }catch(e){} snd('tick'); render(); });
     on('#tpUfill6', 'click', () => { const C = classes(), c = C[T.pc]; if(!c) return; const U = unitList(), u = U.find(x => x.k === T.uk) || U[0]; if(!u) return;
-      const put = fillWeeks(c, u, 6); T.un = 0; T.uopen = true; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the next six weeks. Make each week’s links at the start of that week.` : 'That was the last session of the unit.'; snd('tick'); render(); });
+      T.uskip = 0; const put = fillWeeks(c, u, 6); T.un = 0; T.uopen = true; T.links = []; T.plinks = []; T.pmsg = (put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the next six weeks. Make each week’s links at the start of that week.` : T.uskip ? 'Nothing was changed.' : 'That was the last session of the unit.') + skipNote(); snd('tick'); render(); });
     on('#tpUk', 'change', e => { T.uk = e.target.value; T.un = 0; T.uopen = true; render(); });
     on('#tpUn', 'change', e => { T.un = Number(e.target.value) || 1; T.uopen = true; });
     all('[data-tpud]', b => { const k = Number(b.dataset.tpud), D = unitDays().slice(), at = D.indexOf(k); if(at >= 0) D.splice(at, 1); else D.push(k); T.ud = D.sort(); T.uopen = true; render(); });
+    const skipNote = () => T.uskip ? ` ${T.uskip === 1 ? 'One day' : T.uskip + ' days'} already had a different main task, so ${T.uskip === 1 ? 'it was' : 'they were'} left as ${T.uskip === 1 ? 'it was' : 'they were'}. Change the day yourself if you want the unit there.` : '';
     on('#tpUfill', 'click', () => { const C = classes(), c = C[T.pc]; if(!c) return; const wk = week(), p = planOf(c.n, wk), U = unitList(), u = U.find(x => x.k === T.uk) || U[0]; if(!u) return;
-      const put = fillWeeks(c, u, 1); T.un = 0; T.uopen = false; T.links = []; T.plinks = []; T.pmsg = put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the week. Make the links again for the children.` : 'That was the last session of the unit.'; snd('tick'); render(); });
+      T.uskip = 0; const put = fillWeeks(c, u, 1); T.un = 0; T.uopen = false; T.links = []; T.plinks = []; T.pmsg = (put ? `Put ${put === 1 ? '1 session' : put + ' sessions'} into the week. Make the links again for the children.` : T.uskip ? 'Nothing was changed.' : 'That was the last session of the unit.') + skipNote(); snd('tick'); render(); });
     on('#tcGuideHide', 'click', () => { try{ localStorage.setItem('fab-teach-guide', 'hide'); }catch(e){} render(); });
     on('#tcGuideShow', 'click', () => { try{ localStorage.removeItem('fab-teach-guide'); }catch(e){} render(); });
     on('#tcMoveMake', 'click', () => { T.move = moveCode(); T.mmsg = ''; render(); });
@@ -807,7 +813,9 @@
     all('[data-tpcls]', b => { T.pc = Number(b.dataset.tpcls); T.plinks = []; T.pmsg = ''; snd('tick'); redraw(); });
     all('[data-tpwk]', b => { T.pw = addDays(week(), Number(b.dataset.tpwk)); T.plinks = []; T.pmsg = ''; snd('tick'); redraw(); });
     const planBox = $('#tcPlan'); if(planBox){ const keep = e => { const el = e.target, f = el && el.dataset ? el.dataset.tp : ''; if(!f) return; const c = classes()[T.pc]; if(!c) return; const p = planOf(c.n, week());
-      if(f === 'unit') p.unit = words(el.value, 30); else { const d = p.days[Number(el.dataset.day)]; if(d) d[f] = f === 'main' || f === 'prac' ? el.value : String(el.value || '').replace(/[<>]/g, '').slice(0, 160); }
+      if(f === 'unit') p.unit = words(el.value, 30); else { const d = p.days[Number(el.dataset.day)]; if(d){ d[f] = f === 'main' || f === 'prac' ? el.value : String(el.value || '').replace(/[<>]/g, '').slice(0, 160);
+        /* a new main task clears the old “Which part”, so a child never sees one task with another task’s part (fresh-eyes review, 9 Dec) */
+        if(f === 'main' && e.type === 'change'){ d.mt = ''; const mi = $('#tpMt' + el.dataset.day); if(mi) mi.value = ''; } } }
       savePlan(c.n, week(), p); T.plinks = []; }; planBox.addEventListener('input', keep); planBox.addEventListener('change', keep); }
     on('#tpMake', 'click', () => { const c = classes()[T.pc], p = c ? planOf(c.n, week()) : null, E = p ? planEntries(p, week()) : { out:[], mine:[] };
       if(!c || !c.codes.length){ T.pmsg = 'This class has no Fab codes yet (My classes).'; T.plinks = []; snd('gentle'); redraw(); return; }
