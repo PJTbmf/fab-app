@@ -286,11 +286,18 @@ FV.types.dia = {
 };
 
 /* ---------- Public helpers ---------- */
+/* round 70 (update 23, a lighter first load): the world and UK maps (450 KB) are fetched when first needed, not with the landing page.
+   A map asked for before they arrive shows "Getting the map…" for a moment and is drawn in place once they are here. */
+const MAPWAIT = [];
+const needsMaps = spec => spec && (spec.t === 'map' || spec.t === 'uk') && typeof FAB_MAPS === 'undefined';
+window.fabLoadMaps = (() => { let wait = null; return () => { if(typeof FAB_MAPS !== 'undefined') return Promise.resolve(); return wait || (wait = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'maps.js'; sc.onload = () => res(); sc.onerror = () => { wait = null; rej(); }; document.head.appendChild(sc); }).then(() => {
+  MAPWAIT.splice(0).forEach(w => { const el = document.getElementById(w.id); if(el) el.outerHTML = FV.html(w.spec, w.ctx); }); })); }; })();
 FV.html = function(spec, ctx){
   if(!spec || !FV.types[spec.t]) return '';
+  if(needsMaps(spec)){ const id = 'fvMapWait' + MAPWAIT.length + '-' + Date.now().toString(36); MAPWAIT.push({ id, spec, ctx }); window.fabLoadMaps().catch(() => {}); return `<div class="fv-mapwait" id="${id}" role="status">Getting the map…</div>`; }
   try { return FV.types[spec.t].html(spec, ctx || {}); } catch(e){ if(window.console) console.warn('FabVis', e); return ''; }
 };
-FV.index = function(spec){ const T = spec && FV.types[spec.t]; return T ? T.index(spec) : []; };
+FV.index = function(spec){ const T = spec && FV.types[spec.t]; if(needsMaps(spec)){ window.fabLoadMaps().catch(() => {}); return []; } return T ? T.index(spec) : []; };
 /* Items (with ask/ans/vq/va) that light up nothing at all, so a teacher or the tests can see which pictures need a hand-written link. */
 FV.unlit = function(spec, items){
   const ix = FV.index(spec); const out = [];

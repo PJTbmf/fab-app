@@ -132,7 +132,7 @@
     const b = q1('#whoBtn'); if(!b) return;
     const c = fabLearnerCode();
     b.innerHTML = c ? `<span class="dot" style="background:${h(colourOf(c))}"></span>${animalOf(c)} ${h(c)} · My Burrow` : '👋 Sign in with your Fab code';
-    b.setAttribute('aria-label', c ? 'My Burrow for ' + c : 'Sign in with your Fab code');
+    b.removeAttribute('aria-label');      /* round 70: the button's own words are its name (WCAG 2.5.3) */
   }
 
   /* ---- signing in ---- */
@@ -425,7 +425,7 @@
       p.dataset.say = '1';
       p.appendChild(sayBtn('Read this to me', () => {
         const box = p.closest('.pw-main') || p.parentNode;
-        const ch = [...new Set([...box.querySelectorAll('.pw-choices button, button.pw-choice')].map(x => x.textContent.trim()).filter(Boolean))];
+        const ch = [...new Set([...box.querySelectorAll('.pw-choices button, button.pw-choice')].map(x => x.dataset.word || x.textContent.trim()).filter(Boolean))];      /* a picture choice is read as its word (round 70) */
         const qt = p.textContent.replace('🔊', '').trim();
         if(bellClip(qt)){ const rest = ch.length ? 'Is it: ' + ch.join(', or ') + '?' : '';
           /* Miss Bell's recording of the question, then the choices: in her recording too when every choice has one (round 66), otherwise in the device voice */

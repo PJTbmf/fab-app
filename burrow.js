@@ -447,7 +447,7 @@
     const mine = homeOn() && typeof fabLearnerCode === 'function' && !!fabLearnerCode() && !!document.getElementById('screen-me');
     if(p) p.innerHTML = mine ? 'Opens your Burrow: your tasks for today, your work and your learning' : p.dataset.was;
     if(b) b.innerHTML = mine ? 'Your Burrow' : b.dataset.was;
-    t.setAttribute('aria-label', mine ? 'Learning Hub: opens your Burrow' : 'Learning Hub'); t.classList.toggle('bw-mine', mine);
+    t.removeAttribute('aria-label');      /* round 70: the tile's own words are its name (WCAG 2.5.3) */ t.classList.toggle('bw-mine', mine);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { hookHome(); setTimeout(learnTile, 60); }); else { hookHome(); setTimeout(learnTile, 60); }
 

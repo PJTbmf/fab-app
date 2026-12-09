@@ -15,7 +15,9 @@
   /* which game a screen is, for its own switch */
   const GID = { 'screen-c4':'c4', 'screen-ttt':'ttt', 'screen-checkers':'checkers', 'screen-pairs':'pairs', 'screen-shuffleboard':'shuffleboard', 'screen-battleships2':'battleships2' };
   const key = id => 'fab-turnpause-' + (GID[id] || id);
-  const pauseOn = id => { try{ return localStorage.getItem(key(id)) === 'on'; }catch(e){ return false; } };
+  /* Patrick, 9 Dec: Connect 4 and Noughts and Crosses start with the wait on; every other game starts with it off */
+  const START_ON = { c4:1, ttt:1 };
+  const pauseOn = id => { try{ const v = localStorage.getItem(key(id)); return v ? v === 'on' : !!START_ON[GID[id] || id]; }catch(e){ return !!START_ON[GID[id] || id]; } };
   const setPause = (id, on) => { try{ localStorage.setItem(key(id), on ? 'on' : 'off'); }catch(e){} paintToggles(); };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const snd = k => { try{ Sound[k](); }catch(e){} };

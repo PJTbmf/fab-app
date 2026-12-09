@@ -90,6 +90,7 @@
     return L.filter(x => (T.kind === 'b' && !x.sub ? true : okS(x)) && okT(x));
   }
   const lib = () => { try{ return window.FabBooklets ? FabBooklets.all() : []; }catch(e){ return []; } };
+  const libAll = () => { try{ return window.FabBooklets ? FabBooklets.every() : []; }catch(e){ return []; } };      /* round 70: also the session lessons of the draft units, hidden from the Library list */
   const bookItem = b => ({ id:'L:' + b.id, t:b.t, i:'books', e:'📚', s:[[].concat(b.sub).join(' and '), b.st.map(stageName).join(', ')].join(' · '), tag:b.mine ? 'Made by a teacher' : b.app ? 'In the app' : 'On the board', sub:b.sub, st:b.st, lib:b });
   /* ---------- folders (Patrick, 29 Nov: "A Christmas Carol would be in one folder, not spread across the main English folder") ---------- */
   /* inside a folder, a booklet's title drops the folder's name: "A Christmas Carol: Meet Scrooge" → "Meet Scrooge" */
@@ -256,7 +257,7 @@
   const piecesOf = w => { try{ if(window.FabMake) return FabMake.pieces(w); }catch(e){} return []; };
   function mainName(d){
     const m = d.main || '', mt = words(d.mt, 60);
-    if(m.indexOf('b:') === 0){ const b = lib().find(x => x.id === m.slice(2)); return b ? 'Lesson: ' + (b.short || b.t) + (mt ? ' (' + mt + ')' : '') + (b.app ? '' : ', on the board') : ''; }
+    if(m.indexOf('b:') === 0){ const b = libAll().find(x => x.id === m.slice(2)); return b ? 'Lesson: ' + (b.short || b.t) + (mt ? ' (' + mt + ')' : '') + (b.app ? '' : ', on the board') : ''; }
     if(m.indexOf('t:') === 0){ const [w, ...pc] = m.slice(2).split(':'), a = topicsList().find(x => x.id === 'explore:' + w), pn = pc.length ? (piecesOf(w).find(x => x[0] === pc.join(':')) || [])[1] : ''; return a ? a.n + (pn ? ': ' + pn : '') + (mt ? ': ' + mt : '') : ''; }
     if(m.indexOf('a:') === 0){ const a = actsList().find(x => x.id === m.slice(2)); return a ? a.n + (mt ? ': ' + mt : '') : ''; }
     return m === 'c' ? mt : '';
@@ -265,7 +266,7 @@
   function planEntries(p, wk){
     const out = [], mineIds = new Set();
     p.days.forEach((d, i) => { const day = addDays(wk, i), m = d.main || '', mt = words(d.mt, 60);
-      if(m.indexOf('b:') === 0){ const b = lib().find(x => x.id === m.slice(2)), ses = b && b.app && Array.isArray(b.sessions) ? b.sessions.find(x => mt.toLowerCase().indexOf(String(x[0]).toLowerCase()) === 0) : null; if(b){ out.push({ a:'bk:' + b.id + (ses ? ':' + ses[1] : ''), t:b.app ? '' : mt, n:b.app && !/^Session \d+$/i.test(mt) ? mt : '', th:p.unit, d:day, r:'m' });   /* round 58: a bare "Session 3" label isn't shown to the child as a message: the lesson's own title says it */ if(b.mine) mineIds.add(b.id); } }
+      if(m.indexOf('b:') === 0){ const b = libAll().find(x => x.id === m.slice(2)), ses = b && b.app && Array.isArray(b.sessions) ? b.sessions.find(x => mt.toLowerCase().indexOf(String(x[0]).toLowerCase()) === 0) : null; if(b){ out.push({ a:'bk:' + b.id + (ses ? ':' + ses[1] : ''), t:b.app ? '' : mt, n:b.app && !/^Session \d+$/i.test(mt) ? mt : '', th:p.unit, d:day, r:'m' });   /* round 58: a bare "Session 3" label isn't shown to the child as a message: the lesson's own title says it */ if(b.mine) mineIds.add(b.id); } }
       else if(m.indexOf('t:') === 0){ const [w, ...pc] = m.slice(2).split(':'); out.push({ a:pc.length ? 'mk:' + w + ':' + pc.join(':') : 'explore:' + w, t:mt, n:'', th:p.unit, d:day, r:'m' }); }
       else if(m.indexOf('a:') === 0) out.push({ a:m.slice(2), t:mt, n:'', th:p.unit, d:day, r:'m' });
       else if(m === 'c' && mt) out.push({ a:'', t:mt, n:'', th:p.unit, d:day, r:'m' });
@@ -315,7 +316,7 @@
       <label><span>or</span><input type="text" list="tpGames" data-tp="c2" data-day="${i}" maxlength="30" value="${h(d.c2)}" placeholder="Charades"></label>
       <label class="wide"><span>I do, we do, on the carpet (your own note)</span><input type="text" data-tp="teach" data-day="${i}" maxlength="160" value="${h(d.teach)}" placeholder="Read the extract twice; word bank; answer the first question together"></label>
       <label><span>You do: the main task</span><select data-tp="main" data-day="${i}" id="tpMain${i}">${opt('', 'Nothing set', d.main)}<optgroup label="Lessons">${lib().filter(b => !b.folder).map(b => opt('b:' + b.id, (b.short || b.t) + (b.app ? '' : ' (on the board)'), d.main)).join('')}</optgroup>${folderList().map(f => `<optgroup label="📁 ${h(f.n)}">${f.books.map(b => opt('b:' + b.id, (x => /\s/.test(x) ? x : (b.short || b.t))((b.short || b.t).replace(f.n + ': ', '')), d.main)).join('')}</optgroup>`).join('')}${topicsList().map(a => `<optgroup label="${h(a.n)}">${opt('t:' + a.id.slice(8), 'The whole world: the child chooses', d.main)}${piecesOf(a.id.slice(8)).map(x => opt('t:' + a.id.slice(8) + ':' + x[0], x[1], d.main)).join('')}</optgroup>`).join('')}<optgroup label="Activities in the app">${actsList().map(a => opt('a:' + a.id, a.n, d.main)).join('')}</optgroup>${opt('c', 'A challenge in my own words', d.main)}</select></label>
-      <label><span>Which part, or the challenge</span><input type="text" data-tp="mt" data-day="${i}" id="tpMt${i}" maxlength="60" value="${h(d.mt)}" placeholder="Pages 1 to 5" list="tpSes${i}"></label><datalist id="tpSes${i}">${(((d.main || '').indexOf('b:') === 0 && (lib().find(z => z.id === d.main.slice(2)) || {}).sessions) || []).map(x => `<option value="${h(x[0])}">`).join('')}</datalist>
+      <label><span>Which part, or the challenge</span><input type="text" data-tp="mt" data-day="${i}" id="tpMt${i}" maxlength="60" value="${h(d.mt)}" placeholder="Pages 1 to 5" list="tpSes${i}"></label><datalist id="tpSes${i}">${(((d.main || '').indexOf('b:') === 0 && (libAll().find(z => z.id === d.main.slice(2)) || {}).sessions) || []).map(x => `<option value="${h(x[0])}">`).join('')}</datalist>
       <label><span>Practise (${slot[1][3]} min): a flightpath</span><select data-tp="prac" data-day="${i}" id="tpPrac${i}">${opt('', 'None', d.prac)}${packs.map(k => opt(k.id, k.title + (k.years ? ' (' + k.years + ')' : ''), d.prac)).join('')}</select></label>
       <label><span>If you finish</span><input type="text" data-tp="fin" data-day="${i}" id="tpFin${i}" maxlength="60" value="${h(d.fin)}" placeholder="Draw the foggy street and label three things"></label>
       <label class="wide"><span>Low energy, and where to stop (your own note)</span><input type="text" data-tp="low" data-day="${i}" maxlength="160" value="${h(d.low)}" placeholder="Two questions aloud, teacher scribes. Stop after Quick start"></label></div></div>`;
@@ -356,7 +357,7 @@
     const C = classes(), now = new Date(), wd = now.getDay(), wk = monday(), i = T.td >= 0 ? T.td : (wd >= 1 && wd <= 5 ? wd - 1 : 0);
     const order = ['eyfs', 'ks1', 'lks2', 'uks2'], L = C.map((c, k) => ({ c, k, st:usualStage(c.n) })).sort((a, b) => (order.indexOf(a.st) + 9) % 9 - (order.indexOf(b.st) + 9) % 9);
     const card = x => { const p = planOf(x.c.n, wk), d = p.days[i], slot = SLOT[x.st] || SLOT.lks2, mn = slot[1], m = mainName(d), pr = pracName(d), any = m || pr || d.teach || d.c1 || d.c2;
-      const b = (d.main || '').indexOf('b:') === 0 ? lib().find(z => z.id === d.main.slice(2)) : null;
+      const b = (d.main || '').indexOf('b:') === 0 ? libAll().find(z => z.id === d.main.slice(2)) : null;
       const row = (t, v) => `<tr><th>${t}</th><td>${v}</td></tr>`;
       return `<div class="me-card tt-card" data-ttcls="${h(x.c.n)}"><h2>${h(x.c.n)} <small>${SLOT[x.st] ? h(slot[0]) : ''}${p.unit ? ' · ' + h(p.unit) : ''}</small></h2>
         ${any ? `<table class="st-table tt-table"><tbody>
@@ -378,7 +379,7 @@
 
   /* ---------- the booklet library ---------- */
   function libraryHTML(){
-    const st = T.st === 'auto' ? 'all' : T.st, b = lib().find(x => x.id === T.lib), fold = T.lfold || (b && b.folder) || '';
+    const st = T.st === 'auto' ? 'all' : T.st, b = libAll().find(x => x.id === T.lib), fold = T.lfold || (b && b.folder) || '';
     let L = lib().filter(x => (T.sub === 'all' || [].concat(x.sub).includes(T.sub)) && (st === 'all' || !x.st.length || x.st.includes(st)));
     const TL = fold ? null : topLevel(L, x => x); L = fold ? lib().filter(x => x.folder === fold) : TL.loose;
     return `<div class="me-card" id="tcLibrary"><h2>${ic('books', '📚')} Library</h2>
@@ -640,7 +641,7 @@
   }
 
   /* ---------- round 68 (update 18): a catch-up note from the day's plan, to sit beside the session recording ---------- */
-  function bookOf(d){ return (d.main || '').indexOf('b:') === 0 ? lib().find(z => z.id === d.main.slice(2)) : null; }
+  function bookOf(d){ return (d.main || '').indexOf('b:') === 0 ? libAll().find(z => z.id === d.main.slice(2)) : null; }
   function sesNum(d, b){ const m = /session\s*(\d+)/i.exec(d.mt || ''); if(m) return Number(m[1]); if(b && Array.isArray(b.sessions) && b.sessions.length === 1){ const n = Number(String(b.sessions[0][0]).replace(/\D/g, '')); return n || 0; } return 0; }
   function catchText(cn, d, day){
     const b = bookOf(d), n = sesNum(d, b), cu = b && Array.isArray(b.catchup) && n ? b.catchup[n - 1] : null, m = mainName(d), pr = pracName(d), L = [];

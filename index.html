@@ -77,7 +77,7 @@ button:focus-visible, [tabindex]:focus-visible, input:focus-visible{ outline:4px
 .eyfs-tile{ background:linear-gradient(135deg, var(--sunshine), var(--cream-deep)) !important; border:3px solid var(--golden) !important; }
 .eyfs-tile .badge{
   display:inline-block; font-family:var(--body); font-size:.72rem; font-weight:700; color:var(--white);
-  background:var(--flame); border-radius:999px; padding:2px 10px; margin-bottom:6px; letter-spacing:.3px;
+  background:#B83A00; border-radius:999px; padding:2px 10px; margin-bottom:6px; letter-spacing:.3px;
 }
 header{ text-align:center; padding:0 16px 6px; position:relative; }
 .logo-img{ width:150px; height:auto; display:block; margin:0 auto; }
@@ -156,7 +156,7 @@ body.in-world main{ max-width:none; }
 .btn.secondary:hover{ background:var(--sky-dark); }
 .btn.leaf{ background:var(--leaf); }
 .btn.leaf:hover{ background:var(--leaf-dark); }
-.btn.amber{ background:var(--amber); }
+.btn.amber{ background:var(--amber); color:#2B1A12; }      /* round 70: dark words on amber for contrast (WCAG 1.4.3) */
 .btn.amber:hover{ background:#D97748; }
 .btn.soft{ background:var(--cream-deep); color:var(--ink); }
 .btn.soft:hover{ background:var(--sunshine); }
@@ -866,6 +866,7 @@ body.lp-path .lp-stage, body.lp-path .lp-nav, body.lp-path .lp-tips{ max-width:1
 .pw-stage-count{ font-family:var(--body); font-size:.8rem; color:var(--ink-soft); white-space:nowrap; }
 .pw-stage .pw-ladder{ padding:8px; }
 .pw-choices{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:8px 0 4px; }
+.pw-choice[data-word]::after{ content:attr(data-word); display:block; font-size:.5em; font-weight:800; line-height:1.1; margin-top:2px; }
 .pw-choice{ min-width:110px; min-height:64px; padding:8px 18px; border-radius:18px; background:var(--cream); border:3px solid var(--cream-deep); font-family:var(--disp); font-weight:700; font-size:1.7rem; color:var(--ink); }
 .pw-choice:hover, .pw-choice:focus-visible{ border-color:var(--amber); background:var(--sunshine); }
 .pw-keys.rem{ grid-template-columns:repeat(3, 64px); }
@@ -1299,7 +1300,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
   </div>
   <div class="c4-wrap">
     <div class="c4-status" id="c4Status"></div>
-    <div class="c4-board" id="c4Board" role="grid" aria-label="Connect 4 board"></div>
+    <div class="c4-board" id="c4Board" role="group" aria-label="Connect 4 board"></div>
     <p class="hint">Tap any circle in a column to drop your counter there.</p>
   </div>
   <div class="banner" id="c4Banner"></div>
@@ -1380,9 +1381,9 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
   </div>
   <div class="toggle-row">
     <span class="hint">Add a 60 second timer?</span>
-    <label class="switch"><input type="checkbox" id="charadeTimerToggle"><span class="slider"></span></label>
+    <label class="switch"><input type="checkbox" id="charadeTimerToggle" aria-label="Add a 60 second timer"><span class="slider"></span></label>
   </div>
-  <div class="charade-card hidden-face" id="charadeCard" tabindex="0" role="button" aria-label="Charade card">
+  <div class="charade-card hidden-face" id="charadeCard" tabindex="0" role="button">
     <div class="charade-word">Ready for a new card? 🤫</div>
     <div class="charade-cat">Everyone except the actor — look away now!</div>
   </div>
@@ -1593,7 +1594,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     </div>
     <div class="toggle-row">
       <span class="hint">Add a countdown timer?</span>
-      <label class="switch"><input type="checkbox" id="cdTimerToggle" checked><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="cdTimerToggle" checked aria-label="Add a countdown timer"><span class="slider"></span></label>
     </div>
     <div class="choice-row"><button class="btn" id="cdStart">Start round</button></div>
   </div>
@@ -1687,7 +1688,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     </div>
     <div class="toggle-row">
       <span class="hint">Relaxed mode — the clouds drift by, but never cover the sun</span>
-      <label class="switch"><input type="checkbox" id="rwRelaxed"><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="rwRelaxed" aria-label="Relaxed mode"><span class="slider"></span></label>
     </div>
     <div class="choice-row">
       <button class="btn" id="rwStart">Start 🌈</button>
@@ -2074,7 +2075,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
   </div>
   <div class="lp-head"><div class="lp-unit" id="lpUnit"></div>
     <div class="lp-tools"><button type="button" class="btn small soft" id="lpBoard">📋 Canvas</button><button type="button" class="btn small soft" id="lpLink">🎬 Cinema</button></div></div>
-  <div class="lp-dots" id="lpDots" aria-label="Lesson progress"></div>
+  <div class="lp-dots" id="lpDots" role="img" aria-label="Lesson progress"></div>
   <div class="lp-stage" id="lpStage" aria-live="polite"></div>
   <div class="lp-nav">
     <button class="btn soft small" id="lpPrev">← Back a step</button>
@@ -2105,7 +2106,7 @@ ${r.toString()}`)},wi=class{constructor(t){this.patterns=[],this.$state=t}if(t,r
 
 </script>
 <script src="packs.js"></script>
-<script src="maps.js"></script>
+<!-- maps.js (the world and UK maps) is fetched when first needed: see fabLoadMaps in vis.js (round 70) -->
 <script src="vis.js"></script>
 <script src="vis-dia.js"></script>
 <script src="vis-math.js"></script>
@@ -2393,6 +2394,7 @@ function fabGameMount(id){
   const map = { 'screen-pinball':'pinball', 'screen-shuffleboard':'shuffleboard', 'screen-battleships2':'battleships2', 'screen-pairs':'pairs', 'screen-world':'world', 'screen-invaders':'invaders' };
   if(id !== 'screen-world') fabWorldFull(false);
   if(id === 'screen-games') fabLoadGames().catch(() => {});      /* the Games page: fetch the bundle now, so a tile opens at once */
+  if(/^screen-(learn|lesson|board|me|teach)$/.test(id) && window.fabLoadMaps) fabLoadMaps().catch(() => {});      /* round 70: lessons may show a map, so fetch the maps now */
   document.querySelectorAll('.game-frame').forEach(fr => { if(!map[id] || fr.dataset.game !== map[id]) fr.removeAttribute('srcdoc'); });
   if(!map[id]) return;
   const fr = document.querySelector('.game-frame[data-game="'+map[id]+'"]');
@@ -4901,6 +4903,8 @@ function ckRenderBoard(){
       const key=r+','+c;
       if(legalTargets.has(key)) btn.classList.add(legalTargets.get(key) ? 'legal-capture' : 'legal');
       const piece = CK.board[r][c];
+      /* round 70: every square has a spoken name (WCAG 4.1.2) */
+      btn.setAttribute('aria-label', `Row ${r+1}, column ${c+1}${piece ? (piece.player===1 ? ', Player 1' : ', Player 2') + (piece.king ? ' king' : '') : ''}${legalTargets.has(key) ? ', you can move here' : ''}`);
       if(piece){
         const d = document.createElement('div');
         d.className = 'ck-piece ' + (piece.player===1?'p1':'p2');
@@ -7512,6 +7516,9 @@ function pwBetween(lo, hi){ return lo + pwRand(hi - lo + 1); }
 function pwShuffle(arr){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = pwRand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pwFmt(n){ return typeof n === 'number' && Math.abs(n) >= 1000 ? n.toLocaleString('en-GB') : String(n); }
 function pwShow(v){ const s = String(v); return /^\d{4,}$/.test(s) ? Number(s).toLocaleString('en-GB') : s; }
+/* round 70 (update 21): a picture-only answer choice gets its word, shown small under the picture and read aloud in Miss Bell's recording */
+window.FAB_PICWORD = { '🍇':'grapes', '🍌':'bananas', '🍎':'apples', '🍓':'strawberries' };
+function pwWord(v){ const w = window.FAB_PICWORD[String(v).trim()]; return w ? ` data-word="${w}" aria-label="${w}"` : ''; }
 function pwNorm(v){ return String(v == null ? '' : v).toLowerCase().replace(/[\s,]/g, ''); }
 function pwToArr(v){ return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []); }
 function pwRange(p, lo, hi){ const r = pwToArr(p.range); return r.length === 2 ? [Number(r[0]), Number(r[1])] : [lo, hi]; }
@@ -8085,7 +8092,7 @@ function pwIdoHTML(s, kid, stp){
   if(q.mode === 'choice'){
     ex = `<p class="pw-ask">${esc(q.ask)}</p>${pwVisHTML(q)}<div class="pw-choices">${pwToArr(q.choices).map(c => kid.idoStage >= 2
       ? `<span class="pw-choice ${pwNorm(c) === pwNorm(q.ans) ? 'model' : ''}" aria-hidden="true">${esc(pwShow(c))}</span>`
-      : `<button type="button" class="pw-choice ${kid.idoGuess != null && pwNorm(c) === pwNorm(kid.idoGuess) ? 'guess' : ''}" data-pwact="idoguess" data-v="${esc(String(c))}" aria-pressed="${kid.idoGuess != null && pwNorm(c) === pwNorm(kid.idoGuess)}">${esc(pwShow(c))}</button>`).join('')}</div>
+      : `<button type="button" class="pw-choice ${kid.idoGuess != null && pwNorm(c) === pwNorm(kid.idoGuess) ? 'guess' : ''}" data-pwact="idoguess" data-v="${esc(String(c))}" aria-pressed="${kid.idoGuess != null && pwNorm(c) === pwNorm(kid.idoGuess)}"${pwWord(c)}>${esc(pwShow(c))}</button>`).join('')}</div>
       ${kid.idoStage < 2 ? `<p class="pw-guesshint">${kid.idoGuess != null ? '🤔 Lovely thinking! Hold on to your idea while we watch.' : 'Have a think. Tap the one you would pick. There are no marks for this.'}</p>` : ''}`;
   } else if(q.mode === 'shade'){
     const k = (q.vars && q.vars.k) || 1;
@@ -8285,7 +8292,7 @@ function pwChildHTML(s, st, id){
     const tapping = q.mode !== 'shade' && (q.mode === 'choice' || (q.mode !== 'orient' && kid.tap));
     let pad = '';
     if(tapping){
-      pad = `<div class="pw-choices">${pwToArr(q.choices).map((c, i) => `<button class="pw-choice${window.FabHelp && FabHelp.cut(kid, i) ? ' hl-cut" disabled aria-hidden="true' : ''}" data-pwchoice="${i}">${esc(pwShow(c))}</button>`).join('')}</div>`;
+      pad = `<div class="pw-choices">${pwToArr(q.choices).map((c, i) => `<button class="pw-choice${window.FabHelp && FabHelp.cut(kid, i) ? ' hl-cut" disabled aria-hidden="true' : ''}" data-pwchoice="${i}"${pwWord(c)}>${esc(pwShow(c))}</button>`).join('')}</div>`;
     } else if(q.mode !== 'orient' && q.mode !== 'shade'){
       const keys = q.mode === 'rem' ? [...PW_KEYS.slice(0, 9), 'r', '0', '⌫', '✓'] : PW_KEYS;
       pad = `<div class="pw-keys ${q.mode === 'rem' ? 'rem' : ''}">${keys.map(k => `<button class="pw-key ${k === '✓' ? 'go' : ''}" data-pwkey="${k}" aria-label="${k === '⌫' ? 'Delete' : k === '✓' ? 'Check' : k === 'r' ? 'remainder' : k}">${k}</button>`).join('')}</div>`;

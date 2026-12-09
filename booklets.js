@@ -634,6 +634,26 @@
       return Object.assign({}, b, { id:b.id + '-s' + n, t:(un ? un + ' ' : 'Lesson ') + n + ': ' + nm, short:(un ? un + ' ' : 'Lesson ') + n + ': ' + nm, time:'About 25 minutes', pages:b.pages.slice(from, to), sessions:[[x[0], 1]], hide:false, parent:b.id,
         notes:(b.notes || []).filter(t => !/pages? \d/.test(t)) }); });
     LIB.splice(LIB.indexOf(b) + 1, 0, ...kids); });
+  /* 9 Dec (update 20): draft units made from lessons already in the Library, so Plan a week can fill a week from more than A Christmas Carol.
+     A session is a whole lesson [id, name], or a run of pages from a longer one [id, first page, last page, name]. Runs of pages become their own
+     session lessons, hidden from the Library list (the long lesson still shows there as one lesson), reached through the unit. Drafts: a
+     teacher checks the order. */
+  const DRAFT_UNITS = {
+    victorians:{ n:'The Victorians (draft unit)', s:[['victorian-schools-app', 'Going to school'], ['victorian-toy-box', 'Rich child or poor child?'], ['victorian-work-app', 'Children at work']] },
+    fourops34:{ n:'Four Operations, Year 3/4 (draft unit)', s:[['four-ops-y34', 1, 4, 'Quick Fire and Which Is Right?'], ['four-ops-y34', 5, 6, 'Spot the Mistake and Choose Your Challenge'], ['four-ops-y34', 7, 8, 'Always, Sometimes or Never?']] },
+    fourops56:{ n:'Four Operations, Year 5/6 (draft unit)', s:[['four-ops-y56', 1, 5, 'Watch Me: the written methods'], ['four-ops-y56', 6, 9, 'Quick Fire, Which Is Right? and Spot the Mistake'], ['four-ops-y56', 10, 12, 'Choose Your Challenge']] },
+    year4:{ n:'Year 4 Challenge (draft unit)', s:[['y4-challenge-maths', 1, 2, 'Number Detective'], ['y4-challenge-english', 1, 2, 'Dickens’ foggy street'], ['y4-challenge-maths', 3, 3, 'Multiplication Masters'], ['y4-challenge-english', 3, 3, 'Grammar Workshop'],
+      ['y4-challenge-maths', 4, 4, 'Fractions and decimals'], ['y4-challenge-english', 4, 6, 'Plan it and write'], ['y4-challenge-maths', 5, 5, 'Shape Investigator'], ['y4-challenge-maths', 6, 7, 'Logic Lab']] },
+    toolkit:{ n:'My Number Toolkit (draft unit)', s:[['number-toolkit', 1, 3, 'Counting on'], ['number-toolkit', 4, 5, 'Counting back'], ['number-toolkit', 6, 7, 'Part-whole and counting up'], ['number-toolkit', 8, 9, 'Choose your tool']] },
+    rexduck:{ n:'Rex and the Duck (draft unit)', s:[['rex-duck-reading', 1, 2, 'Sounds and tricky words'], ['rex-duck-counting', 'Counting with Rex'], ['rex-duck-reading', 3, 6, 'Read the story'], ['rex-duck-reading', 7, 7, 'What happened?']] }
+  };
+  const DRAFT_SES = {};
+  Object.keys(DRAFT_UNITS).forEach(k => { const U = DRAFT_UNITS[k], short = U.n.replace(/ \(draft unit\)$/, '').replace(/, Year .*$/, ''); DRAFT_SES[k] = [];
+    U.s.forEach((x, i) => { const b = LIB.find(z => z.id === x[0]); if(!b) return; const n = i + 1;
+      if(x.length < 3){ DRAFT_SES[k].push({ n, label:'Session ' + n + ': ' + (x[1] || b.short || b.t), id:b.id, page:1 }); return; }
+      const id = b.id + '-' + k + n, kid = Object.assign({}, b, { id, t:short + ' ' + n + ': ' + x[3], short:short + ' ' + n + ': ' + x[3], time:'About 25 minutes', pages:b.pages.slice(x[1] - 1, x[2]), hide:true, parent:b.id, draftUnit:k,
+        notes:(b.notes || []).filter(t => !/pages? \d/.test(t)) });
+      if(!LIB.some(z => z.id === id)) LIB.push(kid); DRAFT_SES[k].push({ n, label:'Session ' + n + ': ' + x[3], id, page:1 }); }); });
   /* booklets a teacher has added in this browser, or that arrived in a child's link (made with Claude from the booklet brief) */
   const DK = 'fab-booklet-defs';
   const mine = () => { const v = ls.json(DK, []); return Array.isArray(v) ? v.filter(d => d && d.id && Array.isArray(d.pages)) : []; };
@@ -760,8 +780,8 @@
     const withUnit = B0.find(b => b.unit), withNotes = B0.find(b => b.catchup || b.school), school = (withNotes && withNotes.school) || f.school;
     return `<p>${h(f.about)}</p>${withUnit ? unitHTML(withUnit) : ''}${withNotes ? notesHTML(Object.assign({}, withNotes, { school })) : f.school ? notesHTML({ id:key, short:f.n, school:f.school }) : ''}${wordMatHTML(key)}`; }
   /* a unit's sessions in order, across its booklets: [{ n:1, label:'Session 1', id, page }] */
-  const UNITS = { carol:'A Christmas Carol' };
-  function sessionsOf(unitId){ const out = []; all().filter(b => b.unitId === unitId && Array.isArray(b.sessions)).forEach(b => b.sessions.forEach(x => { const n = Number(String(x[0]).replace(/\D/g, '')) || out.length + 1; out.push({ n, label:x[0], id:b.id, page:x[1] }); })); return out.sort((a, b) => a.n - b.n); }
+  const UNITS = Object.assign({ carol:'A Christmas Carol' }, ...Object.keys(DRAFT_UNITS).map(k => ({ [k]:DRAFT_UNITS[k].n })));
+  function sessionsOf(unitId){ if(DRAFT_SES[unitId]) return DRAFT_SES[unitId].slice(); const out = []; all().filter(b => b.unitId === unitId && Array.isArray(b.sessions)).forEach(b => b.sessions.forEach(x => { const n = Number(String(x[0]).replace(/\D/g, '')) || out.length + 1; out.push({ n, label:x[0], id:b.id, page:x[1] }); })); return out.sort((a, b) => a.n - b.n); }
   /* the child's own writing in a booklet: the pieces to keep, for Things I made */
   function writingOf(b, A){ const out = []; b.pages.forEach((p, i) => { if(p.kind !== 'write') return; const k = 'w' + i, t = String(A[k + '.text'] || '').trim(), bx = (p.boxes || []).map((x, n) => [x, String(A[k + '.b' + n] || '').trim()]).filter(x => x[1]);
       if(t || bx.length) out.push({ i, h:p.t.replace(/^Write: /, ''), text:t, boxes:bx }); }); return out; }

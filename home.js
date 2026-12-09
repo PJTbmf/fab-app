@@ -46,10 +46,10 @@
     const hub = document.getElementById('screen-hub'); if(!hub) return;
     let el = document.getElementById('fwHero');
     if(!el){
-      el = document.createElement('div'); el.id = 'fwHero'; el.className = 'fw-hero'; el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-label', 'Play in Fab Fox World');
+      el = document.createElement('div'); el.id = 'fwHero'; el.className = 'fw-hero';      /* round 70: the whole card can be tapped, and its Play button is the one control for the keyboard (no button inside a button) */
       const anchor = hub.querySelector('.ritual-bar') || hub.querySelector('.hub-grid'); anchor.parentNode.insertBefore(el, anchor);
       const go = () => { try{ Sound.tick(); }catch(e){} showScreen('screen-world'); };
-      el.addEventListener('click', go); el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+      el.addEventListener('click', go);
     }
     const S = stats(), stars = Math.max(0, (S.spk || 0) + (S._pend || 0)), cub = S.cub && S.cub.name, done = S.mis ? Object.keys(S.mis).length : 0;
     el.innerHTML = `<div class="fw-scene" aria-hidden="true">
@@ -68,7 +68,7 @@
       <span class="fw-zl" style="left:2%">Fab Meadow</span><span class="fw-zl" style="left:45%">Rainbow Hill</span><span class="fw-zl" style="left:74%">Starlight Woods</span></div>
       <div class="fw-panel"><h2>Fab Fox World</h2><p><b>Hello, friend!</b> ${cub ? `Explore, play and look after ${esc(cub)}.` : 'Explore, play games and find a cub to look after.'} Every game and lesson earns berries here.</p>
       <div class="fw-stats"><span><img class="fw-berry" src="world/berry.png" alt="" width="20" height="20"> ${stars} berr${stars === 1 ? 'y' : 'ies'}</span><span>📜 ${done} of 17 missions</span>${cub ? `<span>🦊 ${esc(cub)}</span>` : ''}</div>
-      <button type="button" class="fw-go" tabindex="-1">▶ Play in Fab Fox World</button></div>`;
+      <button type="button" class="fw-go">▶ Play in Fab Fox World</button></div>`;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const show0 = window.showScreen;

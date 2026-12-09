@@ -33,3 +33,6 @@ body .ritual-btn{ font-size:var(--t-btn-big); }
 body .badge{ font-size:var(--t-badge); letter-spacing:.02em; }
 /* big display words (charades, the wheel, affirmations) keep their size but share one scale */
 body .charade-word, body .big-card .big, body .wb-big{ font-size:var(--t-display); line-height:1.2; }
+
+/* round 70 (accessibility): a full-size button is "large text" (at least 18.7px and bold), so white words on the brand orange pass WCAG AA. Small buttons keep their size */
+body .btn:not(.small):not(.btn-back){ font-size:max(var(--t-btn), 1.17rem); font-weight:700; }
