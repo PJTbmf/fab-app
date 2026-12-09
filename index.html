@@ -1193,7 +1193,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     <button class="tile category-tile" data-go="screen-games"><span class="emoji">🎲</span><h2>Games</h2><p>Board, word and party games to play together</p></button>
     <button class="tile category-tile" data-go="screen-wellbeing"><span class="emoji">🌈</span><h2>Wellbeing Hub</h2><p>Affirmations, breathing and kind thoughts</p></button>
     <button class="tile learn-tile category-tile" data-go="screen-learn"><span class="badge">Years 1–6</span><span class="emoji">📚</span><h2>Learning Hub</h2><p>English, maths and topic lessons, with a place to stop if you're tired</p></button>
-    <button class="tile category-tile door-tile" data-go="screen-stem" id="hubStem"><span class="emoji"><img src="world/stemden.png" alt=""></span><h2>STEM Den</h2><p>Code with Fox Blocks and build in 3D with Dad</p></button>
+    <button class="tile category-tile door-tile" data-go="screen-stem" id="hubStem"><span class="emoji"><img src="world/stemden.png" alt=""></span><h2>STEM Den</h2><p>Code with Fox Blocks and build in 3D with Fab’s Dad</p></button>
     <button class="tile category-tile door-tile" data-door="studio" id="hubStudio"><span class="emoji"><img class="mmf-logo" src="mmf-logo.webp" alt=""></span><h2>Make More FAB Studio</h2><p>Draw, make and create. Pick what you feel like today</p></button>
   </div>
   <div class="fab-family" aria-hidden="true"><span class="fab-char mum"></span><span class="fab-char dad"></span><span class="fab-char doc"></span><span class="fab-char nurse"></span><span class="fab-char yellow"></span><span class="fab-char green"></span><span class="fab-char bell"></span><span class="fab-char elder"></span><span class="fab-char lark"></span></div>
@@ -1301,7 +1301,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
   <div class="c4-wrap">
     <div class="c4-status" id="c4Status"></div>
     <div class="c4-board" id="c4Board" role="group" aria-label="Connect 4 board"></div>
-    <p class="hint">Tap any circle in a column to drop your counter there.</p>
+    <p class="hint" id="c4Hint">Tap any circle in a column to drop your counter there.</p>
   </div>
   <div class="banner" id="c4Banner"></div>
 </section>
@@ -1594,7 +1594,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     </div>
     <div class="toggle-row">
       <span class="hint">Add a countdown timer?</span>
-      <label class="switch"><input type="checkbox" id="cdTimerToggle" checked aria-label="Add a countdown timer"><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="cdTimerToggle" aria-label="Add a countdown timer"><span class="slider"></span></label>
     </div>
     <div class="choice-row"><button class="btn" id="cdStart">Start round</button></div>
   </div>
@@ -1688,7 +1688,7 @@ body.bd-dock .lp-stage, body.bd-dock .lp-nav, body.bd-dock .lp-tips{ max-width:n
     </div>
     <div class="toggle-row">
       <span class="hint">Relaxed mode — the clouds drift by, but never cover the sun</span>
-      <label class="switch"><input type="checkbox" id="rwRelaxed" aria-label="Relaxed mode"><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="rwRelaxed" checked aria-label="Relaxed mode"><span class="slider"></span></label>
     </div>
     <div class="choice-row">
       <button class="btn" id="rwStart">Start 🌈</button>
@@ -2318,7 +2318,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-sanc
 function fabOpenAir(){
   const who = typeof fabLearnerCode === 'function' ? fabLearnerCode() : '';
   showScreen('screen-fabair');
-  document.getElementById('airFrame').src = 'fabair.html?embed=1' + (who ? '&learner=' + encodeURIComponent(who) : '');
+  document.getElementById('airFrame').src = 'fabair.html?embed=1' + (who ? '&learner=' + encodeURIComponent(who) : '') + (typeof Sound !== 'undefined' && !Sound.enabled ? '&quiet=1' : '');   /* the app is muted (a live class link): Fab Air starts silent too */
   return true;
 }
 window.fabAirBack = function(){ showScreen('screen-games'); return true; };
@@ -2500,6 +2500,7 @@ function c4Init(){
   c4Status();
 }
 function c4Status(){
+  const hn = document.getElementById('c4Hint'); if(hn) hn.hidden = !!C4.over;   /* no “tap a circle” once the round is over (fresh-eyes review, 9 Dec) */
   $('#c4Status').innerHTML = C4.over ? 'Round finished. Tap New game to play again.' :
     (C4.turn===1 ? '🔴 <span style="color:var(--flame-dark)">Flame</span> to play' : '🟡 <span style="color:#C98E00">Golden</span> to play');
 }
@@ -5441,7 +5442,7 @@ const CD_DIFFS = {
   tricky:{ seconds:30, letterCount:9, numberCount:6, targetMin:100, targetMax:999, maxBigNumbers:4, allowDivision:true }
 };
 const CD = {
-  level:'gentle', roundType:'letters', timed:true, cfg:null,
+  level:'gentle', roundType:'letters', timed:false, cfg:null,   /* no timer unless a child or teacher turns it on (fresh-eyes review, 9 Dec) */
   letters:[], numbers:[], bigLeft:0, smallLeft:0, target:null,
   timerId:null, timeLeft:0,
   bestWord:null, // { word, inList } — the group's best submission this letters round
@@ -6771,7 +6772,7 @@ function rwCloudTargets(n, cx, cy){
 
 
 /* ============ RAINBOW WORDS — screen behaviour ============ */
-const RW = { tier:'gentle', theme:'all', relaxed:false, g:null, gen:0, placed:[], targets:[], cloudEls:[], cloudCur:[], rainbowEl:null };
+const RW = { tier:'gentle', theme:'all', relaxed:true, g:null, gen:0, placed:[], targets:[], cloudEls:[], cloudCur:[], rainbowEl:null };
 
 function rwSceneSVG(n){
   const cx = 200, cy = 148;
@@ -7097,7 +7098,7 @@ function learnRenderList(){
     <button class="lesson-card" data-pack="${esc(p.id)}">
       <span class="lc-top"><span class="lc-emoji">${esc(p.emoji || '📘')}</span>
         <span class="lc-subject ${esc(String(p.subject).toLowerCase())}">${esc(p.subject)} · ${esc(p.years)}</span>
-        ${p.status === 'draft' ? '<span class="lc-draft">Draft</span>' : ''}</span>
+        ${p.status === 'draft' && !(typeof fabLearnerCode === 'function' && fabLearnerCode()) ? '<span class="lc-draft">Draft</span>' : ''}</span>
       <h2>${esc(p.title)}</h2>
       <p>${p.unit ? esc(p.unit) + (p.lesson ? ' · Lesson ' + esc(p.lesson) : '') : ''}${p.minutes ? ' · about ' + esc(p.minutes) + ' min' : ''}</p>
       <p>${esc(p.childAim)}</p>
@@ -7117,7 +7118,11 @@ const FOX_BLOCKS_CARDS = [
     oak:[['Year 3', 'Events and actions in programs', 'events-and-actions-in-programs']] },
   { id:'goal', title:'Fox Blocks: Score a goal', years:'Years 4–6', yrs:[4, 5, 6], what:'4 puzzles · repeat until, if and else', aim:'Teach Fab to look before he moves, then kick the ball into the net.',
     nc:['Use sequence, selection and repetition in programs (KS2)', 'Use logical reasoning to explain how some simple algorithms work (KS2)', 'Design, write and debug programs that accomplish specific goals (KS2)'],
-    oak:[['Year 4', 'Using repetition in programming to create a game', 'using-repetition-in-programming-to-create-a-game'], ['Year 5', 'Exploring selection in physical computing', 'exploring-selection-in-physical-computing'], ['Year 5', 'Using selection in programming to develop a quiz', 'using-selection-in-programming-to-develop-a-quiz']] }];
+    oak:[['Year 4', 'Using repetition in programming to create a game', 'using-repetition-in-programming-to-create-a-game'], ['Year 5', 'Exploring selection in physical computing', 'exploring-selection-in-physical-computing'], ['Year 5', 'Using selection in programming to develop a quiz', 'using-selection-in-programming-to-develop-a-quiz']] },
+  /* round 71 (update 27): Fab draws. Oak units looked up 9 Dec 2026 */
+  { id:'draw', title:'Fox Blocks: Fab draws', years:'Years 4–6', yrs:[4, 5, 6], what:'5 puzzles · forward, turn and repeat to draw shapes', aim:'Paint a square, a triangle, a hexagon and a star by finding the angle for each corner.',
+    nc:['Use sequence and repetition in programs (KS2)', 'Use logical reasoning to explain how some simple algorithms work (KS2)', 'Maths, Year 5: know that angles are measured in degrees; angles at a point and one whole turn total 360°', 'Maths, Year 6: find unknown angles in regular polygons'],
+    oak:[['Year 4', 'Repetition in programs (programming a screen turtle)', 'repetition-in-programs'], ['Year 5 maths', 'Angles: compare, name, estimate and measure angles', 'angles-compare-name-estimate-and-measure-angles', 'maths-primary'], ['Year 6 maths', 'Draw, compose and decompose shapes', 'draw-compose-and-decompose-shapes', 'maths-primary']] }];
 function foxBlocksCards(list){
   return list.map(c => `
     <button class="lesson-card" data-code="${esc(c.id)}">
@@ -7130,9 +7135,9 @@ function foxBlocksCards(list){
 }
 function foxBlocksNote(){
   const row = c => `<tr><td><b>${esc(c.title.replace('Fox Blocks: ', ''))}</b><br>${esc(c.years)}</td><td><ul>${c.nc.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></td>
-    <td><ul>${c.oak.map(o => `<li>${esc(o[0])}: <a href="https://www.thenational.academy/teachers/curriculum/computing-primary/units/${esc(o[2])}" target="_blank" rel="noopener">${esc(o[1])}</a></li>`).join('')}</ul></td></tr>`;
+    <td><ul>${c.oak.map(o => `<li>${esc(o[0])}: <a href="https://www.thenational.academy/teachers/curriculum/${esc(o[3] || 'computing-primary')}/units/${esc(o[2])}" target="_blank" rel="noopener">${esc(o[1])}</a></li>`).join('')}</ul></td></tr>`;
   return `<details class="learn-code-note"><summary>For teachers: how Fox Blocks links to the computing curriculum</summary>
-    <table><thead><tr><th>Project</th><th>National Curriculum (computing)</th><th>Closest Oak National Academy units</th></tr></thead><tbody>${FOX_BLOCKS_CARDS.map(row).join('')}</tbody></table>
+    <table><thead><tr><th>Project</th><th>National Curriculum (computing, and maths for Fab draws)</th><th>Closest Oak National Academy units</th></tr></thead><tbody>${FOX_BLOCKS_CARDS.map(row).join('')}</tbody></table>
     <p>Fox Blocks practises these ideas in short, gentle puzzles. It does not replace a unit of teaching. Please check the links before you rely on them: Oak has no published Year 6 programming unit yet, and “repeat until” is linked to the closest units on conditions.</p>
     <p class="src">Unit titles and curriculum statements from Oak National Academy’s curriculum. Contains public sector information licensed under the Open Government Licence v3.0.</p></details>`;
 }
@@ -8587,7 +8592,7 @@ document.addEventListener('keydown', e => {
    ?lesson=<pack id>&learner=<pupil code, e.g. otter-482>[&step=<n>] opens that lesson straight
    away for that child, and picks up where they left off last time. */
 const PUPIL_WORDS = ['otter','fox','owl','robin','badger','hedgehog','squirrel','wren','hare','deer','heron','puffin','seal','lark','mole','swift'];
-const PUPIL_EMOJI = {otter:'🦦',fox:'🦊',owl:'🦉',robin:'🐦',badger:'🦡',hedgehog:'🦔',squirrel:'🐿️',wren:'🐦',hare:'🐇',deer:'🦌',heron:'🪶',puffin:'🐧',seal:'🦭',lark:'🐦',mole:'🐾',swift:'🐦'};
+const PUPIL_EMOJI = {otter:'🦦',fox:'🦊',owl:'🦉',robin:'🐦',badger:'🦡',hedgehog:'🦔',squirrel:'🐿️',wren:'🐤',hare:'🐇',deer:'🦌',heron:'🪶',puffin:'🐧',seal:'🦭',lark:'🐥',mole:'🐾',swift:'🕊️'};   /* each bird has its own picture, so a Reception child can tell them apart (fresh-eyes review, 9 Dec) */
 function pupilCodeLabel(code){ const w = String(code).split('-')[0]; return `${PUPIL_EMOJI[w] || '🐾'} ${code}`; }
 let pwCodes = [];
 function pupilMakeCodes(n){
