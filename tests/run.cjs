@@ -3643,7 +3643,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const after = await pg.evaluate(() => { const v = !document.getElementById('airFrame').getAttribute('src'); localStorage.removeItem('fab-me'); return v; });
     await pg.close();
     assert(/Fab Air/.test(tile) && /ages 10 and up/.test(tile), 'the Games page has a Fab Air tile that says who it is for: ' + tile);
-    assert(/Pilot kestrel-611/.test(r.home) && /All missions/.test(r.home) && /Free flight/.test(r.home) && r.n === 7 && r.ac === 'kestrel,puffin,skyliner' && r.ap === 6, 'the hangar greets the pilot by Fab code: 7 missions, 3 aircraft, 6 airports: ' + JSON.stringify(r));
+    assert(/kestrel-611/.test(r.home) && /Departures/.test(r.home) && /All missions/.test(r.home) && /Free flight/.test(r.home) && r.n === 7 && r.ac === 'kestrel,puffin,skyliner' && r.ap === 6, 'the hangar greets the pilot by Fab code: 7 missions, 3 aircraft, 6 airports: ' + JSON.stringify(r));
     assert(cards === 'first,thames,loch,lakes,belfast,giza,jet' && after, 'the seven missions are listed, and Back returns to Games and closes the game: ' + cards);
   });
   await test('Round 61: Fab Air flies kindly: Easy can’t stall, Normal can and recovers, the autopilot can finish every mission, and nothing shows a crash', async () => {
@@ -3719,7 +3719,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       return out; });
     await pg.close();
     assert(r.mos === '12,14,11,8,12,8,0' && r.files === 'true,true,true,true', 'sharp pieces answer over the missions and Giza, the wider pack elsewhere, and their files are in the app: ' + JSON.stringify([r.mos, r.files]));
-    assert(r.giza === 'true|true|land' && r.lm === '14|true', 'Giza has real ground height, and there are 14 landmarks to see: ' + JSON.stringify([r.giza, r.lm]));
+    assert(r.giza === 'true|true|land' && r.lm === '17|true', 'Giza has real ground height, and there are 17 landmarks to see (Belfast’s three added in round 70): ' + JSON.stringify([r.giza, r.lm]));
     assert(r.jetUp === 'true|true|true|0' && r.jetSlow === 'false|true' && r.jetLand === 'true|runway|true|1', 'the Skyliner lifts off cleanly, can’t stall on Easy, and the autopilot lands it gently on a runway: ' + JSON.stringify([r.jetUp, r.jetSlow, r.jetLand]));
     assert(r.places === 'true|true|true|true|true|true' && r.places2, 'the Skyliner is kept off the short runways and Giza is offered: ' + r.places);
   });
@@ -4118,31 +4118,34 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/Miss Bell: “Antoni Gaudí designed Park Güell in Barcelona\.” \(Featured Artists: Gaudí\)\n   Should sound like: Gow-dee/.test(list.out) && /^mailto:/.test(list.mail), 'the sounds-wrong ticks build a list to copy or email: ' + list.out);
     assert(nd >= 15 && kept.count === '1 of ' + nd + ' checked' && kept.ticked && kept.open >= 4, 'a draft ticked as checked stays ticked on this computer: ' + JSON.stringify(kept));
   });
-  await test('Round 69: the wait between goes is off unless switched on, and each two-player game has its own switch', async () => {
+  await test('Round 69: the wait between goes starts on only for Connect 4 and Noughts and Crosses, and each two-player game has its own switch', async () => {
     const pg = await newPage('/index.html?quiet=1');
     const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}; Object.keys(localStorage).filter(k => /^fab-turnpause/.test(k)).forEach(k => localStorage.removeItem(k));
       const gateUp = id => !!document.querySelector('#' + id + ' .ft-gate:not([hidden])'), n = () => C4.grid.flat().filter(Boolean).length;
       showScreen('screen-c4'); c4Init(); await wait(100); const col = c => [...document.querySelectorAll('#c4Board .c4-cell')].find(x => x.dataset.col == c && x.dataset.row == 0);
-      col(3).click(); col(3).click(); await wait(400); col(4).click(); out.c4 = [n(), gateUp('screen-c4'), document.querySelector('#screen-c4 .ft-toggle').textContent].join('|');
+      col(3).click(); col(3).click(); await wait(400); out.c4 = [n(), gateUp('screen-c4'), document.querySelector('#screen-c4 .ft-toggle').textContent].join('|');
       out.toggles = ['screen-c4', 'screen-ttt', 'screen-checkers', 'screen-pairs', 'screen-shuffleboard', 'screen-battleships2'].map(id => (document.querySelector('#' + id + ' .ft-toggle') || {}).textContent || 'none').join('|');
-      /* switching it on for Connect 4 leaves Noughts and Crosses alone */
-      document.querySelector('#screen-c4 .ft-toggle').click(); c4Init(); await wait(50); col(1).click(); out.c4on = [gateUp('screen-c4'), localStorage.getItem('fab-turnpause-c4'), localStorage.getItem('fab-turnpause-ttt')].join('|');
-      showScreen('screen-ttt'); TTT.mode = 'pvp'; tttInit(); document.querySelector('#tttBoard [data-i="4"]').click(); await wait(400); document.querySelector('#tttBoard [data-i="0"]').click(); out.ttt = [TTT.grid.filter(Boolean).length, gateUp('screen-ttt'), document.querySelector('#screen-ttt .ft-toggle').textContent].join('|');
+      /* switching it off for Connect 4 leaves Noughts and Crosses on */
+      document.querySelector('#screen-c4 .ft-toggle').click(); c4Init(); await wait(50); col(1).click(); await wait(400); col(2).click(); out.c4off = [n(), gateUp('screen-c4'), localStorage.getItem('fab-turnpause-c4'), localStorage.getItem('fab-turnpause-ttt')].join('|');
+      showScreen('screen-ttt'); TTT.mode = 'pvp'; tttInit(); document.querySelector('#tttBoard [data-i="4"]').click(); await wait(400); out.ttt = [TTT.grid.filter(Boolean).length, gateUp('screen-ttt'), document.querySelector('#screen-ttt .ft-toggle').textContent].join('|');
       return out; });
     await pg.evaluate(() => { showScreen('screen-pairs'); try{ fabGameMount('screen-pairs'); }catch(e){} });
     const fr = await (await pg.waitForSelector('.game-frame[data-game="pairs"]')).contentFrame(); await fr.waitForFunction(() => typeof pauseOn === 'function');
     const pairs = await fr.evaluate(() => { const a = pauseOn(); localStorage.setItem('fab-turnpause-pairs', 'on'); const b = pauseOn(); localStorage.removeItem('fab-turnpause-pairs'); return a + '|' + b; });
     await pg.close();
-    assert(r.c4 === '2|false|✋ Wait between goes: off', 'Connect 4 starts with the wait off: a double tap still plays once, and the next player can go straight away: ' + JSON.stringify(r));
-    assert(r.toggles.split('|').length === 6 && r.toggles.split('|').every(t => t === '✋ Wait between goes: off'), 'each two-player game has its own switch, off to start: ' + r.toggles);
-    assert(r.c4on === 'true|on|' && r.ttt === '2|false|✋ Wait between goes: off', 'switching the wait on for Connect 4 leaves Noughts and Crosses as it was: ' + JSON.stringify(r));
+    assert(r.c4 === '1|true|✋ Wait between goes: on', 'Connect 4 starts with the wait on: a double tap plays once and the board waits: ' + JSON.stringify(r));
+    assert(r.toggles === ['on', 'on', 'off', 'off', 'off', 'off'].map(x => '✋ Wait between goes: ' + x).join('|'), 'each two-player game has its own switch: on for Connect 4 and Noughts and Crosses, off for the rest: ' + r.toggles);
+    assert(r.c4off === '2|false|off|' && r.ttt === '1|true|✋ Wait between goes: on', 'switching the wait off for Connect 4 leaves Noughts and Crosses on: ' + JSON.stringify(r));
     assert(pairs === 'false|true', 'Fab Fox Pairs reads its own switch: ' + pairs);
   });
-  await test('Round 69: Fab Air’s hangar is a game title screen, and Fab rides along as co-pilot with spoken tips, warnings and well dones', async () => {
+  await test('Round 69/70: Fab Air’s start page is an airline-style website, and Fab rides along as co-pilot with spoken tips, warnings and well dones', async () => {
     const pg = await browser.newPage({ viewport:{ width:1280, height:800 } }); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
     await pg.goto(base + '/fabair.html?learner=kestrel-691'); await pg.waitForFunction(() => !!window.FabAir);
     const r = await pg.evaluate(async () => { const out = {}, F = FabAir, H = { headless:true }, V = F.voices, deg = 180 / Math.PI;
-      const m = document.getElementById('menu'); out.home = [!!m.querySelector('.hz-title h1'), /Cadet/.test(m.textContent), /Pilot kestrel-691/.test(m.textContent), (m.querySelector('.hz-play') || {}).dataset ? m.querySelector('.hz-play').dataset.mission : '', !!m.querySelector('[data-hello]'), !!m.querySelector('[data-leave]'), document.activeElement === m.querySelector('.hz-play')].join('|');
+      const m = document.getElementById('menu'), bp = m.querySelector('.fa-pass [data-mission]'); out.home = [!!m.querySelector('.fa-hero h1'), /Cadet/.test(m.textContent), /kestrel-691/.test(m.querySelector('.fa-pilot').textContent), bp ? bp.dataset.mission : '', !!m.querySelector('[data-hello]'), !!m.querySelector('[data-leave]'), document.activeElement === bp].join('|');
+      /* round 70: the airline-style page: departures for every mission, destinations, and a Free flight tab with Snowdon */
+      out.air = [m.querySelectorAll('#faBoard [data-mission]').length, m.querySelectorAll('.fa-dest .fa-card').length, /EDI/.test(m.querySelector('.fa-route').textContent)].join('|');
+      m.querySelector('[data-hztab="free"]').click(); out.free = [!!document.querySelector('#menu [data-fly="free"]'), !!document.querySelector('#menu [data-ff="place:snowdon"]')].join('|'); document.querySelector('#menu [data-hztab="missions"]').click();
       const fk = Object.keys(V).filter(k => /^f_/.test(k)); let ok = 0; for(const k of fk){ const q = await fetch('fabair/snd/' + k + '.mp3'); if(q.ok && (await q.blob()).size > 3000) ok++; } out.clips = fk.length + '|' + ok;
       out.words = ['f_bear_r', 'f_hard_l', 'f_on', 'f_w_low'].map(k => V[k][0]).join('|');
       /* in a mission: Fab says which way to turn, then "continue as you are" once back on course */
@@ -4158,13 +4161,68 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       F.show('settings'); out.set = /Fab’s tips/.test(document.getElementById('menu').textContent) + '|' + !!document.querySelector('[data-set="copilot:fewer"]');
       return out; });
     await pg.close();
-    assert(r.home === 'true|true|true|first|true|true|true', 'the hangar has a big title, the pilot’s rank, a Play button for the next mission (first to be picked), Hear Fab and the way back: ' + r.home);
+    assert(r.home === 'true|true|true|first|true|true|true' && r.air === '7|7|true' && r.free === 'true|true', 'the start page is an airline’s website: the pilot’s rank, a boarding pass for the next mission (picked first), departures, destinations, Free flight with Snowdon, Hear Fab and the way back: ' + JSON.stringify([r.home, r.air, r.free]));
     assert(r.clips === '30|30' && r.words === 'Bear right a little.|Hard left! It’s behind us.|Spot on. Continue as you are.|Warning! We’re getting low. Pull up gently.', 'Fab’s 30 lines are recorded: ' + JSON.stringify(r));
     assert(/Fab:f_hard_[lr]/.test(r.hard) && /HARD/.test(r.cue), 'with the ring behind, Fab says hard left or right and a big arrow shows it: ' + JSON.stringify(r));
     assert(/Fab:f_bear_r/.test(r.bear.replace(r.hard, '')), 'a little off course, Fab says bear right: ' + r.bear);
     assert(/Fab:f_on2?\b/.test(r.on.replace(r.bear, '')), 'back on course, Fab says continue as you are: ' + r.on);
     assert(/Fab:f_w_slow/.test(r.warn) && /warn/.test(r.warn), 'too slow, Fab gives a calm warning: ' + r.warn);
     assert(r.off === true && r.set === 'true|true', 'Fab’s tips can be fewer or switched off: ' + JSON.stringify(r));
+  });
+  /* ---------- Round 70 (9 Dec): updates 20 to 24 ---------- */
+  await test('Round 70: Plan a week can fill a week from more units (the Victorians, Four Operations, Year 4 Challenge and more), and their session lessons open', async () => {
+    const tctx = await browser.newContext({ viewport:{ width:1366, height:860 } }); await tctx.clock.setFixedTime(new Date('2026-12-07T09:30:00'));      /* a Monday */
+    const tp = await tctx.newPage(); tp.on('pageerror', e => errors.push('round 70 units: ' + e.message));
+    await tp.goto(base + '/index.html'); await tp.waitForFunction(() => typeof showScreen === 'function' && window.FabBooklets); await tp.waitForTimeout(300);
+    const r = await tp.evaluate(() => { const B = FabBooklets, out = {}; out.units = Object.keys(B.units).join(',');
+      out.ses = ['victorians', 'fourops34', 'fourops56', 'year4', 'toolkit', 'rexduck'].map(k => k + ':' + B.sessionsOf(k).length).join(' ');
+      const y4 = B.sessionsOf('year4'), kid = B.byId(y4[0].id); out.kid = [!!kid, kid && kid.hide, kid && kid.pages.length, B.all().some(b => b.id === y4[0].id), B.all().some(b => b.id === 'y4-challenge-maths')].join('|');
+      return out; });
+    await tapText(tp, /teachers’ area/); await tp.waitForTimeout(200); await tapText(tp, /^.{0,3}my classes/, '#screen-teach'); await tp.waitForTimeout(150);
+    await tapText(tp, /add a class/, '#screen-teach'); await tp.fill('#tcEn', 'Pioneers'); await tapText(tp, /make a new code/, '#screen-teach'); await tp.waitForTimeout(80);
+    await tapText(tp, /save this class/, '#screen-teach'); await tp.waitForTimeout(150); await tapText(tp, /^←/, '#screen-teach'); await tp.waitForTimeout(150);
+    await tapText(tp, /plan a week/, '#screen-teach'); await tp.waitForTimeout(250); await tapText(tp, /fill this week from a unit/, '#screen-teach'); await tp.waitForTimeout(100);
+    await tp.selectOption('#tpUk', 'year4'); await tp.waitForTimeout(150); await tapText(tp, /put the next/, '#screen-teach'); await tp.waitForTimeout(250);
+    const plan = await tp.evaluate(() => { const P = JSON.parse(localStorage.getItem('fab-teach-plans') || '{}'), k = Object.keys(P).find(x => /^Pioneers\|/.test(x)); return k ? P[k].days.map(d => (d.main || '-') + '@' + (d.mt || '')).join(' ') + ' | ' + P[k].unit : 'none'; });
+    const opened = await tp.evaluate(async () => { FabBooklets.open('y4-challenge-maths-year41', 1, { teach:true, back:'screen-teach' }); await new Promise(r => setTimeout(r, 300)); return document.querySelector('.screen.active').id + '|' + /Number Detective|confident/i.test(document.querySelector('.screen.active').textContent); });
+    await tctx.close();
+    assert(/carol,victorians,fourops34,fourops56,year4,toolkit,rexduck/.test(r.units) && r.ses === 'victorians:3 fourops34:3 fourops56:3 year4:8 toolkit:4 rexduck:4', 'seven units, each with its sessions: ' + JSON.stringify(r));
+    assert(r.kid === 'true|true|2|false|true', 'a session made from part of a long lesson is its own lesson, kept out of the Library list, while the long lesson still shows there: ' + r.kid);
+    assert(/^b:y4-challenge-maths-year41@Session 1: Number Detective .*b:y4-challenge-english-year42@Session 2: Dickens’ foggy street.*\| Year 4 Challenge/.test(plan), 'the week fills with Year 4 Challenge sessions 1 and 2: ' + plan);
+    assert(/\|true$/.test(opened), 'a session lesson opens: ' + opened);
+  });
+  await test('Round 70: picture-only choices show and say their word, the maps load only when needed, and the accessibility fixes hold', async () => {
+    const pg = await browser.newPage({ viewport:{ width:1280, height:860 } }); pg.on('pageerror', e => errors.push('round 70 a11y: ' + e.message));
+    const asked = []; pg.on('request', q => asked.push(q.url()));
+    await pg.goto(base + '/index.html?learner=otter-482'); await pg.waitForFunction(() => typeof showScreen === 'function' && window.FabVoice); await pg.waitForTimeout(600);
+    const first = asked.some(u => /\/maps\.js/.test(u));
+    const r = await pg.evaluate(async () => { const out = {}, V = FabVoice;
+      out.words = ['🍇', '🍌', '🍎', '🍓'].map(e => window.FAB_PICWORD[e] + ':' + !!V.bellClip(window.FAB_PICWORD[e])).join(' ');
+      out.btn = pwWord('🍇');
+      /* a map asked for before the maps arrive waits for a moment, then is drawn in place */
+      const box = document.createElement('div'); document.body.appendChild(box); box.innerHTML = FabVis.html({ t:'uk' }, { ask:'Which country is Wales?', ans:'Wales' }); out.wait = !!box.querySelector('.fv-mapwait');
+      for(let i = 0; i < 40 && box.querySelector('.fv-mapwait'); i++) await new Promise(r => setTimeout(r, 100)); out.drawn = !box.querySelector('.fv-mapwait') && !!box.querySelector('svg'); box.remove();
+      /* accessibility: names match the words on screen, no button inside a button, every checkers square has a name, full-size buttons are large text */
+      showScreen('screen-hub'); await new Promise(r => setTimeout(r, 200)); const who = document.getElementById('whoBtn'), hero = document.getElementById('fwHero');
+      out.names = [who ? !who.hasAttribute('aria-label') : 'nowho', hero ? !hero.hasAttribute('role') && hero.querySelector('.fw-go').tabIndex === 0 : 'nohero', !document.querySelector('.learn-tile[aria-label]')].join('|');
+      showScreen('screen-checkers'); await new Promise(r => setTimeout(r, 200)); const sq = [...document.querySelectorAll('#ckBoard .ck-cell')]; out.ck = sq.length + '|' + sq.every(b => /^Row \d+, column \d+/.test(b.getAttribute('aria-label') || ''));
+      showScreen('screen-countdown'); await new Promise(r => setTimeout(r, 100)); out.big = parseFloat(getComputedStyle(document.getElementById('cdStart')).fontSize) >= 18.66;
+      out.c4 = document.getElementById('c4Board').getAttribute('role');
+      return out; });
+    await pg.close();
+    assert(r.words === 'grapes:true bananas:true apples:true strawberries:true' && /data-word="grapes"/.test(r.btn), 'each fruit picture has its word, shown and in Miss Bell’s recording: ' + JSON.stringify(r));
+    assert(!first && r.wait && r.drawn, 'the landing page does not fetch the maps; a map waits for them, then draws: ' + JSON.stringify([first, r.wait, r.drawn]));
+    assert(r.names === 'true|true|true' && /^\d+\|true$/.test(r.ck) && parseInt(r.ck) >= 36 && r.big && r.c4 === 'group', 'accessibility fixes: names, one control per card, checkers square names, large button text: ' + JSON.stringify(r));
+  });
+  await test('Round 70: Fab Air has Snowdon drawn from the Welsh laser survey, and Belfast’s Titanic Belfast, Samson and Goliath', async () => {
+    const pg = await browser.newPage(); pg.on('pageerror', e => errors.push(`/fabair.html: ${e.message}`));
+    await pg.goto(base + '/fabair.html?learner=kestrel-701'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const F = FabAir, out = {}; let ok = 0;
+      for(const x of [4002, 4003]) for(const y of [2665, 2666]){ const q = await fetch('fabair/pack/s13_' + x + '_' + y + '.jpg'); if(q.ok && (await q.blob()).size > 20000) ok++; }
+      out.pieces = ok; out.start = F.AIR.some(a => a.id === 'snowdon'); out.lm = ['Titanic Belfast', 'Samson', 'Goliath'].every(n => F.landmarks().some(x => x.replace('*', '') === n));
+      F.show('credits'); out.credit = /Cardiff and Snowdon: the Welsh 1 m LiDAR/.test(document.getElementById('menu').textContent); return out; });
+    await pg.close();
+    assert(r.pieces === 4 && r.start && r.lm && r.credit, 'Snowdon’s four sharp pieces, a Snowdon start, Belfast’s three new landmarks and the credit: ' + JSON.stringify(r));
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
