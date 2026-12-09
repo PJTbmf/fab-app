@@ -4266,6 +4266,14 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(r.who === 'Wren|g|true' && r.pack === 'history-flightpath-y34:1', 'Wren is a girl with recorded lines, and the world links to the Stone Age step of the history flightpath: ' + JSON.stringify(r));
     assert(r.how === 'How a roundhouse was built|6|beaker', 'Make and do has a timeline, a Beaker pattern and a roundhouse to explain: ' + r.how);
   });
+  await test('Round 72: Fab Air spots a shared screen (a browser with no graphics chip) and starts on its simplest picture', async () => {
+    const pg = await browser.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto(base + '/fabair.html?learner=kestrel-672'); await pg.waitForFunction(() => !!window.FabAir);
+    const r = await pg.evaluate(async () => { const F = FabAir; await F.start({ ac:'kestrel', start:{ air:[51.5, -0.12, 900, 0] }, tod:'day' }); await new Promise(res => setTimeout(res, 3500));
+      const W = F.world(), sc = W.scene; return [F.quality(), W.targetFrameRate, W.resolutionScale < .4, sc.skyAtmosphere.show, /shared screen/.test(document.getElementById('toast').textContent)].join('|'); });
+    await pg.close();
+    assert(r === 'shared|30|true|false|true' && !errs.length, 'a test browser draws without a graphics chip, like a co-browsing Web Viewer, so Fab Air uses the shared-screen picture at 30 frames a second and says why: ' + r + ' ' + errs.join(' '));
+  });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
     const r = await ap.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {};
