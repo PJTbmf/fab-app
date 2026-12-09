@@ -90,6 +90,7 @@
     s.best = s.best || {}; s.log = s.log || { flights:0, secs:0, landings:0, km:0, places:{} }; s.set = Object.assign({ assist:'easy', stick:'simple', quality:'auto', sound:'on', radio:'on', copilot:'on' }, s.set || {}); return s; })();
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(SAVE)); }catch(e){} };
   const SET = SAVE.set;
+  if(Q.get('quiet') === '1') SET.sound = 'off';      /* opened from a muted app: start silent; the child can turn sound on (fresh-eyes review, 9 Dec) */
   const totalPts = () => MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).pts || 0), 0);
   const starsOf = pts => pts >= 900 ? 3 : pts >= 600 ? 2 : pts > 0 ? 1 : 0;
 
