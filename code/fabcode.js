@@ -88,6 +88,10 @@
     keep:P('M6 8h28v24H6z', CREAM) + P('M20 27c-5-3.5-8-6-8-9.2 0-2.3 1.8-4 4-4 1.7 0 3 1 4 2.4 1-1.4 2.3-2.4 4-2.4 2.2 0 4 1.7 4 4 0 3.2-3 5.7-8 9.2z', ORANGE),
     fork:P('M20 37V23M20 23L9 11M20 23l11-12') + `<circle cx="8.5" cy="9" r="4.6" fill="${GOLD}" stroke="${INK}" stroke-width="3"/><circle cx="31.5" cy="9" r="4.6" fill="${GLASS}" stroke="${INK}" stroke-width="3"/>`
   };
+  /* round 71 (update 27, Fab draws): forward and turning blocks */
+  ICON.fwd = P('M20 34V9') + P('M11 17l9-9 9 9', CREAM);
+  ICON.turnr = P('M10 33V22a10 10 0 0 1 10-10h9') + P('M24 5.5l7.5 6.5-7.5 6.5z', CREAM);
+  ICON.turnl = P('M30 33V22a10 10 0 0 0-10-10h-9') + P('M16 5.5L8.5 12l7.5 6.5z', CREAM);
   const svg = k => `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k] || ''}</svg>`;
   const uri = k => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${ICON[k]}</svg>`);
   const btn = (k, text, cls, attr) => `<button type="button" class="fc-b ${cls || ''}" ${attr || ''}>${svg(k)}<span>${text}</span></button>`;
@@ -181,6 +185,32 @@
         every:'the cones move each time. Try “if a cone is ahead” inside “repeat until”.' }
     ] }
   ];
+  /* Round 71 (9 Dec, update 27): Fab draws. Fab carries a paintbrush: forward draws a line, and turn changes his direction by an angle in degrees.
+     Year 5 and 6 maths (angles at a point make 360 degrees; regular polygons) with Year 5 and 6 computing (repetition). The turn Fab makes at a corner
+     is the outside angle of the shape, so a square needs 90, a triangle 120 and a hexagon 60. Shapes are checked, not exact routes, so any start works. */
+  PROJECTS.push({ id:'draw', name:'Fab draws', about:'Fab carries a paintbrush. Use forward, turn and repeat to draw shapes, and find the angle for each corner.', levels:[
+    { id:'f1', kind:'draw', name:'A square', cols:9, rows:8, start:[3, 3.5], shape:{ sides:4, len:2 }, blocks:['fwd', 'turnr', 'turnl', 'repeat'],
+      say:'Fab has a paintbrush! Every forward block paints a line. Can you paint a square with sides 2 long?',
+      steps:[`Snap ${K('forward')} under ${K('Go')} and choose 2.`, `Add ${K('turn right')}. A square’s corners are right angles: 90°.`, `Put both inside ${K('repeat')} 4 times, then press ${K('Go')}.`],
+      sol:[['repeat', 4, [['fwd', 2], ['turnr', 90]]]], win:'Four sides, four turns of 90°. Four turns of 90° make 360°: a whole turn.' },
+    { id:'f2', kind:'draw', name:'A triangle', cols:9, rows:8, start:[3, 3.5], shape:{ sides:3, len:3 }, blocks:['fwd', 'turnr', 'turnl', 'repeat'],
+      say:'Now a triangle with three equal sides, each 3 long. The corners inside are 60°, but Fab turns the outside angle.',
+      steps:['Fab turns three times to get all the way round: that is 360° in all.', 'So each turn is 360 ÷ 3. Which angle is that?', `Use ${K('repeat')} 3 times, then press ${K('Go')}.`],
+      sol:[['repeat', 3, [['fwd', 3], ['turnr', 120]]]], win:'Each turn was 120°, because 360 ÷ 3 = 120. The inside angle is 180 − 120 = 60°.' },
+    { id:'f3', kind:'draw', name:'A hexagon', cols:9, rows:8, start:[3, 3.5], shape:{ sides:6, len:2 }, blocks:['fwd', 'turnr', 'turnl', 'repeat'],
+      say:'A hexagon has six equal sides, like a honeycomb cell. Make each side 2 long.',
+      steps:['Six turns make a whole turn of 360°.', 'Work out 360 ÷ 6 for the angle.', `Use ${K('repeat')} and press ${K('Go')}.`],
+      sol:[['repeat', 6, [['fwd', 2], ['turnr', 60]]]], win:'360 ÷ 6 = 60. The more sides a shape has, the smaller each turn.' },
+    { id:'f4', kind:'draw', name:'A star', cols:9, rows:8, start:[2, 3.5], shape:{ sides:5, len:4 }, blocks:['fwd', 'turnr', 'turnl', 'repeat'],
+      say:'A star with five points, each line 4 long. This time Fab turns round twice, so all his turns add up to 720°.',
+      steps:['720 ÷ 5 = ?', 'Put forward 4 and that turn inside repeat 5.', `Press ${K('Go')} and watch the star appear.`],
+      sol:[['repeat', 5, [['fwd', 4], ['turnr', 144]]]], win:'Five turns of 144° make 720°: Fab turned all the way round twice.' },
+    { id:'f5', kind:'draw', name:'My own pattern', cols:9, rows:8, start:[4, 3.5], free:6, blocks:['fwd', 'turnr', 'turnl', 'repeat'],
+      say:'Now design a pattern of your own: at least 6 lines, made with a repeat.',
+      steps:['Try a shape inside a repeat, then add a turn after it.', 'Small numbers keep it on the paper.', `Press ${K('Go')} and admire it.`],
+      sol:[['repeat', 6, [['fwd', 2], ['turnr', 120], ['fwd', 2], ['turnr', 120], ['fwd', 2], ['turnr', 60]]]], win:'A pattern from a repeat: that is how many computer art patterns are made.' }
+  ] });
+  const ANGLES = [30, 45, 60, 72, 90, 108, 120, 135, 144];
   const WORDS = ['Hello!', 'Yum!', 'Hooray!', 'Yip yip!'];
 
   /* ---------- saving (this device only, under the Fab code) ---------- */
@@ -264,12 +294,14 @@
     [['hop', 'Fab hops on the spot.'], ['spin', 'Fab spins round once.'], ['wiggle', 'Fab wiggles from side to side.'], ['grow', 'Fab gets a bit bigger.'], ['shrink', 'Fab gets a bit smaller.'], ['wait', 'Fab waits for a moment.']]
       .forEach(([t, tip]) => defs.push(Object.assign({ type:'fab_' + t, message0:`%1 ${t}`, args0:[img(t)], style:t === 'wait' ? 'fab_loop' : 'fab_look', tooltip:tip }, stack)));
     defs.push(Object.assign({ type:'fab_say', message0:'%1 say %2', args0:[img('say'), { type:'field_dropdown', name:'T', options:WORDS.map(w => [w, w]) }], style:'fab_look', tooltip:'Fab says this.' }, stack));
-    defs.push(Object.assign({ type:'fab_repeat', message0:'%1 repeat %2', args0:[img('repeat'), { type:'field_dropdown', name:'N', options:nums(2, 6) }], message1:'%1', args1:[{ type:'input_statement', name:'DO' }], style:'fab_loop', tooltip:'Everything inside runs this many times.' }, stack));
+    defs.push(Object.assign({ type:'fab_repeat', message0:'%1 repeat %2', args0:[img('repeat'), { type:'field_dropdown', name:'N', options:nums(2, 8) }], message1:'%1', args1:[{ type:'input_statement', name:'DO' }], style:'fab_loop', tooltip:'Everything inside runs this many times.' }, stack));
     [['jump', 'Fab jumps two squares to the right, over whatever is in between.'], ['kick', 'Fab kicks the ball, if it is on the next square.']]
       .forEach(([t, tip]) => defs.push(Object.assign({ type:'fab_' + t, message0:`%1 ${t}`, args0:[img(t)], style:'fab_move', tooltip:tip }, stack)));
     const CONDS = [['next to the ball', 'ball'], ['a cone is ahead', 'cone'], ['the way is clear', 'clear']];
     defs.push(Object.assign({ type:'fab_until', message0:'%1 repeat until %2', args0:[img('until'), { type:'field_dropdown', name:'C', options:CONDS }], message1:'%1', args1:[{ type:'input_statement', name:'DO' }], style:'fab_loop', tooltip:'Everything inside runs again and again until this is true.' }, stack));
     defs.push(Object.assign({ type:'fab_ifelse', message0:'%1 if %2', args0:[img('fork'), { type:'field_dropdown', name:'C', options:[CONDS[1], CONDS[0], CONDS[2]] }], message1:'%1', args1:[{ type:'input_statement', name:'DO' }], message2:'else', message3:'%1', args3:[{ type:'input_statement', name:'ELSE' }], style:'fab_logic', tooltip:'If this is true, the top part runs. If not, the else part runs.' }, stack));
+    defs.push(Object.assign({ type:'fab_fwd', message0:'%1 forward %2', args0:[img('fwd'), { type:'field_dropdown', name:'N', options:nums(1, 6) }], style:'fab_move', tooltip:'Fab walks forward, painting a line this long.' }, stack));
+    [['turnr', 'turn right'], ['turnl', 'turn left']].forEach(([t, w]) => defs.push(Object.assign({ type:'fab_' + t, message0:`%1 ${w} %2`, args0:[img(t), { type:'field_dropdown', name:'A', options:ANGLES.map(a => [a + '°', String(a)]) }], style:'fab_logic', tooltip:`Fab ${w}s on the spot by this many degrees.` }, stack)));
     defs.push({ type:'fab_whenfab', message0:'%1 when I tap Fab', args0:[img('tap')], nextStatement:null, style:'fab_event', tooltip:'The code under this runs every time you tap Fab on the stage.' });
     defs.push({ type:'fab_whenbush', message0:'%1 when I tap the bush', args0:[img('tapbush')], nextStatement:null, style:'fab_event', tooltip:'The code under this runs every time you tap the bramble bush on the stage.' });
     B.common.defineBlocksWithJsonArray(defs);
@@ -295,7 +327,8 @@
   const chain = list => { let first = null, prev = null; (list || []).forEach(it => { const b = blockJSON(it); if(prev) prev.next = { block:b }; else first = b; prev = b; }); return first; };
   function blockJSON(it){
     const [t, n, body] = Array.isArray(it) ? it : [it.t, it.n, it.body], b = { type:'fab_' + t };
-    if(DIRS[t] || t === 'repeat') b.fields = { N:String(n || (t === 'repeat' ? 2 : 1)) };
+    if(DIRS[t] || t === 'repeat' || t === 'fwd') b.fields = { N:String(n || (t === 'repeat' ? 2 : 1)) };
+    if(t === 'turnr' || t === 'turnl') b.fields = { A:String(ANGLES.includes(n) ? n : 90) };
     if(t === 'say') b.fields = { T:WORDS.includes(n) ? n : WORDS[0] };
     if(t === 'until' || t === 'ifelse') b.fields = { C:n || (t === 'until' ? 'ball' : 'cone') };
     if((t === 'repeat' || t === 'until' || t === 'ifelse') && body && body.length) b.inputs = { DO:{ block:chain(body) } };
@@ -318,7 +351,8 @@
     for(let b = block; b; b = b.getNextBlock()){
       if(typeof b.isEnabled === 'function' && !b.isEnabled()) continue;
       const t = b.type.slice(4), it = { t, id:b.id };
-      if(DIRS[t] || t === 'repeat') it.n = clamp(1, parseInt(b.getFieldValue('N'), 10) || 1, 9);
+      if(DIRS[t] || t === 'repeat' || t === 'fwd') it.n = clamp(1, parseInt(b.getFieldValue('N'), 10) || 1, 9);
+      if(t === 'turnr' || t === 'turnl') it.n = parseInt(b.getFieldValue('A'), 10) || 90;
       if(t === 'say') it.n = b.getFieldValue('T');
       if(t === 'until' || t === 'ifelse') it.n = b.getFieldValue('C');
       if(t === 'repeat' || t === 'until' || t === 'ifelse') it.body = readList(b.getInputTargetBlock('DO'));
@@ -356,7 +390,7 @@
   function resetFab(L){
     L = L || LV; if(!L) return;
     const lay = L.kind === 'goal' ? (LAYNOW || (LAYNOW = pickLay(L))) : null;
-    FAB = { x:L.start[0], y:L.start[1], px:L.start[0], py:L.start[1], lift:0, rot:0, sx:1, size:1, say:null, prints:[], got:{}, shake:0,
+    FAB = { x:L.start[0], y:L.start[1], px:L.start[0], py:L.start[1], lift:0, rot:0, sx:1, size:L.kind === 'draw' ? .75 : 1, say:null, prints:[], got:{}, shake:0, hd:0, lines:[], cur:null,
       ball:lay && lay.ball ? { x:lay.ball[0], y:lay.ball[1], px:lay.ball[0], py:lay.ball[1], spin:0 } : null, cones:lay ? lay.cones : [] };
     RUN.bump = null; RUN.passed = false; RUN.scored = false; need = true;
   }
@@ -384,7 +418,7 @@
   }
   const wallAt = (L, x, y) => (L.walls || []).find(w => w[0] === x && w[1] === y);
   const isGoal = (L, x, y) => !!L.goal && y === L.goal[1] && (x === L.goal[0] || x === L.goal[0] + 1);
-  const WHAT = { pond:'the pond', stone:'the stone', log:'the log', edge:'the edge of the grass', cone:'a cone', ball:'the ball', brick:'your build' };
+  const WHAT = { pond:'the pond', stone:'the stone', log:'the log', edge:'the edge of the grass', cone:'a cone', ball:'the ball', brick:'your build', paper:'the edge of the grass' };
 
   function wobbly(g, pts){ g.beginPath(); const n = pts.length; for(let i = 0; i < n; i++){ const a = pts[i], b = pts[(i + 1) % n], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if(!i) g.moveTo(mx, my); else g.quadraticCurveTo(a[0], a[1], mx, my); } const a = pts[0], b = pts[1]; g.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); g.closePath(); }
   function blob(g, cx, cy, rx, ry, seed, n){ n = n || 9; const pts = []; for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2, r = 1 + (rnd(seed + i) - .5) * .2; pts.push([cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]); } wobbly(g, pts); }
@@ -416,11 +450,20 @@
       g.beginPath(); g.moveTo(cx - T * .12, by - T * .32); g.lineTo(cx + T * .12, by - T * .32); g.strokeStyle = CREAM; g.lineWidth = lw * 1.7; g.stroke(); });
     if(F.ball){ const bx = (F.ball.px + .5) * T, by = (F.ball.py + .74) * T, br = T * .17; g.save(); g.translate(bx, by); g.rotate(F.ball.spin || 0); g.beginPath(); g.arc(0, 0, br, 0, Math.PI * 2); g.fillStyle = '#FFFDF7'; g.strokeStyle = INK; g.lineWidth = lw; g.fill(); g.stroke();
       g.fillStyle = INK; g.beginPath(); for(let i = 0; i < 5; i++){ const a = -Math.PI / 2 + i * Math.PI * 2 / 5; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * br * .45, Math.sin(a) * br * .45); } g.closePath(); g.fill(); g.restore(); }
-    if(ok(IMG.fab)){ const h = T * 1.08 * F.size, w = h * IMG.fab.naturalWidth / IMG.fab.naturalHeight, fx = (F.px + .5) * T + Math.sin(F.shake * 30) * F.shake * T * .12, fy = (F.py + .93) * T - F.lift * T;
+    if(L.kind === 'draw'){ g.save(); const X = v => (v + .5) * T;
+      if(!F.lines || !F.lines.length){ const sh = drawModel(L); if(sh.length){ g.setLineDash([T * .1, T * .12]); g.strokeStyle = 'rgba(43,26,18,.28)'; g.lineWidth = lw * 1.4; g.beginPath(); sh.forEach(l => { g.moveTo(X(l[0]), X(l[1])); g.lineTo(X(l[2]), X(l[3])); }); g.stroke(); g.setLineDash([]); } }
+      g.strokeStyle = ORANGE; g.lineWidth = Math.max(4, T * .1); g.lineCap = 'round'; g.beginPath(); (F.lines || []).concat(F.cur ? [F.cur] : []).forEach(l => { g.moveTo(X(l[0]), X(l[1])); g.lineTo(X(l[2]), X(l[3])); }); g.stroke();
+      const a = (F.hd || 0) * Math.PI / 180, cx = X(F.px), cy = X(F.py), r = T * .55; g.fillStyle = GOLD; g.strokeStyle = INK; g.lineWidth = lw; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      g.lineTo(cx + Math.cos(a + 2.6) * r * .45, cy + Math.sin(a + 2.6) * r * .45); g.lineTo(cx + Math.cos(a - 2.6) * r * .45, cy + Math.sin(a - 2.6) * r * .45); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    if(ok(IMG.fab)){ const h = T * 1.08 * F.size, w = h * IMG.fab.naturalWidth / IMG.fab.naturalHeight, fx = (F.px + .5) * T + Math.sin(F.shake * 30) * F.shake * T * .12, fy = (L.kind === 'draw' ? F.py + .5 + F.size * .3 : F.py + .93) * T - F.lift * T;      /* in Fab draws, Fab stands on his paintbrush's point */
       g.save(); g.translate(fx, fy); g.rotate(F.rot); g.scale(F.sx, 1); drawFab(g, h); g.restore();
       if(F.say){ g.font = `italic 700 ${Math.round(T * .2)}px Aleo, Georgia, serif`; const tw = g.measureText(F.say).width, bw = tw + T * .3, bh = T * .36, bx = clamp(lw, fx - bw / 2, W - bw - lw), by = Math.max(lw, fy - h - bh - T * .06);
         g.beginPath(); g.roundRect(bx, by, bw, bh, T * .12); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); g.fillStyle = INK; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(F.say, bx + bw / 2, by + bh / 2 + T * .01); } }
   }
+  /* the lines the model answer paints (shown faintly before Go) */
+  function drawModel(L){ if(L.free) return []; let x = L.start[0], y = L.start[1], hd = 0; const out = [];
+    const walk = list => list.forEach(([t, n, body]) => { if(t === 'repeat') for(let i = 0; i < n; i++) walk(body); else if(t === 'fwd'){ const a = hd * Math.PI / 180, nx = x + Math.cos(a) * n, ny = y + Math.sin(a) * n; out.push([x, y, nx, ny]); x = nx; y = ny; } else if(t === 'turnr') hd += n; else if(t === 'turnl') hd -= n; });
+    walk(L.sol); return out; }
   const cv = $('fcStage'); let TILE = 60, DPR = 1;
   function sizeStage(){
     if(!LV) return; const wrap = $('fcWrap'), W = wrap.clientWidth - 8, H = wrap.clientHeight - 8; if(W < 20 || H < 20) return;
@@ -462,6 +505,11 @@
     else if(t === 'shrink'){ const a = FAB.size, b = clamp(.6, a - .2, 1.6); await anim(340, k => { FAB.size = a + (b - a) * ease(k); }); }
     else if(t === 'say'){ FAB.say = it.n; await anim(1100, () => {}); FAB.say = null; }
     else if(t === 'wait') await anim(600, () => {});
+    else if(t === 'fwd'){ const a = FAB.hd * Math.PI / 180, ox = FAB.px, oy = FAB.py, nx = ox + Math.cos(a) * it.n, ny = oy + Math.sin(a) * it.n;
+      if(nx < -.45 || ny < -.45 || nx > LV.cols - .55 || ny > LV.rows - .55){ SFX.bump(); await anim(360, k => { const s = Math.sin(k * Math.PI) * .25; FAB.px = ox + Math.cos(a) * s; FAB.py = oy + Math.sin(a) * s; FAB.shake = (1 - k) * .5; }); FAB.px = ox; FAB.py = oy; FAB.shake = 0; throw { bump:'paper' }; }
+      SFX.step(); FAB.cur = [ox, oy, ox, oy]; await anim(260 + 170 * it.n, k => { FAB.px = ox + (nx - ox) * k; FAB.py = oy + (ny - oy) * k; FAB.cur[2] = FAB.px; FAB.cur[3] = FAB.py; });
+      FAB.lines.push([ox, oy, nx, ny]); FAB.cur = null; FAB.px = FAB.x = nx; FAB.py = FAB.y = ny; }
+    else if(t === 'turnr' || t === 'turnl'){ const a0 = FAB.hd, a1 = a0 + (t === 'turnr' ? 1 : -1) * it.n; await anim(200 + it.n * 2.4, k => { FAB.hd = a0 + (a1 - a0) * ease(k); }); FAB.hd = ((a1 % 360) + 360) % 360; }
     else if(t === 'jump'){ const nx = FAB.x + 2, y = FAB.y, hit = nx >= LV.cols ? 'edge' : coneAt(nx, y) ? 'cone' : ballAt(nx, y) ? 'ball' : wallAt(LV, nx, y) ? wallAt(LV, nx, y)[2] : null;
       if(hit){ SFX.bump(); await anim(360, k => { FAB.lift = Math.sin(k * Math.PI) * .3; FAB.shake = (1 - k) * .5; }); FAB.shake = 0; FAB.lift = 0; throw { bump:hit }; }
       const ox = FAB.x; SFX.hop(); await anim(520, k => { FAB.px = ox + 2 * ease(k); FAB.lift = Math.sin(k * Math.PI) * .7; }); FAB.prints.push({ x:ox, y, a:Math.PI / 2 }); FAB.x = nx; FAB.px = nx; }
@@ -535,6 +583,7 @@
       if(!RUN.scored) tip = RUN.trace.includes('kick') ? 'The ball stopped before the net. What is in its way?' : 'The ball has not gone in yet. Finish with a kick.';
       else if(!layouts(L).every(lay => simGoal(L, res.plain, lay))){ res.lucky = true; tip = 'Goal! But ' + (L.every || 'things will be somewhere else next time. Will your code still work?'); }
     }
+    else if(L.kind === 'draw') tip = drawTip(L, FAB.lines, res.plain);
     else if(L.goal){
       const left = (L.berries || []).filter((b, i) => !FAB.got[i]).length, on = isGoal(L, FAB.x, FAB.y);
       if(on && left) tip = `Fab found the bush, but ${left === 1 ? 'one berry is' : left + ' berries are'} still on the grass. Can he pick ${left === 1 ? 'it' : 'them'} up on the way?`;
@@ -544,6 +593,18 @@
     if(tip){ res.tip = tip; panel('tip', tip); live(tip); return res; }
     res.ok = true; SFX.win(); const first = !SAVE.done[L.id]; SAVE.done[L.id] = 1; store(); if(first) star(); res.first = first;
     cheer(); panel('win', res); dots(); return res;
+  }
+  /* is the drawing the shape? Closed, the right number of equal sides of the right length (any start, either way round) */
+  function drawTip(L, lines, pl){
+    const n = lines.length, d = l => Math.hypot(l[2] - l[0], l[3] - l[1]), uses = (list, t) => list.some(it => it[0] === t || (it[2] && uses(it[2], t)));
+    if(!n) return 'Fab has not painted anything yet. A forward block paints a line.';
+    if(L.free) return n < L.free ? `That is ${n} line${n === 1 ? '' : 's'}. Try for at least ${L.free}.` : !uses(pl, 'repeat') ? 'Lovely! Now make it with a repeat block, so the pattern repeats.' : null;
+    const S = L.shape, closed = Math.hypot(lines[n - 1][2] - lines[0][0], lines[n - 1][3] - lines[0][1]) < .15, bad = lines.find(l => Math.abs(d(l) - S.len) > .05);
+    if(bad) return `One of the lines is ${Math.round(d(bad) * 10) / 10} long. Each side should be ${S.len} long.`;
+    if(n < S.sides) return `Fab painted ${n} side${n === 1 ? '' : 's'}. This shape needs ${S.sides}. ${uses(pl, 'repeat') ? 'Look at the number on your repeat.' : 'A repeat block saves a lot of blocks.'}`;
+    if(n > S.sides) return `Fab painted ${n} sides, but this shape has ${S.sides}. Try a smaller number on your repeat.`;
+    if(!closed) return 'The lines don’t meet up where Fab started. Look at the angle in your turn block. All the turns must add up to ' + (S.sides === 5 && S.len === 4 ? '720°' : '360°') + '.';
+    return null;
   }
   function cheer(){ const a = () => anim(420, k => { FAB.lift = Math.sin(k * Math.PI) * .4; }); RUN.stop = false; a().then(a).catch(() => {}).then(() => { if(FAB){ FAB.lift = 0; need = true; } }); }
   /* where the model answer walks, for "Show me the way" */
@@ -560,7 +621,7 @@
   function brief(){
     const L = LV, dance = !L.goal, show = L.goal ? 'Show me the way' : L.kind === 'goal' || L.events ? 'Show me how' : 'Show me the dance';
     const low = lowToday(), wayB = btn('eye', show, 'sky', 'data-a="way"'), nextB = btn('plus', low ? 'Add the next block for me' : 'Tired? Add the next block for me', low ? 'gold' : 'leaf', 'data-a="next"');
-    $('fcBrief').innerHTML = `<div class="fc-say"><span class="fc-who dad" role="img" aria-label="Dad"></span><div class="fc-bubble"><b>Dad says</b>${esc(L.say)}${low ? ' Taking it gently today? Tap “Add the next block for me” whenever you like.' : ''}</div></div>
+    $('fcBrief').innerHTML = `<div class="fc-say"><span class="fc-who dad" role="img" aria-label="Fab’s Dad"></span><div class="fc-bubble"><b>Fab’s Dad says</b>${esc(L.say)}${low ? ' Taking it gently today? Tap “Add the next block for me” whenever you like.' : ''}</div></div>
       <div id="fcPanel"></div>
       <ol class="fc-steps">${L.steps.map(s => `<li>${s}</li>`).join('')}</ol>
       <div class="fc-help">${low ? nextB + wayB : wayB + nextB}${helpBtn()}</div>`;
