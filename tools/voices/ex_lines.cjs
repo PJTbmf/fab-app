@@ -4,7 +4,7 @@ require('/home/claude/fab-app/timemachine.js');require('/home/claude/fab-app/exp
 const fs=require('fs');const X=window.FabExplore;const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)};
 eval(fs.readFileSync('/home/claude/fab-app/explorer-voices.js','utf8'));const HAVE=window.FAB_VOICE;
 // the cast: adults keep an adult voice; a guide who is a child gets a child's smaller voice (Ada is nine, Phoebe is ten)
-const VO={narr:{v:'bf_emma'},rome:{v:'bm_george'},egypt:{v:'bm_fable'},greece:{v:'bf_alice',child:[1.15,1.08]},victorian:{v:'bf_lily',child:[1.17,1.09]},space:{v:'bf_isabella'}};
+const VO={narr:{v:'bf_emma'},rome:{v:'bm_george'},egypt:{v:'bm_fable'},greece:{v:'bf_alice',child:[1.15,1.08]},victorian:{v:'bf_lily',child:[1.17,1.09]},space:{v:'bf_isabella'},stone:{v:'bf_alice',child:[1.18,1.1]}};
 const DUNNO='What a good question! I do not know the answer to that one. Ask your teacher. They would love to find out with you.';
 const all=[];
 for(const id of X.order){const w=X.worlds[id];

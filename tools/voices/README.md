@@ -12,6 +12,7 @@ These scripts were run in Claude's workspace, so the paths inside them point the
 | Mr Elder (the head teacher) | Celebration bubbles, the Hall of Fame, kind thoughts and sunny prompts; from round 66 Fox Blocks and Fab's Sanctuary too | `bm_george`, a British man | `voice/elder.mp3` (the app), `elder-fox.mp3`, `elder-sanct.mp3`; list in `cast-clips.js` |
 | Phoebe (ten, Ancient Greece) | Her answers and hello | `bf_alice`, raised to a child's voice (resonances × 1.15, pitch × 1.08) | `explore/voice/greece-ans-*.mp3` |
 | Ada (nine, the Victorians) | Her answers and hello | `bf_lily`, raised to a child's voice (resonances × 1.17, pitch × 1.09) | `explore/voice/victorian-ans-*.mp3` |
+| Wren (nine, Stone Age to Iron Age; round 71) | Her answers and hello | `bf_alice`, raised to a child's voice (resonances × 1.18, pitch × 1.1) | `explore/voice/stone-ans-*.mp3` |
 | Marcus, Nakht, Zara (adults) | Their answers and hello | `bm_george`, `bm_fable`, `bf_isabella` | `explore/voice/{rome,egypt,space}-ans-*.mp3` |
 | Fab Air tower and cabin | Radio and cabin lines | `bm_george`, `bf_isabella` | `fabair/snd/*.mp3` |
 
