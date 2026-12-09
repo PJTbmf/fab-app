@@ -295,7 +295,10 @@
   function logFlight(){ const L = SAVE.log; L.flights++; L.secs += Math.round(S.t); L.km += Math.round(S.km); save(); }
 
   /* ---------- the world: a CesiumJS globe, loaded only when the first flight starts ---------- */
-  const QL = { lite:{ rs:.6, cap:1, sse:5, msaa:1, maxT:12, clouds:8, cache:60, motes:24 }, balanced:{ rs:.85, cap:1.25, sse:3, msaa:1, maxT:13, clouds:20, cache:100, motes:48 }, full:{ rs:1, cap:1.5, sse:2, msaa:4, maxT:13, clouds:34, cache:160, motes:70 } };
+  const QL = { lite:{ rs:.6, cap:1, sse:5, msaa:1, maxT:12, clouds:8, cache:60, motes:24 }, balanced:{ rs:.85, cap:1.25, sse:3, msaa:1, maxT:13, clouds:20, cache:100, motes:48 }, full:{ rs:1, cap:1.5, sse:2, msaa:4, maxT:13, clouds:34, cache:160, motes:70 },
+    /* a shared screen (a browser in the cloud, like a co-browsing Web Viewer, with no graphics chip): the simplest picture, drawn at most 30 times a second */
+    shared:{ rs:.38, cap:1, sse:12, msaa:1, maxT:11, clouds:0, cache:40, motes:0 } };
+  let SHARED = Q.get('shared') === '1';
   let QN = SET.quality !== 'auto' && QL[SET.quality] ? SET.quality : ((navigator.maxTouchPoints > 0 || (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) ? 'balanced' : 'full');
   /* Sharper pictures stream from two outside map servers (EOX in Austria, Amazon's open data). That would be the first time the Fab App asks a
      child's device to contact anyone but the app itself, so it is OFF until BMF decides (data protection). A grown-up can switch it on for one
@@ -376,6 +379,7 @@
       const q = QL[QN];
       W = new C.CesiumWidget('globe', { baseLayer:false, terrainProvider:tp, skyBox:false, skyAtmosphere:new C.SkyAtmosphere(), scene3DOnly:true, shouldAnimate:false, msaaSamples:q.msaa, creditContainer:$('cesCred'),
         contextOptions:{ webgl:{ powerPreference:'high-performance', alpha:false } } });
+      if(SET.quality === 'auto' && (SHARED || softGL())){ SHARED = true; QN = 'shared'; setTimeout(() => toast('This looks like a shared screen, so Fab Air is using its simplest picture. It flies most smoothly on your own device.', 6000), 2500); }      /* round 72: a shared screen starts on the simplest picture straight away */
       const sc = W.scene; sc.screenSpaceCameraController.enableInputs = false; sc.globe.depthTestAgainstTerrain = true; sc.globe.enableLighting = true; sc.highDynamicRange = false;
       sc.globe.baseColor = C.Color.fromCssColorString('#16324f'); sc.backgroundColor = C.Color.fromCssColorString('#8fc3ea'); if(sc.moon) sc.moon.show = false; sc.fog.enabled = true;
       const live = new C.UrlTemplateImageryProvider({ url:EOX + '{z}/{y}/{x}.jpg', maximumLevel:18, credit:'Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)' });
@@ -400,7 +404,10 @@
     worldP.catch(() => { worldP = null; });
     return worldP;
   }
-  function applyQuality(){ if(!W) return; const q = QL[QN], sc = W.scene; W.useBrowserRecommendedResolution = false; W.resolutionScale = q.rs * Math.min(1, q.cap / (window.devicePixelRatio || 1)); sc.globe.maximumScreenSpaceError = q.sse; sc.globe.tileCacheSize = q.cache; try{ sc.msaaSamples = q.msaa; }catch(e){} }
+  /* a browser drawing 3D without a graphics chip (software WebGL) is almost always a shared cloud browser, or a very old device */
+  function softGL(){ try{ const gl = W.scene.context._gl, ext = gl.getExtension('WEBGL_debug_renderer_info'), r = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r); }catch(e){ return false; } }
+  function goShared(why){ SHARED = true; if(SET.quality === 'auto') QN = 'shared'; applyQuality(); buildClouds(); buildMotes(); if(why) toast(why, 6000); }
+  function applyQuality(){ if(!W) return; const q = QL[QN], sc = W.scene; W.targetFrameRate = QN === 'shared' ? 30 : undefined; try{ const lo = QN === 'shared'; sc.globe.enableLighting = !lo; sc.fog.enabled = !lo; if(sc.skyAtmosphere) sc.skyAtmosphere.show = !lo; sc.globe.showGroundAtmosphere = !lo; }catch(e){}      /* the sky and haze cost most without a graphics chip; the plain blue sky stays */ W.useBrowserRecommendedResolution = false; W.resolutionScale = q.rs * Math.min(1, q.cap / (window.devicePixelRatio || 1)); sc.globe.maximumScreenSpaceError = q.sse; sc.globe.tileCacheSize = q.cache; try{ sc.msaaSamples = q.msaa; }catch(e){} }
   /* the aircraft, made from simple shapes in BeMoreFab colours, with #bemorefab lettering and Fab on the tail. x is forwards, y is left, z is up. */
   let FOX = null, decals = [];
   function textTex(txt, css){ const c = document.createElement('canvas'); c.width = 1024; c.height = 192; const g = c.getContext('2d'); g.font = '900 148px "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = css; g.fillText(txt, 512, 102, 1000); return c; }
@@ -625,14 +632,16 @@
       D = C.Cartesian3.normalize(new C.Cartesian3(f[0] * 30 * cs - P.x, f[1] * 30 * cs - P.y, (f[2] * 12 + 2.5) * cs - P.z), new C.Cartesian3()); U = new C.Cartesian3(0, 0, 1); }
     /* speed you can see: the view widens as the aircraft goes faster, and the camera trembles a little on the ground roll and at speed */
     const fv = (60 + 20 * clamp((S.V - a.vs * .7) / (a.vc * 1.05), 0, 1)) * D2R; fovS += (fv - fovS) * Math.min(1, 1.6 * dt); try{ cam.frustum.fov = fovS; }catch(e){}
-    if(!paused && view !== 'show'){ const sh = (S.onGround ? .05 * clamp(S.V / a.vs, 0, 1) : .022 * Math.pow(S.V / a.vc, 2)) * Math.sqrt(cs); P.x += (Math.random() - .5) * sh; P.y += (Math.random() - .5) * sh; P.z += (Math.random() - .5) * sh; }
+    if(!paused && view !== 'show' && QN !== 'shared'){ const sh = (S.onGround ? .05 * clamp(S.V / a.vs, 0, 1) : .022 * Math.pow(S.V / a.vc, 2)) * Math.sqrt(cs); P.x += (Math.random() - .5) * sh; P.y += (Math.random() - .5) * sh; P.z += (Math.random() - .5) * sh; }
     C.Matrix4.multiplyByPoint(enu, P, cam.position); C.Matrix4.multiplyByPointAsVector(enu, D, cam.direction); C.Cartesian3.normalize(cam.direction, cam.direction);
     C.Matrix4.multiplyByPointAsVector(enu, U, T.b); C.Cartesian3.cross(cam.direction, T.b, cam.right); C.Cartesian3.normalize(cam.right, cam.right); C.Cartesian3.cross(cam.right, cam.direction, cam.up);
     hudT += dt; if(hudT > .12){ hudT = 0; hud(); }
   }
   function watchFps(dt){      /* if the picture is slow for a few seconds, switch to a lighter one (once per step down) */
     fpsN++; fpsT += dt; if(fpsT < 4) return; const fps = fpsN / fpsT; fpsN = 0; fpsT = 0; if(SET.quality !== 'auto') return;
-    lowFps = fps < 20 ? lowFps + 1 : 0; if(lowFps >= 2 && QN !== 'lite'){ QN = QN === 'full' ? 'balanced' : 'lite'; lowFps = 0; hiFps = -99; applyQuality(); toast('Switched to a lighter picture to keep the flying smooth.'); }
+    if(QN === 'lite' && fps < 12){ lowFps++; if(lowFps >= 2){ lowFps = 0; hiFps = -99; goShared('The picture is still slow, so Fab Air is using its simplest one. Flying is smoothest on your own device.'); } return; }
+    lowFps = fps < 20 ? lowFps + 1 : 0; if(lowFps >= 2 && QN !== 'lite' && QN !== 'shared'){ QN = QN === 'full' ? 'balanced' : 'lite'; lowFps = 0; hiFps = -99; applyQuality(); toast('Switched to a lighter picture to keep the flying smooth.'); }
+    if(QN === 'shared') return;
     hiFps = fps > 50 ? hiFps + 1 : Math.min(hiFps, 0); if(hiFps >= 2 && QN === 'balanced'){ QN = 'full'; hiFps = -99; applyQuality(); }      /* a fast device gets the sharpest picture (once; it steps back down if that proves too much) */
   }
   /* ---------- the flying display ---------- */
@@ -919,8 +928,8 @@
       <kbd>Autopilot</kbd><span><b>A</b>: flies to the next ring, or lands for you. Move the stick to take over again.</span>
       <kbd>View</kbd><span><b>C</b>: swap between the outside view and the pilot’s seat.</span><kbd>Pause</kbd><span><b>P</b> or Esc. You can stop at any time and nothing is lost.</span></div></div>`,
     settings:(back) => `<div class="m-card"><div class="m-head">${backBtn(back || 'home')}<h2>Settings</h2></div>${assistRow()}
-      <div class="m-set"><span>Picture</span><div class="m-row" style="margin:0">${[['auto', 'Automatic'], ['lite', 'Lite'], ['balanced', 'Balanced'], ['full', 'Full']].map(q => `<button type="button" class="b" data-set="quality:${q[0]}" aria-pressed="${SET.quality === q[0]}">${q[1]}</button>`).join('')}
-      <small class="m-note">Automatic picks what suits this device and gets lighter if the flying turns jerky. Now using: ${QN}.</small></div>
+      <div class="m-set"><span>Picture</span><div class="m-row" style="margin:0">${[['auto', 'Automatic'], ['shared', 'Shared screen'], ['lite', 'Lite'], ['balanced', 'Balanced'], ['full', 'Full']].map(q => `<button type="button" class="b" data-set="quality:${q[0]}" aria-pressed="${SET.quality === q[0]}">${q[1]}</button>`).join('')}
+      <small class="m-note">Automatic picks what suits this device and gets lighter if the flying turns jerky. Shared screen is the simplest picture, for a shared browser such as a Pencil Spaces Web Viewer. Now using: ${QN === 'shared' ? 'shared screen' : QN}.</small></div>
       <span>Sound</span><div class="m-row" style="margin:0">${[['on', 'On'], ['quiet', 'Quiet'], ['off', 'Off']].map(q => `<button type="button" class="b" data-set="sound:${q[0]}" aria-pressed="${SET.sound === q[0]}">${q[1]}</button>`).join('')}<small class="m-note">The engine, the wind and small sounds.</small></div>
       <span>Radio and cabin voices</span><div class="m-row" style="margin:0"><button type="button" class="b" data-set="radio:on" aria-pressed="${SET.radio === 'on'}">On</button><button type="button" class="b" data-set="radio:off" aria-pressed="${SET.radio === 'off'}">Off</button><small class="m-note">The tower and the cabin crew speak, and their words are always shown on screen too.</small></div>
       <span>Fab’s tips</span><div class="m-row" style="margin:0">${[['on', 'On'], ['fewer', 'Fewer'], ['off', 'Off']].map(q => `<button type="button" class="b" data-set="copilot:${q[0]}" aria-pressed="${SET.copilot === q[0]}">${q[1]}</button>`).join('')}<small class="m-note">Fab, your co-pilot, says which way to turn, warns you kindly when you are low or slow, and cheers you on.</small></div>
@@ -984,7 +993,7 @@
   $('menu').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return; const d = b.dataset; if(d.mission || d.fly || d.again) sndPrime();
     if(d.go){ if(d.go === 'resume') return pause(false); if(d.go === 'pause') return pauseCard(); show(d.go, flying && (d.go === 'help' || d.go === 'settings') ? 'pause' : undefined); }
-    else if(d.set){ const [k, v] = d.set.split(':'); if(k === 'sound') sndSet(v); else { SET[k] = v; save(); } if((k === 'radio' || k === 'copilot') && v === 'off') sndQuiet(); if(k === 'quality'){ if(v !== 'auto') QN = v; applyQuality(); } show(SCREEN, flying ? 'pause' : undefined); }
+    else if(d.set){ const [k, v] = d.set.split(':'); if(k === 'sound') sndSet(v); else { SET[k] = v; save(); } if((k === 'radio' || k === 'copilot') && v === 'off') sndQuiet(); if(k === 'quality'){ if(v !== 'auto') QN = v; else if(SHARED) QN = 'shared'; applyQuality(); buildClouds(); buildMotes(); } show(SCREEN, flying ? 'pause' : undefined); }
     else if(d.ff){ const [k, v] = d.ff.split(':'); FF[k] = v; show(SCREEN === 'home' ? 'home' : 'free'); }
     else if(d.hztab){ HZ.tab = d.hztab; show('home'); }
     else if(d.hzjump){ const bd = $('faBoard'); if(bd) bd.scrollIntoView({ behavior:'smooth', block:'start' }); }
