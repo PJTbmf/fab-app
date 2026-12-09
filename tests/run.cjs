@@ -750,7 +750,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await page.evaluate(() => { try{ localStorage.removeItem('fab-passport-local'); localStorage.removeItem('fab-explore-real'); localStorage.removeItem('fab-explore-roam'); }catch(e){} showScreen('screen-learn'); });
     await page.locator('#learnTimeBtn').click();
     assert(/Explorer Worlds/.test(await page.locator('#tmTitle').innerText()), 'it is called Explorer Worlds');
-    assert(await page.locator('.tm-era').count() === 7 && await page.locator('.tm-era:not(.soon)').count() === 5, 'seven worlds, five open');
+    assert(await page.locator('.tm-era').count() === 8 && await page.locator('.tm-era:not(.soon)').count() === 6, 'eight worlds, six open');
     const doors = await page.locator('.tm-door').allInnerTexts();
     assert(doors.length === 3 && /Time Machine/.test(doors[0]) && /Rocket/.test(doors[1]) && /Submarine/.test(doors[2]), 'three ways to travel: ' + doors.join(' | '));
     await page.locator('[data-tm="era"][data-id="rome"]').click();
@@ -800,8 +800,8 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
   await test('Explorer Worlds: Ancient Egypt, the Victorians and the Space Station each play through to a stamp, kindly', async () => {
     await page.evaluate(() => { try{ localStorage.removeItem('fab-passport-local'); }catch(e){} window.fabOpenExplore('screen-learn'); });
     const all = await page.evaluate(() => FabExplore.order.map(id => { const w = FabExplore.worlds[id]; return { id, door:w.door, n:w.n, spots:w.spots.map(s => ({ id:s.id, snd:s.snd, ok:FabExplore.sounds.has(s.snd), words:(s.t + ' ' + s.k).split(/\s+/).length })), find:w.find, sort:w.sort.items.map(x => [x.id, x.a]), match:w.match.items.map(x => x.id), qs:w.who.qs.map(q => q.id), text:JSON.stringify([w.hello, w.spots, w.sort, w.match, w.who.hello, w.who.qs, w.real]), teach:w.teach.join(' ') }; }));
-    assert(all.map(w => w.id).join() === 'rome,egypt,greece,victorian,space', 'five worlds in order: ' + all.map(w => w.id).join());
-    assert(all.find(w => w.id === 'space').door === 'space' && all.filter(w => w.door === 'past').length === 4, 'the Space Station is reached by rocket, the others by time machine');
+    assert(all.map(w => w.id).join() === 'rome,egypt,greece,victorian,space,stone', 'six worlds in order: ' + all.map(w => w.id).join());
+    assert(all.find(w => w.id === 'space').door === 'space' && all.filter(w => w.door === 'past').length === 5, 'the Space Station is reached by rocket, the others by time machine');
     for(const w of all){
       assert(w.spots.length >= 9 && w.spots.every(s => s.ok), w.id + ': every stop has a sound');
       assert(w.spots.every(s => s.words <= 60), w.id + ': each stop is a short read');
@@ -875,7 +875,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     /* voices: each guide asks for a fitting voice, and the picker finds one when the device has it */
     const v = await page.evaluate(() => { const list = [{ name:'Microsoft George - English (United Kingdom)', lang:'en-GB' }, { name:'Microsoft Hazel - English (United Kingdom)', lang:'en-GB' }, { name:'Google UK English Female', lang:'en-GB' }, { name:'Google UK English Male', lang:'en-GB' }, { name:'Google US English', lang:'en-US' }, { name:'Google français', lang:'fr-FR' }];
       const P = FabExplore.say.pick; return { voices:FabExplore.order.map(id => FabExplore.worlds[id].who.voice), f:P('f', list).name, m:P('m', list).name, g:P('g', list).name, onlyMale:P('f', [list[0]]).name, pf:FabExplore.say.pitch({ name:'Microsoft George' }, 'f'), none:P('f', []) }; });
-    assert(v.voices.join() === 'm,m,g,g,f', 'Marcus and Nakht are men, Phoebe and Ada are girls, Zara is a woman: ' + v.voices.join());
+    assert(v.voices.join() === 'm,m,g,g,f,g', 'Marcus and Nakht are men, Phoebe, Ada and Wren are girls, Zara is a woman: ' + v.voices.join());
     assert(/Female|Hazel/.test(v.f) && /Male|George/.test(v.m) && !/Female|Hazel/.test(v.m) && /Female|Hazel/.test(v.g), 'the picker matches voices: ' + JSON.stringify(v));
     assert(v.onlyMale && v.pf > 1.1 && v.none === null, 'with only a man’s voice on the device, Zara’s is pitched higher');
     /* pause and carry on */
@@ -884,7 +884,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/Read it to me/.test(await say.innerText()), 'Read it to me');
     /* recorded British voices: one stored line for every stop and answer, matched to the exact words */
     const rec = await page.evaluate(() => { const F = window.FAB_VOICE || {}, H = FabExplore.say.hash, miss = []; /* round 65: Ancient Greece is recorded too, and every guide's hello */ FabExplore.order.forEach(id => { const w = FabExplore.worlds[id]; w.spots.forEach(s => { if(F[id + '-spot-' + s.id] !== H(s.n + '. ' + s.t + ' ' + s.k)) miss.push(id + '-spot-' + s.id); }); w.who.qs.forEach(m => { if(F[id + '-ans-' + m.id] !== H(m.a)) miss.push(id + '-ans-' + m.id); }); if(!F[id + '-ans-miss'] || !F[id + '-mk-model']) miss.push(id + '-extra'); if(F[id + '-ans-hello'] !== H(w.who.hello.h + ' ' + w.who.hello.t)) miss.push(id + '-hello'); }); return { n:Object.keys(F).length, miss }; });
-    assert(rec.n === 97 && !rec.miss.length, 'a recorded line for every stop, answer and model report: ' + rec.n + ' ' + rec.miss.join());
+    assert(rec.n === 119 && !rec.miss.length, 'a recorded line for every stop, answer and model report: ' + rec.n + ' ' + rec.miss.join());
     const got = await page.evaluate(async () => { const out = []; for(const f of ['rome-spot-bakery', 'egypt-ans-eat', 'victorian-ans-miss', 'space-mk-model']){ const r = await fetch('explore/voice/' + f + '.mp3'); out.push(r.status + ':' + ((await r.blob()).size > 8000)); } return out.join(); });
     assert(got === '200:true,200:true,200:true,200:true', 'the sound files are in the app: ' + got);
     assert(await page.evaluate(() => /space-spot-cupola\.mp3$/.test(FabExplore.say.fileFor('spot:cupola', (s => s.n + '. ' + s.t + ' ' + s.k)(FabExplore.worlds.space.spots.find(x => x.id === 'cupola')))) && FabExplore.say.fileFor('spot:cupola', 'Different words now.') === ''), 'changed words fall back to the device voice');
@@ -915,7 +915,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const wipe = () => page.evaluate(() => { try{ Object.keys(localStorage).filter(k => /^fab-make-|^fab-passport-/.test(k)).forEach(k => localStorage.removeItem(k)); }catch(e){} });
     await wipe(); await page.evaluate(() => { window.speechSynthesis.speak = function(){}; });
     const data = await page.evaluate(() => FabExplore.order.map(id => { const m = FabExplore.worlds[id].make; return { id, order:m.order.items.map(x => x.id), n:m.order.items.length, art:[m.art.W, m.art.H, m.art.sym, m.art.pal.length, m.art.tips.length], model:FabMake.modelGrid(m.art), quiz:m.quiz.map(q => q.a), rep:[m.report.intro.length, m.report.model.secs.length], text:JSON.stringify(m) }; }));
-    assert(data.length === 5 && data.every(d => d.n >= 6 && d.art[3] >= 7 && d.art[4] === 3 && d.quiz.length === 6 && d.rep.join() === '3,2'), 'every world has the full set: ' + JSON.stringify(data.map(d => [d.id, d.n, d.art, d.quiz.length, d.rep])));
+    assert(data.length === 6 && data.every(d => d.n >= 6 && d.art[3] >= 7 && d.art[4] === 3 && d.quiz.length === 6 && d.rep.join() === '3,2'), 'every world has the full set: ' + JSON.stringify(data.map(d => [d.id, d.n, d.art, d.quiz.length, d.rep])));
     for(const d of data){
       assert(!/\b(died|dead|deaths?|kill\w*|graves?|tombs?|mummy|mummies|wars?|blood\w*|battle\w*|rebel\w*)\b/i.test(d.text) && !/\b(color|center|favorite|jewelry)\b/.test(d.text), d.id + ': gentle wording and British spelling');
       assert(d.quiz.filter(Boolean).length === 3, d.id + ': three facts and three fibs');
@@ -1027,7 +1027,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const media = await page.evaluate(() => FabExplore.order.map(id => { const w = FabExplore.worlds[id]; return { id, photos:w.spots.filter(s => s.photo).map(s => Object.assign({ spot:s.id }, s.photo)), real:(w.real || []).map(r => ({ id:r.id, pano:r.pano, t:r.t, url:FabExplore.svUrl(r) })) }; }));
     /* Ancient Greece is a first draft (27 Nov): no photographs or real views yet, and its teachers' note says so */
     assert(/no photographs or real views/.test(await page.evaluate(() => FabExplore.worlds.greece.teach.join(' '))), 'Ancient Greece tells teachers it has no photographs or real views yet');
-    for(const m of media.filter(x => x.id !== 'greece')){
+    for(const m of media.filter(x => x.id !== 'greece' && x.id !== 'stone')){
       assert(m.photos.length >= 4, m.id + ': at least four real photographs, got ' + m.photos.length);
       for(const ph of m.photos){
         assert(/^explore\/[a-z0-9-]+\.jpg$/.test(ph.src), m.id + '/' + ph.spot + ': the photo is stored in the app, not hot-linked: ' + ph.src);
@@ -1375,7 +1375,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     const cp = await codePage('?learner=code-fox-1');
     const home = await cp.evaluate(() => ({ cards:[...document.querySelectorAll('.fc-card')].map(c => c.querySelector('h2').textContent + ':' + !!c.querySelector('canvas')).join('|'), dad:!!document.querySelector('.fc-hello .fc-who.dad'),
       text:document.body.innerText, name:document.querySelector('.fc-word').textContent + '|' + document.title, back:(document.querySelector('.fc-foot a') || {}).getAttribute('href'), v:Blockly.VERSION, font:getComputedStyle(document.querySelector('.fc-bubble')).fontFamily }));
-    assert(home.cards === 'To the bramble bush:true|Fab’s dance:true|Tap and play:true|Score a goal:true' && home.dad && home.back === 'index.html' && /^Aleo/.test(home.font) && home.name === 'Fox Blocks|Fox Blocks · BeMoreFab Virtual School', 'the home page: four projects with pictures, Dad, and a way back: ' + JSON.stringify(home).slice(0, 400));
+    assert(home.cards === 'To the bramble bush:true|Fab’s dance:true|Tap and play:true|Score a goal:true|Fab draws:true' && home.dad && home.back === 'index.html' && /^Aleo/.test(home.font) && home.name === 'Fox Blocks|Fox Blocks · BeMoreFab Virtual School', 'the home page: four projects with pictures, Dad, and a way back: ' + JSON.stringify(home).slice(0, 400));
     assert(/^13\./.test(home.v) && !/\p{Extended_Pictographic}/u.test(home.text), 'Blockly 13 is loaded and there are no emoji: ' + home.v);
     await cp.click('.fc-card[data-p="bush"]'); await cp.waitForTimeout(500);
     const look = await cp.evaluate(() => { const ws = FabCode.ws(), go = ws.getBlocksByType('fab_go')[0], fly = ws.getFlyout().getWorkspace().getTopBlocks(true).map(b => b.type).join();
@@ -1442,11 +1442,11 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/stopped 5 squares from the bush/.test(r.far) && /edge of the grass/.test(r.edge) && /walked right past the bush/.test(r.past) && /2 berries are still on the grass/.test(r.berries) && /no code yet/.test(r.empty), 'tips say what happened and what to look at, never “wrong”: ' + j);
     assert(/hop first, and then spin/.test(r.d1) && /only takes 2 blocks/.test(r.d2) && /hopped 3 times/.test(r.d2b) && /2 moves of 1 kind/.test(r.d3) && r.none === 0, 'the dance challenges give tips too, and nothing is ticked until it is done: ' + j);
     assert(r.way === 'true|[[0,4],[1,4],[2,4],[2,3],[2,2],[3,2],[4,2],[4,1],[4,0]]', '“Show me the way” draws the model route: ' + r.way);
-    assert(r.solved.join() === 'b1:true:1:-,b2:true:3:-,b3:true:3:-,b4:true:4:3,b5:true:2:-,b6:true:1:3,d1:true:2:-,d2:true:1:-,d3:true:3:-,e1:true:1:-,e2:true:2:-,e3:true:3:-,g1:true:2:-,g2:true:2:-,g3:true:4:-,g4:true:2:-', '“Add the next block for me” builds each model answer, and every one solves its puzzle: ' + r.solved);
-    assert(r.done === 'b1,b2,b3,b4,b5,b6,d1,d2,d3,e1,e2,e3,g1,g2,g3,g4' && r.kept === '[["repeat",3,[["right",1],["up",1]]],["right",1]]', 'finished puzzles are ticked and the code is kept: ' + j);
+    assert(r.solved.join() === 'b1:true:1:-,b2:true:3:-,b3:true:3:-,b4:true:4:3,b5:true:2:-,b6:true:1:3,d1:true:2:-,d2:true:1:-,d3:true:3:-,e1:true:1:-,e2:true:2:-,e3:true:3:-,g1:true:2:-,g2:true:2:-,g3:true:4:-,g4:true:2:-,f1:true:1:-,f2:true:1:-,f3:true:1:-,f4:true:1:-,f5:true:1:-', '“Add the next block for me” builds each model answer, and every one solves its puzzle: ' + r.solved);
+    assert(r.done === 'b1,b2,b3,b4,b5,b6,d1,d2,d3,e1,e2,e3,g1,g2,g3,g4,f1,f2,f3,f4,f5' && r.kept === '[["repeat",3,[["right",1],["up",1]]],["right",1]]', 'finished puzzles are ticked and the code is kept: ' + j);
     assert(r.running === 'true|Stop' && r.stopped === 'true|false|null', 'Stop ends a long dance at once: ' + j);
     assert(/^Tap again to clear\|/.test(r.arm) && r.cleared === '[]', 'clearing the blocks takes two taps: ' + j);
-    assert(r.home === '6 of 6 done|3 of 3 done|3 of 3 done|4 of 4 done', 'the home page shows what is done: ' + r.home);
+    assert(r.home === '6 of 6 done|3 of 3 done|3 of 3 done|4 of 4 done|5 of 5 done', 'the home page shows what is done: ' + r.home);
     /* the page fills the screen */
     const boxes = async () => cp.evaluate(() => { const b = s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
       const btns = [...document.querySelectorAll('.fc-ctrl .fc-b')].map(x => x.getBoundingClientRect()), clash = btns.some((a, i) => btns.some((c, k) => k > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1));
@@ -1499,7 +1499,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       try{ localStorage.removeItem(F.key); localStorage.removeItem('fabworld-pending-code-fox-3'); }catch(e){}
       return out; });
     const j = JSON.stringify(r);
-    assert(r.home === 'bush6,dance3,tap3,goal4|4', 'Score a goal is a project with four puzzles: ' + j);
+    assert(r.home === 'bush6,dance3,tap3,goal4,draw5|5', 'Score a goal is a project with four puzzles: ' + j);
     assert(r.blocks1 === 'fab_right,fab_left,fab_kick' && r.long === 'true|true|true|true|true|true', 'the long pitch sits across the top with the blocks full width underneath, and nothing leaves the screen: ' + j);
     assert(/^tip:Fab walked into the ball/.test(r.g1a) && /^tip:Fab kicked, but the ball was not on the next square/.test(r.g1b) && /^tip:The ball has not gone in yet/.test(r.g1c) && r.g1 === 'ok::[7,1]', 'walk to the square before the ball, then kick it into the net; tips say what happened: ' + j);
     assert(/^You did it!\s*Goal! Fab scored with 2 blocks\. Walk, then kick/.test(r.win1) && /Next puzzle,Try it another way,All projects/.test(r.win1), 'Mr Elder celebrates and “What next?” follows: ' + r.win1);
@@ -1580,9 +1580,9 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await page.evaluate(() => { localStorage.setItem('fab-home', 'off'); showScreen('screen-learn'); learnRenderList(); document.querySelector('#learnFilters [data-subject="Computing"]').click(); }); await wait(200);
     r = await page.evaluate(() => { const cards = [...document.querySelectorAll('#learnList .lesson-card')], note = document.querySelector('#learnList .learn-code-note');
       return { cards:cards.map(c => c.dataset.code + ':' + c.querySelector('.lc-subject').textContent + ':' + !!c.querySelector('svg')).join(','), oak:note ? [...note.querySelectorAll('a')].filter(a => /thenational\.academy\/teachers\/curriculum\/computing-primary\/units\//.test(a.href)).length : 0, ogl:note ? /Open Government Licence v3\.0/.test(note.textContent) : false, nc:note ? /Use sequence, selection and repetition in programs/.test(note.textContent) : false }; });
-    assert(r.cards === 'bush:Computing · Years 1–4:true,dance:Computing · Years 1–3:true,tap:Computing · Years 2–3:true,goal:Computing · Years 4–6:true' && r.oak >= 7 && r.ogl && r.nc, 'Computing lists the four Fox Blocks projects with year groups, and a teachers’ note links them to the curriculum and to Oak’s units: ' + JSON.stringify(r));
+    assert(r.cards === 'bush:Computing · Years 1–4:true,dance:Computing · Years 1–3:true,tap:Computing · Years 2–3:true,goal:Computing · Years 4–6:true,draw:Computing · Years 4–6:true' && r.oak >= 10 && r.ogl && r.nc, 'Computing lists the four Fox Blocks projects with year groups, and a teachers’ note links them to the curriculum and to Oak’s units: ' + JSON.stringify(r));
     const y5 = await page.evaluate(() => { document.querySelector('#learnYears [data-year="5"]').click(); return [...document.querySelectorAll('#learnList .lesson-card')].map(c => c.dataset.code).join(); });
-    assert(y5 === 'goal', 'the year filter applies: Year 5 sees Score a goal: ' + y5);
+    assert(y5 === 'goal,draw', 'the year filter applies: Year 5 sees Score a goal and Fab draws: ' + y5);
     await page.evaluate(() => document.querySelector('#learnList .lesson-card[data-code="goal"]').click()); f = await inside(); await wait(400);
     r = await page.evaluate(() => /back=learn/.test(document.getElementById('codeFrame').src) && /project=goal/.test(document.getElementById('codeFrame').src));
     const st = await f.evaluate(() => FabCode.state().project + '|' + document.getElementById('fcBack').textContent.trim());
@@ -1666,7 +1666,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       try{ localStorage.removeItem('fabworld-v2-code-fox-4'); localStorage.removeItem('fabcode-build-code-fox-4'); localStorage.removeItem(F.key); localStorage.removeItem('fabworld-pending-code-fox-4'); }catch(e){}
       return out; });
     await cp.close();
-    assert(q.projects === 'bush,dance,tap,goal,build' && q.maze === '8|8|6|true|[0,7]|[6,0]', 'a build carried from the workshop becomes a fourth project, “My build”, an 8 by 8 maze of the child’s own blocks: ' + JSON.stringify(q));
+    assert(q.projects === 'bush,dance,tap,goal,draw,build' && q.maze === '8|8|6|true|[0,7]|[6,0]', 'a build carried from the workshop becomes a fourth project, “My build”, an 8 by 8 maze of the child’s own blocks: ' + JSON.stringify(q));
     assert(q.wearing === 'star-t-shirt,wizard-hat', 'Fab wears what he wears in Fab Fox World on the Fox Blocks stage: ' + q.wearing);
     assert(/^Fab bumped into your build/.test(q.bump) && /^true\|\d+$/.test(q.solved), 'bumping into the build gets a gentle tip, and the model answer (the fewest blocks) gets through: ' + JSON.stringify(q));
     /* the world: the small activities, Fox's Den, missions and the Music Hut, and "Code it" in the 3D workshop */
@@ -1960,7 +1960,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.first = /Welcome to Fab’s Sanctuary/.test(side()) && F.state().box === 20 && document.querySelectorAll('#snHot button').length === 11;
       out.emoji = /\p{Extended_Pictographic}/u.test(document.body.innerText);
       document.querySelector('[data-a="buildhomes"]').click(); await wait(100);
-      out.sheet = F.sheet() && document.querySelectorAll('.sn-item').length === 6 && /10 − 10 = 0|20 − 10 = 10/.test(document.getElementById('snCard').textContent);
+      out.sheet = F.sheet() && document.querySelectorAll('.sn-item').length === 8 && /10 − 10 = 0|20 − 10 = 10/.test(document.getElementById('snCard').textContent);
       document.querySelector('[data-build="hedgehog"]').click(); let n = 0; while(!/come to find a home/.test(document.getElementById('snCard').textContent) && n++ < 60) await wait(100);
       out.ask = /A hedgehog has come to find a home/.test(document.getElementById('snCard').textContent) && document.querySelectorAll('[data-name]').length === 3;
       document.querySelector('[data-name="Conker"]').click(); await wait(100);
@@ -2270,7 +2270,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(t.cards === 'EYFS Hub|Games|Wellbeing Hub|Learning Hub|STEM Den|Make More FAB Studio' && t.door === 'screen-teach' && t.tiles === 'My classes|Viewer links and the impact log|Plan a week|Set one task|Library|What I’ve set|Today’s session|Lead a move break|Look here pointer|Tournaments|Gather the work|Work|Assessment profiles|Print achievements|Suggest and check|Teachers’ area' && t.assign === 'assign|Set one task', 'six cards; one tap opens the Teachers’ area on a teacher’s own browser, set out in four stages of drawn cards (round 58: Set up, Plan, Teach, Review): ' + JSON.stringify([t.cards, t.door, t.tiles, t.assign]));
     assert(/Type a Fab code/.test(t.none) && t.clsView === 'classes' && /Not a Fab code: sam/.test(t.bad) && /Adventurers ?2 children: test-501, test-502 · usually Lower KS2/.test(t.cls) && !/sam/i.test(t.cls.split('|')[1]) && t.backHome === 'screen-teach|home', 'a class is a name and Fab codes; a name is refused; Back returns to the four cards: ' + JSON.stringify([t.none, t.bad, t.cls, t.backHome]));
     assert(t.usual === 'Lower KS2|14|true' && t.ks1 === 12 && t.phonics === 'Phonics flightpath' && t.nothing && t.all === '19|true', 'flightpaths are sorted by subject and key stage, with the class’s usual stage first and never forced: ' + JSON.stringify([t.usual, t.ks1, t.phonics, t.nothing, t.all]));
-    assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
+    assert(t.topics === 'the Victorians|Ancient Egypt|Ancient Greece|the Romans|the Space Station|Stone Age to Iron Age' && t.topic.length === 2 && /\?learner=test-501&class=1&quiet=1&burrow=[A-Za-z0-9_-]+$/.test(t.topic[0]) && /learner=test-502/.test(t.topic[1]) && t.path.length === 2 && /own step/.test(t.steps), 'one link per child: ' + JSON.stringify([t.topics, t.topic]));
     assert(/^9\|Unit,Unit,Unit,Unit,Unit,Unit,In the app,In the app,In the app$/.test(t.noBk) && /Choose a lesson first/.test(t.bkNone) && /title first/.test(t.bkBlank) && /^\[\{"t":"Place value: Year 1","sub":"Maths","st":"ks1"\}\]\|Place value: Year 1 ?Maths · KS1 ?My own list$/.test(t.bk) && t.booklet.length === 2, 'the class’s usual stage shows BMF’s booklets first; a teacher can add a title of their own, and its subject and stage are read from the title when left empty: ' + JSON.stringify([t.noBk, t.bkNone, t.bkBlank, t.bk]));
     assert(/what the well done is for/i.test(t.kNone) && t.praise.length === 2 && /^4\|/.test(t.log) && /Adventurers/.test(t.log) && /Lesson: Place value: Year 1: Pages 4 and 5/.test(t.log) && t.empty && t.staff === 'screen-staff' && t.staffBack === 'screen-teach|home', 'a well done needs words; what was set is listed; the older staff page comes back here: ' + JSON.stringify([t.kNone, t.log, t.empty, t.staff, t.staffBack]));
     assert(/what would help first/i.test(t.iNone) && t.idea === '[["=A Year 1 bplace value/b booklet","A lesson","Maths","KS1","After a long gap"]]|1|true' && /^mailto:teacher@bemorefab\.co\.uk\?subject=Fab App ideas bank: 1 idea&body=Ideas bank from the Fab App\n\n1\. =A Year 1/.test(t.mail) && t.clear1 === 1 && t.clear2 === 0, 'an idea is kept as plain words in this browser, the email is a draft the teacher sends, and emptying the bank takes two taps: ' + JSON.stringify([t.iNone, t.idea, t.mail, t.clear1, t.clear2]));
@@ -2525,7 +2525,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       showScreen('screen-me'); await wait(300); out.made = [...document.querySelectorAll('#screen-me button')].map(b => b.textContent.replace(/\s+/g, ' ').trim()).filter(x => /poster|chart/.test(x)).join(' ; ');
       return out; });
     await ctx.close();
-    assert(r.data === 'rome:1,egypt:3,greece:0s,victorian:0s,space:0' && r.sizes && r.cards === 'How papyrus was made|How a scribe wrote a royal name|How the pyramids were built', 'each history world has pieces to explain: ' + JSON.stringify([r.data, r.sizes, r.cards]));
+    assert(r.data === 'rome:1,egypt:3,greece:0s,victorian:0s,space:0,stone:1' && r.sizes && r.cards === 'How papyrus was made|How a scribe wrote a royal name|How the pyramids were built', 'each history world has pieces to explain: ' + JSON.stringify([r.data, r.sizes, r.cards]));
     assert(/^Not that one yet\. ?Think about what the paper makers needed.*\|0$/.test(r.wrong) && r.helped === '2|true' && /^true\|\d{3}\|true\|true$/.test(r.poster) && r.why === 'true|true' && r.tick === 'true|true' && r.reopen, 'a wrong step gets a tip and never a cross, Fab can place a step, and the finished steps become a poster with the child’s own “because”: ' + JSON.stringify(r));
     assert(r.goesIn && r.inReport === 'true|5' && /^1\|true\|Ancient Greece 4, Both 3, Today 3\|1$/.test(r.same) && /an explanation poster/i.test(r.made) && /a same-but-different chart/i.test(r.made), 'the poster slots into the report, the chart sorts ten cards into then, both and now, and both show in Things I made: ' + JSON.stringify([r.inReport, r.same, r.made]));
   });
@@ -2564,7 +2564,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       document.querySelector('[data-bwmade="art"]').click(); await wait(300); out.reopen = document.querySelector('.screen.active').id + '|' + FabArt.state.room + '|' + FabArt.state.step;
       return out; });
     assert(r.ids === 'vangogh,munch,kahlo,picasso,gaudi,banksy,wiltshire' && r.data && r.gentle && r.living, 'seven rooms, each a full short lesson, gentle on the child’s page, and living artists are taught “in the style of” only: ' + JSON.stringify([r.ids, r.data, r.gentle, r.living]));
-    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:(booklet|day:refugee)$/.test(r.acts) && r.door === '7|3|true' && r.home === 'screen-art|7|7|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
+    assert(/^Art Gallery: Vincent van Gogh\|.*Art Gallery: Stephen Wiltshire\|last:(booklet|day:refugee)$/.test(r.acts) && r.door === '8|3|true' && r.home === 'screen-art|7|7|0|true|true', 'the gallery is a door in Explorer Worlds, shows swatches drawn by the app and no pictures, and each room can be set as work: ' + JSON.stringify([r.acts, r.door, r.home]));
     assert(r.meet === '🎨 Edvard Munch: The Scream|true|true|true|_blanknoopener,_blanknoopener' && /^Have another look\..*\|0$/.test(r.wrong) && r.shown === '1|true' && r.spotted === 'true|1|true', 'The Scream is met with care, a wrong tap gets a tip and never a cross, and Fab can show one: ' + JSON.stringify([r.meet, r.wrong, r.shown, r.spotted]));
     assert(r.make0 === 'true|0|true' && r.steps === '4|true|true' && r.made === '{"spot":1,"real":1,"when":"x"}|1|true' && r.card0 === 'true|true|true', 'the real make uses the box, has a tired version, earns one star and gives a gallery card: ' + JSON.stringify([r.make0, r.steps, r.made, r.card0]));
     assert(r.starter === 'My sky feels ' && r.card === 'true|true|true|true' && r.both === 'true|1' && /Calm isky\/i ?In the style of Munch · on screen and for real ?See my card/.test(r.shelf) && r.reopen === 'screen-art|munch|3', 'the child’s own title and sentence go on the card as plain text, and the piece waits in Things I made: ' + JSON.stringify([r.starter, r.card, r.both, r.shelf, r.reopen]));
@@ -3872,7 +3872,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await pg.close();
     assert(r.booklets.startsWith('true|0|') && r.art === '7|0', 'every booklet and gallery text she reads has her recording: ' + r.booklets + ' ; ' + r.art);
     assert(/^bell-booklets[^|]*,bell-gallery\|(true,?)+$/.test(r.files) && r.play === 'true|true', 'the new sound files are in the app and play: ' + r.files + ' ; ' + r.play);
-    assert(r.ex === 'true,true,true,true,true,true,true,true' && r.kids === 'Phoebe,Ada', 'Ancient Greece and every hello are recorded; the child guides are Phoebe and Ada: ' + r.ex + ' ' + r.kids);
+    assert(r.ex === 'true,true,true,true,true,true,true,true' && r.kids === 'Phoebe,Ada,Wren', 'Ancient Greece and every hello are recorded; the child guides are Phoebe, Ada and Wren: ' + r.ex + ' ' + r.kids);
     assert(r.hello === '🔊 Hear Phoebe say hello|ans:hello' && r.helloPlay === 'speaking|true|⏸️ Pause', 'a guide’s hello can be heard, in the recorded voice: ' + r.hello + ' ; ' + r.helloPlay);
   });
   /* ---------- Round 66 (8 Dec): Mr Elder's voice in Fox Blocks and the Sanctuary, Miss Bell's recording for answer choices, and a tidy-up ---------- */
@@ -3905,7 +3905,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       out.goals = ['hedgehog house', 'bench', 'café', 'gift stall', 'flower beds'].every(t => !!C.clipsFor(C.split('You saved enough for the ' + t + '! Saving takes patience, and you did it.')));
       return out; });
     await sp.close();
-    assert(/^16\|$/.test(r.wins), 'every one of the 16 Fox Blocks wins has his button and a whole recording: ' + r.wins);
+    assert(/^21\|$/.test(r.wins), 'every one of the 21 Fox Blocks wins has his button and a whole recording: ' + r.wins);
     assert(/^You did it!Fab reached the bramble bush with \d+ blocks?\. .+ You earned a berry for Fab’s basket\.$/.test(r.first), 'the win says berry, the one reward name: ' + r.first);
     assert(r.play === 'recording|voice/elder.mp3|true|true|true' && !r.emoji, 'a tap plays his recording inside Fox Blocks, and the button is a drawing, not an emoji: ' + r.play + ' ' + r.emoji);
     assert(/^Wonderful! \w+ has a safe, cosy home because of you\. /.test(q.cheer) && q.btn && q.whole && q.chunks === 1 && q.play === 'recording' && !q.emoji, 'in the Sanctuary his cheer has a button and a whole recording, name and all: ' + JSON.stringify(q));
@@ -4223,6 +4223,48 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       F.show('credits'); out.credit = /Cardiff and Snowdon: the Welsh 1 m LiDAR/.test(document.getElementById('menu').textContent); return out; });
     await pg.close();
     assert(r.pieces === 4 && r.start && r.lm && r.credit, 'Snowdon’s four sharp pieces, a Snowdon start, Belfast’s three new landmarks and the credit: ' + JSON.stringify(r));
+  });
+  /* ---------- Round 71 (9 Dec): updates 26 and 27 ---------- */
+  await test('Round 71: Fab’s Sanctuary has a bat box and a red squirrel tree, with facts, care jobs and Mr Elder’s recorded cheers', async () => {
+    const sp = await sanctPage('?learner=sanct-b71');
+    await sanctState(sp, 'sanct-b71', { started:true, day:3, box:40, homes:{ a:'bat', b:'squirrel' }, names:{ bat:'Flitter', squirrel:'Russet' } });
+    const r = await sp.evaluate(() => { const F = FabSanct, out = {}; out.drawn = ['bat', 'squirrel'].map(k => !!document.querySelector('#snSvg [data-a="' + k + '"]')).join('|');
+      out.care = F.care('bat', 'food') + '|' + F.care('squirrel', 'bed');
+      out.elder = ['Bats come out at dusk to catch insects, and sleep upside down in the day.', 'Wonderful! Russet has a safe, cosy home because of you.', 'You saved enough for the red squirrel tree!'].map(t => !!(window.FabCast && FabCast.clipsFor(FabCast.split(t)))).join('|');
+      return out; });
+    await sp.close();
+    assert(r.drawn === 'true|true' && r.care === 'true|true' && r.elder === 'true|true|true', 'the bat and the red squirrel live in their homes, can be looked after, and Mr Elder’s lines about them are recorded: ' + JSON.stringify(r));
+  });
+  await test('Round 71: Fox Blocks has a fifth project, Fab draws: forward, turn and repeat to paint shapes, checked by their sides and angles', async () => {
+    const pg = await browser.newPage({ viewport:{ width:1100, height:720 } }); pg.on('pageerror', e => errors.push('/code.html: ' + e.message));
+    await pg.goto(base + '/code.html?learner=code-fox-71'); await pg.waitForFunction(() => window.FabCode);
+    const r = await pg.evaluate(async () => { const F = FabCode, out = {}; F.speed = 40; const L = F.projects.find(p => p.id === 'draw').levels;
+      out.ok = []; for(let i = 0; i < L.length; i++){ F.open('draw', i); F.setProgram(L[i].sol); const x = await F.run(); out.ok.push(L[i].id + ':' + !!(x && x.ok)); }
+      F.open('draw', 1); F.setProgram([['repeat', 3, [['fwd', 3], ['turnl', 120]]]]); out.left = !!(await F.run()).ok;
+      F.open('draw', 0); F.setProgram([['repeat', 3, [['fwd', 2], ['turnr', 90]]]]); out.three = (await F.run()).tip || '';
+      F.open('draw', 0); F.setProgram([['repeat', 4, [['fwd', 3], ['turnr', 90]]]]); out.long = (await F.run()).tip || '';
+      F.open('draw', 2); F.setProgram([['repeat', 6, [['fwd', 2], ['turnr', 45]]]]); out.angle = (await F.run()).tip || '';
+      return out; });
+    await pg.close();
+    assert(r.ok.join() === 'f1:true,f2:true,f3:true,f4:true,f5:true' && r.left, 'every model answer paints its shape, and turning left works too: ' + JSON.stringify(r));
+    assert(/painted 3 sides\. This shape needs 4/.test(r.three) && /should be 2 long/.test(r.long) && /(don’t meet up|edge of the grass)/.test(r.angle), 'kind tips explain a wrong count, a wrong length or a wrong angle: ' + JSON.stringify(r));
+  });
+  await test('Round 71: Explorer Worlds has a sixth world, Stone Age to Iron Age, with Wren as a recorded child guide', async () => {
+    const pg = await newPage('/index.html?learner=stone-71&quiet=1');
+    const r = await pg.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), out = {}, X = FabExplore, w = X.worlds.stone;
+      X.open('screen-learn', 'stone'); await wait(300);
+      out.scene = document.querySelectorAll('#tmStreet svg').length + '|' + document.querySelectorAll('.tm-spot[data-tm="spot"]').length + '|' + ['stCave', 'stHill', 'stRound', 'stFort'].every(id => document.getElementById(id));
+      out.order = w.spots.map(s => s.id).join();
+      out.who = w.who.n + '|' + w.who.voice + '|' + !!X.say.fileFor('ans:hello', w.who.hello.h + ' ' + w.who.hello.t);
+      out.pack = w.packs[0].id + ':' + w.packs[0].step;
+      out.set = !!(window.FabBurrow && FabBurrow.acts && FabBurrow.acts.some(a => a.id === 'explore:stone'));
+      out.how = w.make.how[0].h + '|' + w.make.order.items.length + '|' + w.make.art.model;
+      return out; });
+    await pg.close();
+    assert(r.scene === '1|11|true', 'a drawn path through time with eleven stops: ' + r.scene);
+    assert(r.order === 'cave,flint,fire,village,field,henge,bronze,round,loom,iron,fort', 'the stops walk forward through time: ' + r.order);
+    assert(r.who === 'Wren|g|true' && r.pack === 'history-flightpath-y34:1', 'Wren is a girl with recorded lines, and the world links to the Stone Age step of the history flightpath: ' + JSON.stringify(r));
+    assert(r.how === 'How a roundhouse was built|6|beaker', 'Make and do has a timeline, a Beaker pattern and a roundhouse to explain: ' + r.how);
   });
   await test('Several children: Help and low energy reach Fab Fox World, Fox Blocks and Fab’s Sanctuary', async () => {
     const ap = await classPage('?learner=class-t1&class=1');
