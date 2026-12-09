@@ -15,7 +15,9 @@
    Round 67 (8 Dec): Belfast (Belfast City LIDAR, 2006) and central Edinburgh at 1.5 m.
    Round 69 (8 Dec, Patrick: "a bit more like a game... more spoken elements to encourage the player or give them tips, i.e. bear right, hard left,
    warning, continue as you are"): the hangar screen is now a game title screen, and Fab rides along as co-pilot, saying short tips and
-   well dones in a boy's voice (Settings: Fab's tips, on, fewer or off). */
+   well dones in a boy's voice (Settings: Fab's tips, on, fewer or off).
+   Round 70 (9 Dec): Snowdon (Yr Wyddfa) and its ridges at about 3 m a dot, drawn from the all-Wales 1 m LiDAR. Belfast's newer landmarks, which the
+   2006 survey missed, as drawn shapes: Titanic Belfast and the two Harland and Wolff cranes, Samson and Goliath, placed and sized from the survey. */
 (function(){
   'use strict';
   const Q = new URLSearchParams(location.search), EMBED = Q.get('embed') === '1';
@@ -55,7 +57,7 @@
     { id:'windermere', n:'Windermere', where:'the Lake District', lat:54.385, lon:-2.934, hdg:187 }
   ];
   /* places further afield, where a free flight starts already in the air */
-  const AIR = [{ id:'giza', n:'Pyramids of Giza', where:'Egypt', lat:30.01, lon:31.175, alt:420, hdg:228 }];
+  const AIR = [{ id:'giza', n:'Pyramids of Giza', where:'Egypt', lat:30.01, lon:31.175, alt:420, hdg:228 }, { id:'snowdon', n:'Snowdon (Yr Wyddfa)', where:'Eryri, Wales', lat:53.035, lon:-4.115, alt:1250, hdg:40 }];      /* round 70: Snowdon, drawn from the Welsh laser survey */
   /* big lakes, as circles, so a wheels-only aircraft isn't allowed to "land" on them */
   const LAKES = [[56.208, -4.695, 350], [56.072, -4.585, 2300], [56.033, -4.613, 900], [56.118, -4.62, 1500], [56.16, -4.657, 550], [56.2, -4.693, 500], [56.25, -4.7, 380], [54.383, -2.933, 550], [54.354, -2.935, 380], [54.325, -2.945, 330], [54.6, -6.4, 9000], [57.3, -4.45, 700]];
   const LABELS = [   /* names that float over the real place while you fly near it */
@@ -100,7 +102,7 @@
   const MOS = { 5:[[15, 16, 9, 10]], 6:[[30, 32, 18, 21], [37, 37, 26, 26]], 7:[[60, 64, 37, 43]], 8:[[120, 129, 75, 87], [149, 150, 105, 105]], 10:[[600, 601, 421, 422]],
     11:[[1022, 1024, 680, 681], [1004, 1006, 637, 638], [996, 998, 634, 638], [1004, 1007, 652, 654], [989, 991, 650, 652], [1010, 1011, 663, 664], [1004, 1005, 681, 682], [987, 988, 662, 663]],
     /* levels 13 and 14 hold 3 m and 1.5 m detail drawn from laser-survey heights (13: Edinburgh and the Lake District; 14: London, Manchester Airport, Cardiff Airport, central Edinburgh, Belfast); level 12 is the level-14 areas again at 6 m, for looking across them (the first rectangle of level 12 is Giza) */
-    12:[[2401,  2403,  1689,  1690],  [2045,  2049,  1361,  1362],  [2021,  2022,  1327,  1328],  [2009,  2010,  1363,  1364],  [1980,  1981,  1302,  1303]], 13:[[4018,  4024,  2550,  2553],  [4020,  4030,  2611,  2617]], 14:[[8183,  8196,  5447,  5450],  [8086,  8091,  5308,  5312],  [8037,  8042,  5454,  5457],  [8044,  8048,  5103,  5107],  [7921,  7925,  5211,  5214]] };
+    12:[[2401,  2403,  1689,  1690],  [2045,  2049,  1361,  1362],  [2021,  2022,  1327,  1328],  [2009,  2010,  1363,  1364],  [1980,  1981,  1302,  1303]], 13:[[4018,  4024,  2550,  2553],  [4020,  4030,  2611,  2617],  [4002,  4003,  2665,  2666]], 14:[[8183,  8196,  5447,  5450],  [8086,  8091,  5308,  5312],  [8037,  8042,  5454,  5457],  [8044,  8048,  5103,  5107],  [7921,  7925,  5211,  5214]] };
   const MAXP = 14;
   const hasMos = (P, px, py) => { const R = MOS[P]; if(R) for(const r of R) if(px >= r[0] && px <= r[1] && py >= r[2] && py <= r[3]) return true; return false; };
   /* the best mosaic for one map square: one with enough detail if there is one, else the most detailed coarser one (0 = none) */
@@ -455,6 +457,10 @@
      Each is [name, latitude, longitude, compass bearing of its long side, label height, builder]. In a builder, x runs along the bearing,
      y to its left and z up, in metres. Positions, sizes and colours are a draft for a teacher to check. ---------- */
   const STONE = '#b8a98c', SAND = '#d8b77a';
+  /* a Harland and Wolff gantry crane: two pairs of legs, a long beam across the dock and the trolley on top (yellow, as in Belfast) */
+  const CRANE = (K, top) => { const y = '#f2c230', z = top - 18;
+    [-64, 64].forEach(x => { K.beam([x, -16, 0], [x, -5, z], 4.5, y); K.beam([x, 16, 0], [x, 5, z], 4.5, y); K.box(x, 0, 2, 8, 36, 4, y); K.box(x, 0, z * .5, 4, 22, 3, y); });
+    K.box(0, 0, z + 4, 152, 11, 9, y); K.box(-8, 0, z + 13, 22, 13, 10, y); K.box(46, 0, z + 11, 10, 11, 6, '#d9a91c'); };
   const LMS = [
     ['Tower Bridge', 51.5055, -0.0754, 352, 80, K => { const bl = '#5f9fc6'; K.box(0, 0, 9, 244, 18, 2.5, '#6b6f76');
       [-30.5, 30.5].forEach(x => { K.box(x, 0, 24, 14, 14, 52, STONE); K.pyr(x, 0, 50, 16, 15, '#5b6470'); K.box(x * 3.75, 0, 10, 12, 20, 24, STONE);
@@ -485,6 +491,10 @@
     ['Great Pyramid of Giza', 29.9792, 31.1342, 90, 170, K => { K.pyr(0, 0, -8, 230.3, 146.5, SAND); }],
     ['Pyramid of Khafre', 29.9761, 31.1308, 90, 170, K => { K.pyr(0, 0, -8, 215.3, 144.4, '#d2b074'); K.pyr(0, 0, 91.4, 73.2, 45.6, '#efe3c4'); }],
     ['Pyramid of Menkaure', 29.9725, 31.1283, 90, 95, K => { K.pyr(0, 0, -6, 104, 71, '#cfa56c'); [-60, 0, 60].forEach(x => K.pyr(x, -105, -3, 36, 25, '#cfa56c')); }],
+    ['Titanic Belfast', 54.6081, -5.9099, 0, 50, K => { const al = '#b9c3c9', dk = '#8e9aa2'; K.box(0, 0, 14, 44, 44, 28, dk);
+      [45, 135, 225, 315].forEach(b => { const a = (90 - b) * D2R, c = Math.cos(a), s2 = Math.sin(a); K.beam([6 * c, 6 * s2, 12], [46 * c, 46 * s2, 30], 26, al); K.beam([10 * c, 10 * s2, 2], [40 * c, 40 * s2, 6], 18, dk); }); }],
+    ['Samson', 54.60957, -5.89783, 133, 112, K => { CRANE(K, 92); }],
+    ['Goliath', 54.60468, -5.90486, 133, 104, K => { CRANE(K, 84); }],
     ['Great Sphinx', 29.9753, 31.1376, 90, 50, K => { const c = '#cfae74'; K.box(-12, 0, 5, 57, 13, 14, c); K.box(20, 0, 13, 11, 10, 14, c); K.box(27, 0, 1, 20, 13, 5, c); }]
   ];
   function pyramid(base, h){      /* four flat faces, so each side of a pyramid catches the sun differently */
@@ -861,17 +871,27 @@
       <small class="m-note">${SET.assist === 'easy' ? 'Easy: the aircraft can’t stall, levels its own wings and lifts off by itself.' : 'Normal: you manage the power and speed. Too slow and the wings stop lifting.'}</small></div>
     <span>Stick</span><div class="m-row" style="margin:0"><button type="button" class="b" data-set="stick:simple" aria-pressed="${SET.stick === 'simple'}">Up climbs</button><button type="button" class="b" data-set="stick:pilot" aria-pressed="${SET.stick === 'pilot'}">Pilot style (pull back climbs)</button></div></div>`;
   const SCREENS = {
-    home:() => { const st = MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).stars || 0), 0), max = MISSIONS.length * 3, rk = rank(st), nx = MISSIONS.find(m => ((SAVE.best[m.id] || {}).stars || 0) < 3) || MISSIONS[0], nb = (SAVE.best[nx.id] || {}).stars || 0;
-      return `<div class="hz">${hangarSky()}<div class="hz-main">
-      <div class="hz-title"><h1>Fab Air</h1><p>The whole world from your window seat</p></div>
-      <div class="hz-row"><div class="hz-fab"><img src="code/fab.png" alt="Fab the fox, your co-pilot"><div class="hz-bub"><p id="hzTip">${esc(HZTIPS[Math.floor(Date.now() / 6e4) % HZTIPS.length])}</p><button type="button" class="hz-hear" data-hello="1">${SPK} Hear Fab</button></div></div>
-        <div class="hz-pilot"><div class="hz-badge">${WINGS}<b>${rk[0]}</b></div><p class="hz-name">${CODE ? 'Pilot ' + esc(CODE) : 'Guest pilot'}</p>
-          <div class="hz-bar" role="img" aria-label="${st} of ${max} stars"><span style="width:${Math.round(st / max * 100)}%"></span></div><p class="hz-stat"><b>★ ${st}</b> of ${max} stars · <b>${totalPts()}</b> pilot points</p><p class="hz-next">${rk[1]}</p></div></div>
-      <div class="hz-go"><button type="button" class="b go big hz-play" data-mission="${nx.id}" data-first><small>${nb ? 'Fly again for 3 stars' : st ? 'Your next mission' : 'Your first mission'}</small><span>${esc(nx.n)}</span>${stars(nb)}</button>
-        <button type="button" class="b big hz-btn" data-go="missions">${ICO.map} All missions</button><button type="button" class="b big hz-btn" data-go="free">${ICO.cloud} Free flight</button></div>
-      <p class="hz-places">${['London', 'Edinburgh', 'Belfast', 'Manchester', 'Cardiff', 'Dublin', 'the Lake District', 'Loch Lomond', 'Giza'].map(p => '<span>' + p + '</span>').join('')}</p>
-      <div class="hz-small"><button type="button" class="b" data-go="logbook">Logbook</button><button type="button" class="b" data-go="help">How to fly</button><button type="button" class="b" data-go="settings">Settings</button><button type="button" class="b soft" data-go="credits">Credits</button><button type="button" class="b soft" data-leave="1">‹ Back to Games</button></div>
-      </div></div>`; },
+    home:() => { const st = MISSIONS.reduce((t, m) => t + ((SAVE.best[m.id] || {}).stars || 0), 0), max = MISSIONS.length * 3, rk = rank(st), nx = MISSIONS.find(m => ((SAVE.best[m.id] || {}).stars || 0) < 3) || MISSIONS[0], nb = (SAVE.best[nx.id] || {}).stars || 0, ni = MISSIONS.indexOf(nx);
+      return `<div class="fa">
+      <header class="fa-top"><div class="fa-logo" aria-label="Fab Air">${PLANEMARK}<b>Fab Air</b></div>
+        <nav class="fa-nav" aria-label="Fab Air"><button type="button" data-hztab="missions" aria-pressed="${HZ.tab === 'missions'}">Missions</button><button type="button" data-hztab="free" aria-pressed="${HZ.tab === 'free'}">Free flight</button><button type="button" data-go="logbook">My logbook</button><button type="button" data-go="help">How to fly</button><button type="button" data-go="settings">Settings</button></nav>
+        <div class="fa-pilot" title="${st} of ${max} stars"><span class="fa-wings">${WINGS}</span><span><b>${rk[0]}</b><small>${CODE ? esc(CODE) : 'Guest pilot'} · ★ ${st}</small></span></div></header>
+      <section class="fa-hero">${hangarSky()}<div class="fa-hero-in"><h1>Where would you like to fly today?</h1><p>Real places, real hills, real flying. Your co-pilot Fab comes too.</p>
+        <div class="fa-search" role="region" aria-label="Find a flight"><div class="fa-tabs" role="tablist"><button type="button" role="tab" data-hztab="missions" aria-selected="${HZ.tab === 'missions'}">${ICO.map} Missions</button><button type="button" role="tab" data-hztab="free" aria-selected="${HZ.tab === 'free'}">${ICO.cloud} Free flight</button></div>
+        ${HZ.tab === 'free' ? freeSearch() : missionSearch()}</div></div></section>
+      <main class="fa-main">
+        <div class="fa-two"><div class="fa-pass" aria-label="Your boarding pass"><div class="fa-pass-l"><p class="fa-k">Boarding pass</p><p class="fa-route"><b>${code3(nx, 0)}</b>${PLANEMARK}<b>${code3(nx, 1)}</b></p>
+            <dl><div><dt>Pilot</dt><dd>${CODE ? esc(CODE) : 'Guest'}</dd></div><div><dt>Flight</dt><dd>FA ${101 + ni}</dd></div><div><dt>Seat</dt><dd>1A, the cockpit</dd></div><div><dt>Time</dt><dd>${TOD[nx.tod][0]}</dd></div></dl>
+            <p class="fa-pn">${esc(nx.n)}: ${esc(nx.where)} · about ${nx.mins} minutes ${stars(nb)}</p></div>
+          <div class="fa-pass-r"><button type="button" class="b go big" data-mission="${nx.id}" data-first>${nb ? 'Fly again' : 'Board now'}</button><small>${nb ? 'Go for three stars' : st ? 'Your next mission' : 'Your first mission'}</small></div></div>
+          <div class="fa-fab"><img src="code/fab.png" alt="Fab the fox, your co-pilot"><div class="hz-bub"><p id="hzTip">${esc(HZTIPS[Math.floor(Date.now() / 6e4) % HZTIPS.length])}</p><button type="button" class="hz-hear" data-hello="1">${SPK} Hear Fab</button></div></div></div>
+        <h2 class="fa-h">Departures</h2>
+        <div class="fa-board" id="faBoard" role="table" aria-label="Today’s departures"><div class="fa-row fa-head" role="row"><span role="columnheader">Time</span><span role="columnheader">Flight</span><span role="columnheader">To</span><span role="columnheader">Aircraft</span><span role="columnheader">Your stars</span><span role="columnheader"></span></div>
+          ${MISSIONS.map((m, k) => [m, k]).sort((p, q) => DEP[p[0].tod].localeCompare(DEP[q[0].tod]) || p[1] - q[1]).map(([m, k]) => { const b = SAVE.best[m.id] || {}; return `<div class="fa-row${m === nx ? ' fa-next' : ''}" role="row"><span role="cell" class="fa-t">${DEP[m.tod]}</span><span role="cell">FA ${101 + k}</span><span role="cell"><b>${esc(m.n)}</b><small>${esc(m.where)} · about ${m.mins} min</small></span><span role="cell">${AC[m.ac].n}</span><span role="cell">${stars(b.stars || 0)}</span><span role="cell"><button type="button" class="b ${m === nx ? 'go' : ''} fa-fly" data-mission="${m.id}">${m === nx ? 'Boarding' : b.stars ? 'Fly again' : 'Fly'}</button></span></div>`; }).join('')}</div>
+        <h2 class="fa-h">Popular destinations</h2>
+        <div class="fa-dest">${DEST.map(x => `<button type="button" class="fa-card" ${x[2] ? `data-mission="${x[2]}"` : `data-ffgo="${x[3]}"`}><span class="fa-pic" style="--a:${x[4]};--b:${x[5]}">${x[6]}</span><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>
+        <footer class="fa-foot"><p>${totalPts()} pilot points · ${rk[1]}</p><p><button type="button" class="b" data-go="missions">All missions</button><button type="button" class="b" data-go="logbook">My logbook</button><button type="button" class="b" data-go="help">How to fly</button><button type="button" class="b" data-go="settings">Settings</button><button type="button" class="b soft" data-go="credits">Credits</button><button type="button" class="b soft" data-leave="1">‹ Back to Games</button></p><p class="m-note">Fab Air is a pretend airline in the Fab App. No real flights, no tickets, no money.</p></footer>
+      </main></div>`; },
     missions:() => `<div class="m-card"><div class="m-head">${backBtn('home', 'Hangar')}<h2>Missions</h2></div>
       <div class="m-grid">${MISSIONS.map(m => { const b = SAVE.best[m.id] || {}; return `<button type="button" class="m-pick" data-mission="${m.id}"><b>${esc(m.n)}</b><small>${esc(m.where)} · ${AC[m.ac].kind} · about ${m.mins} minutes</small><span>${esc(m.blurb)}</span>${stars(b.stars || 0)}${b.pts ? '<small>Best: ' + b.pts + ' points</small>' : ''}</button>`; }).join('')}</div>
       ${assistRow()}<p class="m-note">Stuck or tired? Press <b>Autopilot</b> at any time and it flies the next part for you. A mission flown with the autopilot still counts, for one star.</p></div>`,
@@ -908,7 +928,7 @@
       <p><b>Satellite pictures:</b> Sentinel-2 cloudless (https://s2maps.eu) by EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 &amp; 2017. Licence: CC BY 4.0.</p>
       <p><b>Hills and mountains:</b> Mapzen terrain tiles on Amazon’s open data registry, built from open height data, including SRTM and GMTED2010 courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data and information funded by the European Union, ETOPO1 from U.S. National Oceanic and Atmospheric Administration, and Environment Agency LIDAR © Environment Agency copyright and/or database right 2015.</p>
       <p><b>Airports and runways:</b> OurAirports (public domain). <b>3D globe:</b> CesiumJS (Apache 2.0).</p>
-      <p><b>Buildings, trees and bridges in the sharpest areas:</b> drawn from open laser-survey (LiDAR) heights. London, Manchester and the Lake District: the Environment Agency’s LIDAR Composite surface and terrain models (1 m), © Environment Agency copyright and/or database right 2022. All rights reserved. Edinburgh and the Forth: Scottish Public Sector LiDAR Phase 5, Crown copyright Scottish Government and Fugro (2020). Cardiff: the Welsh 1 m LiDAR surface and terrain models from DataMapWales. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. Belfast: Belfast City LIDAR is provided by the Department for Infrastructure (Rivers) with the permission of the copyright owner, Cyient Europe Limited, and licensed under the Open Government Licence v3.0. It was flown in 2006, so newer buildings are missing. All under the Open Government Licence v3.0.</p><p> <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
+      <p><b>Buildings, trees and bridges in the sharpest areas:</b> drawn from open laser-survey (LiDAR) heights. London, Manchester and the Lake District: the Environment Agency’s LIDAR Composite surface and terrain models (1 m), © Environment Agency copyright and/or database right 2022. All rights reserved. Edinburgh and the Forth: Scottish Public Sector LiDAR Phase 5, Crown copyright Scottish Government and Fugro (2020). Cardiff and Snowdon: the Welsh 1 m LiDAR surface and terrain models from DataMapWales. Contains Natural Resources Wales information © Natural Resources Wales and Database Right. All rights reserved. Belfast: Belfast City LIDAR is provided by the Department for Infrastructure (Rivers) with the permission of the copyright owner, Cyient Europe Limited, and licensed under the Open Government Licence v3.0. It was flown in 2006, so newer buildings are missing. All under the Open Government Licence v3.0.</p><p> <b>Radio and cabin voices:</b> made with the Kokoro voice model (Apache 2.0).</p>
       <p><b>Aircraft and landmarks:</b> our own simple designs. The Skyliner is not a real make or model.</p>
       <p class="m-note">The pictures were taken in 2016 and 2017, so newer buildings and runways may be missing. Fab Air is a game: please never use it to plan a real flight.</p></div>`
   };
@@ -918,6 +938,32 @@
   const WINGS = '<svg viewBox="0 0 120 44" width="110" height="40" aria-hidden="true"><path d="M60 22C46 10 24 7 4 9c8 4 14 7 20 9-6 1-11 2-16 4 9 2 17 3 25 3-4 2-7 4-10 6 13 0 25-3 37-9zM60 22c14-12 36-15 56-13-8 4-14 7-20 9 6 1 11 2 16 4-9 2-17 3-25 3 4 2 7 4 10 6-13 0-25-3-37-9z" fill="#F0B913" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="10" fill="#FE4D02" stroke="#2B1A12" stroke-width="2.5"/><path d="M60 16l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#FFF6E6"/></svg>';
   const ICO = { map:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#2B1A12" stroke-width="2"/></svg>',
     cloud:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2" stroke-linejoin="round"/></svg>' };
+  const HZ = { tab:'missions' };
+  const DEP = { morning:'08:15', day:'12:30', evening:'17:45' };
+  const PLANEMARK = '<svg class="fa-mark" viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M2 14c6-1 12-1 18-1l8-9h4l-4 9h6c2 0 4 1 4 2s-2 2-4 2h-6l4 7h-4l-8-7c-6 0-12 0-18-1z" fill="currentColor"/></svg>';
+  /* a destination card: name, line, mission (or a free-flight start), two colours and a drawing */
+  const DSVG = { castle:'<svg viewBox="0 0 64 40"><path d="M8 38V18h6v-5h5v5h6v-8h6v8h6v-5h5v5h6v20z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    bridge:'<svg viewBox="0 0 64 40"><path d="M2 30h60M8 30c6-14 12-14 18 0M26 30c6-14 12-14 18 0M44 30c6-14 12-14 18 0" fill="none" stroke="#FFF6E6" stroke-width="4" stroke-linecap="round"/></svg>',
+    hill:'<svg viewBox="0 0 64 40"><path d="M2 38l18-26 10 12 8-10 24 24z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 12l-5 7h10z" fill="#fff"/></svg>',
+    lake:'<svg viewBox="0 0 64 40"><path d="M4 30l14-18 10 10 8-8 24 16z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="34" rx="24" ry="4" fill="#8fc3ea" stroke="#2B1A12" stroke-width="2"/></svg>',
+    pyramid:'<svg viewBox="0 0 64 40"><path d="M6 38l20-28 20 28zM34 38l14-18 14 18z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    runway:'<svg viewBox="0 0 64 40"><path d="M22 38l6-34h8l6 34z" fill="#FFF6E6" stroke="#2B1A12" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 10v4M32 20v4M32 30v4" stroke="#2B1A12" stroke-width="2"/></svg>' };
+  const DEST = [['Edinburgh', 'Castle, bridges and Arthur’s Seat', 'first', '', '#E85D2A', '#F0B913', DSVG.castle], ['London', 'Along the Thames', 'thames', '', '#3C78B8', '#8fc3ea', DSVG.bridge],
+    ['The Lake District', 'England’s highest mountain', 'lakes', '', '#5C9A4A', '#A6D182', DSVG.hill], ['Snowdon', 'Yr Wyddfa, from the air', '', 'snowdon', '#6E7FA8', '#B8C5E2', DSVG.hill],
+    ['Loch Lomond', 'By seaplane, onto the water', 'loch', '', '#2E8B8B', '#8fd0c9', DSVG.lake], ['Belfast', 'Land on the runway', 'belfast', '', '#B8452A', '#F29B6B', DSVG.runway], ['Giza', 'The three great pyramids', 'giza', '', '#C98A2B', '#F2CF80', DSVG.pyramid]];
+  /* airport-style codes for the boarding pass */
+  function code3(m, end){ if(!end){ const st = m.start || {}; if(st.ap) return ({ EGPH:'EDI', EGLC:'LCY', EGCC:'MAN', EGFF:'CWL', EGAC:'BHD', EIDW:'DUB' })[st.ap] || 'FAB'; if(st.final) return 'BHD'; if(st.water) return 'H2O'; return 'SKY'; }
+    const rg = Array.isArray(m.rings) ? m.rings[m.rings.length - 1] : null, t = m.end === 'water' ? m.zone[3] : m.end === 'runway' ? 'BHD' : rg && rg[3] ? rg[3] : m.where;
+    return t.length === 3 ? t : t.replace(/^the /i, '').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(); }
+  function missionSearch(){ return `<div class="fa-sform"><label><span>From</span><b>Any airport</b></label><label><span>To</span><b>All ${MISSIONS.length} missions</b></label><label><span>Help</span><b>${SET.assist === 'easy' ? 'Easy flying' : 'Normal flying'}</b></label>
+      <button type="button" class="b go big fa-sbtn" data-hzjump="1">Show flights</button></div><p class="fa-tip">Stuck or tired? Press <b>Autopilot</b> at any time, and it flies the next part for you.</p>`; }
+  function freeSearch(){ const jet = !!AC[FF.ac].jet, places = AIRPORTS.filter(a => !(jet && a.short)).map(a => ({ id:a.id, n:a.n })).concat(AC[FF.ac].water ? WATER.map(w => ({ id:w.id, n:w.n + ' (water)' })) : []).concat(AIR.map(p => ({ id:p.id, n:p.n + ' (in the air)' })));
+    if(!places.some(p => p.id === FF.place)) FF.place = jet ? 'EGPH' : 'EGLC'; if(AIR.some(p => p.id === FF.place)) FF.how = 'air';
+    const chip = (k, v, t) => `<button type="button" class="fa-chip" data-ff="${k}:${v}" aria-pressed="${FF[k] === v}">${esc(t)}</button>`;
+    return `<div class="fa-free"><div><span>From</span><div class="fa-chips">${places.map(p => chip('place', p.id, p.n)).join('')}</div></div>
+      <div><span>Aircraft</span><div class="fa-chips">${Object.values(AC).map(a => chip('ac', a.id, a.n)).join('')}</div></div>
+      <div><span>Time of day</span><div class="fa-chips">${Object.keys(TOD).map(k => chip('tod', k, TOD[k][0])).join('')}</div></div>
+      <button type="button" class="b go big fa-sbtn" data-fly="free">Take off</button></div>`; }
   function rank(st){ const R = [[0, 'Cadet'], [3, 'Junior Pilot'], [8, 'First Officer'], [14, 'Captain'], [20, 'Ace Captain']];
     let i = 0; R.forEach((r, k) => { if(st >= r[0]) i = k; }); const nx = R[i + 1]; return [R[i][1], nx ? (nx[0] - st) + ' more ' + (nx[0] - st === 1 ? 'star' : 'stars') + ' to ' + nx[1] : 'The top rank. Well flown!']; }
   function hangarSky(){
@@ -938,7 +984,10 @@
     const b = e.target.closest('button'); if(!b) return; const d = b.dataset; if(d.mission || d.fly || d.again) sndPrime();
     if(d.go){ if(d.go === 'resume') return pause(false); if(d.go === 'pause') return pauseCard(); show(d.go, flying && (d.go === 'help' || d.go === 'settings') ? 'pause' : undefined); }
     else if(d.set){ const [k, v] = d.set.split(':'); if(k === 'sound') sndSet(v); else { SET[k] = v; save(); } if((k === 'radio' || k === 'copilot') && v === 'off') sndQuiet(); if(k === 'quality'){ if(v !== 'auto') QN = v; applyQuality(); } show(SCREEN, flying ? 'pause' : undefined); }
-    else if(d.ff){ const [k, v] = d.ff.split(':'); FF[k] = v; show('free'); }
+    else if(d.ff){ const [k, v] = d.ff.split(':'); FF[k] = v; show(SCREEN === 'home' ? 'home' : 'free'); }
+    else if(d.hztab){ HZ.tab = d.hztab; show('home'); }
+    else if(d.hzjump){ const bd = $('faBoard'); if(bd) bd.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    else if(d.ffgo){ FF.place = d.ffgo; FF.how = 'air'; HZ.tab = 'free'; show('home'); }
     else if(d.mission){ const m = MISSIONS.find(x => x.id === d.mission); fly({ ac:m.ac, start:m.start, tod:m.tod, mission:m, station:m.station }); }
     else if(d.fly === 'free'){ const w = WATER.find(x => x.id === FF.place), ap = AIRPORTS.find(x => x.id === FF.place), ar = AIR.find(x => x.id === FF.place);
       let start = ar ? { air:[ar.lat, ar.lon, ar.alt, ar.hdg] } : w ? { water:w.id } : { ap:ap.id };

@@ -105,7 +105,7 @@ table.log{width:100%;border-collapse:collapse}table.log td,table.log th{padding:
 .hz-stat{margin:8px 0 2px}.hz-next{margin:0;font-size:.95rem;color:#6b4a35}
 .hz-go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:stretch}
 .hz-play{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.45rem;padding:12px 26px;animation:hzPulse 2.4s ease-in-out infinite}
-.hz-play small{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.9}.hz-play .stars{font-size:1.1rem}
+.hz-play small{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#fff;background:rgba(43,26,18,.4);border-radius:8px;padding:1px 8px}.hz-play .stars{font-size:1.1rem}
 @keyframes hzPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .hz-btn{display:inline-flex;align-items:center;gap:8px}
 .hz-places{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0}
@@ -117,3 +117,59 @@ table.log{width:100%;border-collapse:collapse}table.log td,table.log th{padding:
   font:800 clamp(1.2rem,3.6vw,2rem) "Nunito","Segoe UI",system-ui,sans-serif;white-space:nowrap;box-shadow:0 5px 0 rgba(43,26,18,.3);pointer-events:none;animation:hzCue .25s ease-out}
 .h-cue[hidden]{display:none}.h-cue.l,.h-cue.r{background:var(--sun)}.h-cue.warn{background:#FFD0B8;border-color:#B83A00}.h-cue.ok{background:#DDF0C8}
 @keyframes hzCue{from{transform:translateX(-50%) scale(.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+
+/* ---------- round 70: the start page as an airline's website (Fab Air's own colours and drawings) ---------- */
+.fa{position:absolute;inset:0;overflow:auto;background:#F6F1E7;color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif}
+.fa-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px clamp(12px,3vw,32px);background:var(--orange);color:#fff;box-shadow:0 3px 0 rgba(43,26,18,.25)}
+.fa-logo{display:flex;align-items:center;gap:8px}.fa-logo b{font-family:"BMF Display","Aleo",Georgia,serif;font-weight:600;font-size:1.9rem;line-height:1;letter-spacing:.02em}
+.fa-mark{color:#fff;flex:none}
+.fa-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:12px}
+.fa-nav button{background:none;border:0;color:#fff;font:800 1rem "Nunito","Segoe UI",system-ui,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.fa-nav button:hover,.fa-nav button[aria-pressed="true"]{background:rgba(43,26,18,.25)}
+.fa-pilot{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px 4px 6px;border:3px solid var(--ink)}
+.fa-pilot b{display:block;color:#B83A00;line-height:1.1}.fa-pilot small{display:block;font-weight:700;font-size:.85rem}.fa-wings svg{width:58px;height:22px;display:block}
+.fa-hero{position:relative;overflow:hidden;background:linear-gradient(#4f9fdc,#8cc6ef 70%,#d9eefa);padding:clamp(24px,5vh,48px) clamp(12px,3vw,32px) 28px}
+.fa-hero .hz-sky{position:absolute;inset:0}.fa-hero .hz-land{position:absolute;height:70px}.fa-hero .hz-flight{top:8%}
+.fa-hero-in{position:relative;z-index:1;max-width:1080px;margin:0 auto}
+.fa-hero h1{margin:0;font-family:"BMF Display","Aleo",Georgia,serif;font-weight:600;font-size:clamp(2rem,5vw,3.4rem);line-height:1;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 rgba(43,26,18,.3)}
+.fa-hero-in>p{margin:.5em 0 1em;font-weight:800;font-size:1.15rem;color:var(--ink);background:rgba(255,246,230,.85);display:inline-block;padding:3px 12px;border-radius:10px}
+.fa-search{background:#fff;border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 rgba(43,26,18,.25);padding:6px 16px 16px}
+.fa-tabs{display:flex;gap:6px;border-bottom:3px solid #EFE3D0;margin-bottom:12px}
+.fa-tabs button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;border-bottom:5px solid transparent;font:800 1.1rem "Nunito","Segoe UI",system-ui,sans-serif;color:#6b4a35;padding:10px 12px;cursor:pointer;min-height:48px;margin-bottom:-3px}
+.fa-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--orange)}
+.fa-sform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:stretch}
+.fa-sform label{display:flex;flex-direction:column;justify-content:center;border:3px solid #E3C9A0;border-radius:14px;padding:8px 12px;background:#FFFDF8}
+.fa-sform label span,.fa-free>div>span{font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#6b4a35}
+.fa-sform label b{font-size:1.15rem}.fa-sbtn{white-space:nowrap}
+.fa-tip{margin:10px 0 0;font-size:.95rem}
+.fa-free{display:grid;gap:10px}.fa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fa-chip{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font:700 1rem "Nunito","Segoe UI",system-ui,sans-serif;min-height:44px;cursor:pointer}
+.fa-chip[aria-pressed="true"]{background:var(--sun);box-shadow:inset 0 -3px 0 rgba(43,26,18,.2)}
+.fa-free .fa-sbtn{justify-self:start}
+.fa-main{max-width:1080px;margin:0 auto;padding:22px clamp(12px,3vw,32px) 40px}
+.fa-two{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+.fa-pass{flex:3 1 460px;display:flex;background:#fff;border:4px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(43,26,18,.2)}
+.fa-pass-l{flex:1;padding:14px 18px}.fa-pass-r{flex:none;width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#FFF1E6;border-left:3px dashed var(--ink);padding:12px;text-align:center}
+.fa-k{margin:0;font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#B83A00}
+.fa-route{display:flex;align-items:center;gap:12px;margin:4px 0 8px;font-family:"BMF Display","Aleo",Georgia,serif;font-size:2.4rem;line-height:1}.fa-route .fa-mark{color:var(--orange);width:44px;height:26px}
+.fa-pass dl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 18px;margin:0}.fa-pass dt{font-size:.8rem;font-weight:800;text-transform:uppercase;color:#6b4a35}.fa-pass dd{margin:0;font-weight:800}
+.fa-pn{margin:10px 0 0;font-weight:700}
+.fa-fab{flex:1 1 260px;display:flex;align-items:flex-end;gap:6px}.fa-fab img{height:150px;width:auto}.fa-fab .hz-bub{margin-bottom:30px}
+.fa-h{font-family:"BMF Display","Aleo",Georgia,serif;font-weight:600;font-size:2rem;margin:28px 0 10px;color:var(--ink)}
+.fa-board{background:#1F2A33;color:#F7E9C6;border:4px solid var(--ink);border-radius:16px;overflow:hidden;font-family:ui-monospace,"Consolas",monospace}
+.fa-row{display:grid;grid-template-columns:70px 72px minmax(0,1fr) 110px 100px 130px;gap:8px;align-items:center;padding:8px 14px;border-top:2px solid #33434F}
+.fa-row small{display:block;font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:#C9D6DE;font-size:.85rem}
+.fa-row b{font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-size:1.05rem}
+.fa-head{border-top:0;background:#2B3A46;color:#F0B913;font-weight:800;text-transform:uppercase;font-size:.85rem;letter-spacing:.08em}
+.fa-t{color:#F0B913;font-weight:800;font-size:1.1rem}.fa-next{background:#2E3E2A}
+.fa-row .stars{color:#7d8b95}.fa-row .stars i{color:#F0B913;font-style:normal}
+.fa-fly{min-height:44px;padding:6px 14px}
+.fa-dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.fa-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;padding:0 0 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);box-shadow:0 5px 0 rgba(43,26,18,.18)}
+.fa-card:hover,.fa-card:focus-visible{transform:translateY(-2px)}
+.fa-pic{display:flex;align-items:flex-end;justify-content:center;width:100%;height:96px;background:linear-gradient(160deg,var(--b),var(--a));border-bottom:3px solid var(--ink);margin-bottom:8px}.fa-pic svg{width:110px;height:70px}
+.fa-card b,.fa-card small{padding:0 12px}.fa-card b{font-size:1.15rem}.fa-card small{font-size:.92rem}
+.fa-foot{margin-top:28px;padding-top:14px;border-top:3px solid #E3C9A0;display:flex;flex-direction:column;gap:6px}.fa-foot p{margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:760px){.fa-nav{display:none}.fa-sform{grid-template-columns:1fr}.fa-row{grid-template-columns:60px minmax(0,1fr) 110px}.fa-row>span:nth-child(2),.fa-row>span:nth-child(4),.fa-row>span:nth-child(5){display:none}
+  .fa-pass{flex-direction:column}.fa-pass-r{width:auto;border-left:0;border-top:3px dashed var(--ink)}.fa-pass dl{grid-template-columns:repeat(2,auto)}}
+.fa-hero .hz-flight{top:auto;bottom:8px}.fa-fly{font-family:"Nunito","Segoe UI",system-ui,sans-serif}
