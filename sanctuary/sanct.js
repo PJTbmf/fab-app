@@ -86,6 +86,11 @@
       why:'A tortoise’s family moved to a flat with no garden, so she needs a sunny garden.', fact:'Tortoises can live for a very long time, often more than 50 years.' },
     { k:'otter', n:'Otter pond', a:'otter', cost:40, need:3, names:['Ripple', 'Otis', 'Bubbles'], big:true,
       why:'A river bank was built on, so an otter needs a pond with a slide.', fact:'Otters have thick fur that keeps them warm in cold water.' },
+    /* round 71 (9 Dec, update 26): two more, so a child chooses which six animals live in the six plots. Facts are drafts for a teacher to check. */
+    { k:'bat', n:'Bat box', a:'bat', cost:12, need:1, names:['Flitter', 'Dusk', 'Velvet'],
+      why:'An old barn roof was mended, so a bat needs a new place to roost.', fact:'Bats come out at dusk to catch insects, and sleep upside down in the day.' },
+    { k:'squirrel', n:'Red squirrel tree', a:'red squirrel', cost:22, need:2, names:['Russet', 'Hazel', 'Tufty'],
+      why:'Some woodland was cleared, so a red squirrel needs a tall tree for its nest, called a drey.', fact:'Red squirrels bury nuts for the winter. Some are never found, and grow into new trees.' },
   ];
   const EXTRAS = [
     { k:'flowers', n:'Flower beds', cost:5, kind:'want', vis:1, d:'Bright flowers by the path. Brings 1 more visitor a day.' },
@@ -174,6 +179,14 @@
       C(44, -30, 17, '#8A5A3C') + C(33, -44, 5.5, '#8A5A3C', 3.4) + C(53, -45, 5.5, '#8A5A3C', 3.4) + E(52, -24, 8, 6, SAND, 3) + dot(55, -27, 3.2) + dot(42, -34, 3.2) + dot(52, -34, 0) +
       P('M60 -24l12-3M60 -20l12 1', 'none', 2) + P('M-8 -40C-10 -48 4 -50 4 -40', '#8A5A3C', 3.4) + P('M10 -40C8 -48 22 -50 22 -40', '#8A5A3C', 3.4),
   };
+  /* round 71: the bat (hanging upside down, wings folded) and the red squirrel (a big bushy tail) */
+  ANIMAL.bat = () => P('M-4 -78h8', 'none', 4) + P('M0 -76C-22 -70 -26 -34 -12 -14C-6 -6 6 -6 12 -14C26 -34 22 -70 0 -76Z', '#5B3A2E') +
+    P('M-14 -66C-30 -50 -28 -26 -14 -16M14 -66C30 -50 28 -26 14 -16', 'none', 3) + P('M-10 -16L-16 -2L-4 -10ZM10 -16L16 -2L4 -10Z', '#5B3A2E', 3.4) +
+    C(0, -22, 10, '#7A5444') + dot(-4, -22, 2.6) + dot(4, -22, 2.6) + P('M-2 -16l2 2 2-2', 'none', 2);
+  ANIMAL.squirrel = () => E(0, -4, 34, 6, 'rgba(43,26,18,.15)', 0) +
+    P('M-18 -14C-58 -14 -62 -70 -36 -88C-22 -96 -8 -86 -16 -74C-36 -64 -30 -34 -8 -30Z', '#C2552A') + P('M-34 -82C-28 -86 -22 -84 -22 -78', 'none', 2.4) +
+    E(8, -26, 20, 22, '#D2622F') + E(10, -20, 10, 13, CREAM, 3) + C(18, -54, 14, '#D2622F') + P('M10 -66L8 -80L18 -68ZM24 -66L28 -80L30 -64Z', '#C2552A', 3) +
+    dot(23, -56, 3.2) + C(31, -51, 2.6, INK, 0) + P('M2 -6v6M16 -6v6', 'none', 4) + E(30, -32, 5, 4, AMBER, 2.6);
   const an = (x, y, k, sc, col) => g(x, y, `<g class="an" data-a="${k}">${sc ? `<g transform="scale(${sc})">${ANIMAL[k](col)}</g>` : ANIMAL[k](col)}</g>`);
   /* the homes: each centred on its plot, inside about 240 by 170 */
   const HOME = {
@@ -195,6 +208,13 @@
       P(blob(-84, -40, 30, 24, 16), GREY) + P(blob(-56, -54, 26, 20, 17), '#C9C3BA') + P('M-70 -64C-40 -40 -30 -10 -10 2', 'none', 22, ` stroke="${INK}"`) + P('M-70 -64C-40 -40 -30 -10 -10 2', 'none', 13, ` stroke="#E2F2FA"`) + P('M-66 -60C-40 -38 -30 -12 -14 -2', 'none', 2.4, ` stroke="${WATER}"`) +
       an(24, 30, 'otter'),
   };
+  HOME.bat = () => P(blob(0, 8, 108, 70, 31), '#CDE3A4') + R(-14, -110, 28, 160, 4, DARKWOOD) + P('M-14 -60h28M-14 -20h28', 'none', 2.4) +
+    P('M-46 -112L0 -132L46 -112Z', DARKWOOD) + R(-40, -112, 80, 64, 5, WOOD) + R(-26, -56, 52, 8, 2, INK, 0) + P('M-30 -96h60M-30 -82h60M-30 -68h60', 'none', 1.8) +
+    clump([[64, 26, 14], [80, 36, 12], [52, 40, 11]], '#9CC46A', 4) + clump([[-70, 34, 13], [-84, 26, 11]], '#F2C94C', 4) + an(26, -46, 'bat', .55);
+  HOME.squirrel = () => P(blob(0, 8, 110, 72, 32), '#CDE3A4') + R(-66, -40, 26, 96, 4, DARKWOOD) + P('M-53 -20L-20 -44', 'none', 9, ` stroke="${DARKWOOD}"`) +
+    clump([[-70, -78, 34], [-36, -86, 30], [-90, -50, 24], [-48, -54, 26]], '#6FA24A', 4) + clump([[-30, -56, 13]], '#8A5A3C', 4) + P('M-40 -60l18 6M-34 -66l6 18', 'none', 2.2) +
+    R(40, -70, 6, 110, 2, DARKWOOD) + R(24, -80, 38, 30, 4, '#BFE2F1') + P('M24 -80h38', 'none', 4) + clump([[36, -60, 5], [46, -58, 5], [41, -66, 5]], '#B8874D', 2.4) +
+    an(-6, 48, 'squirrel', .8);
   const EMPTY = () => P(blob(0, 8, 104, 68, 21), '#E6D3A4', 4, ' stroke-dasharray="14 12"') + R(-6, -12, 12, 62, 3, DARKWOOD) +
     P('M-74 -58H74L70 -6H-70Z', PAPER) + T(0, -38, 22, 'A home for') + T(0, -14, 22, 'an animal') + C(0, 44, 15, GOLD, 3.6) + P('M0 36v16M-8 44h16', 'none', 3.6);
   const SPOT = label => P(blob(0, 0, 100, 60, 23), '#E6D3A4', 4, ' stroke-dasharray="14 12"') + R(-5, -6, 10, 46, 3, DARKWOOD) + P('M-86 -48H86L82 -6H-82Z', PAPER) + T(0, -20, 21, label);
@@ -465,7 +485,7 @@
   function meet(h, p){
     SFX.pop(); const el = $('snSvg').querySelector(`[data-plot="${p.id}"] .an`); if(el){ el.classList.remove('hop'); void el.getBBox(); el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 700); }
     const nm = nameOf(h.k) || 'The ' + h.a;
-    const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back' };
+    const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back', bat:'is hanging upside down for a snooze', squirrel:'is scampering up and down the tree' };
     if(!DAY) side('home', `<b>${esc(nm)}</b> ${lines[h.k]}. Happy and safe. ${esc(h.fact)}`);
     else live(nm + ' ' + lines[h.k] + '.');
   }
@@ -479,6 +499,8 @@
     duck:[['food', 'Scatter some duck pellets'], ['water', 'Top up the pond'], ['bed', 'Fresh straw in the duck house']],
     tortoise:[['food', 'Give leafy greens and flowers'], ['water', 'Fill the shallow water dish'], ['bed', 'Make a warm, sunny spot']],
     otter:[['food', 'Give some fish'], ['water', 'Clear leaves from the pond'], ['bed', 'Check the slide is splashy']],
+    bat:[['food', 'Plant flowers that bring moths and insects'], ['water', 'Top up the little pond nearby'], ['bed', 'Check the bat box is high and dry']],
+    squirrel:[['food', 'Fill the feeder with hazelnuts'], ['water', 'Fill the water dish on the branch'], ['bed', 'Leave moss and twigs for the drey']],
   };
   const careToday = () => { const d = todayStr(); if(!S.care || S.care.d !== d) S.care = { d, done:{} }; return S.care.done; };
   const careOf = k => (careToday()[k] || []);
@@ -490,7 +512,7 @@
   function careSheet(h, p, again){
     if(!again){ SFX.pop(); const el = $('snSvg').querySelector(`[data-plot="${p.id}"] .an`); if(el){ el.classList.remove('hop'); void el.getBBox(); el.classList.add('hop'); setTimeout(() => el.classList.remove('hop'), 700); } }
     CARING = { h, p }; const nm = nameOf(h.k), who = nm || 'the ' + h.a, done = careOf(h.k), jobs = CARE[h.k], all = done.length >= jobs.length, next = jobs.find(j => !done.includes(j[0]));
-    const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back' };
+    const lines = { hedgehog:'is snuffling about in the leaves', rabbit:'is hopping round the run', owl:'is having a doze in the owl box', duck:'and her duckling are paddling round the pond', tortoise:'is warming up in the sun', otter:'is floating on her back', bat:'is hanging upside down for a snooze', squirrel:'is scampering up and down the tree' };
     let h2 = `<div class="sn-cardtop"><h2 id="snCardTitle">Look after ${esc(who)}</h2><button type="button" class="sn-b" data-a="close"${all ? ' data-first' : ''}>${svg('back')}<span>Close</span></button></div>
       <div class="sn-item">${thumb(h.k)}<div class="in"><p><b>${esc(nm || 'The ' + h.a)}</b> ${lines[h.k]}. ${esc(h.fact)}</p>
       <p class="sn-note">The animals here are always fed and safe. Looking after them yourself is a kind extra.</p>
@@ -853,7 +875,7 @@
   function setName(n){
     const k = SHEET && SHEET.name, h = k && H(k); if(!h) return; S.names[k] = n; save(); closeSheet(); paintScene();
     const cheer = celebrate([['first', homesBuilt().length === 1, `Wonderful! <b>${esc(n)}</b> has a safe, cosy home because of you. ${esc(h.fact)}`],
-      ['all', homesBuilt().length === HOMES.length, 'Every home has an animal in it. What a sanctuary!']]);
+      ['all', homesBuilt().length === Math.min(HOMES.length, PLOTS.length), 'Every home has an animal in it. What a sanctuary!']]);
     side('home', cheer || `<b>${esc(n)}</b> has moved in! ${esc(h.fact)} Remember: every animal needs ${h.need === 1 ? 'a berry' : bry(h.need)} a day for food and bedding.`, cheer ? 'elder' : 'fab');
   }
   /* berries from Fab's basket: the child's choice */
