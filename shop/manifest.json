@@ -45,6 +45,11 @@
       "what": "Skirts"
     },
     {
+      "slot": "chest",
+      "z": 3.6,
+      "what": "A wiggly on the chest (Fab like me, free)"
+    },
+    {
       "slot": "neck",
       "z": 4,
       "what": "Things round the neck"
@@ -63,6 +68,11 @@
       "slot": "left-paw",
       "z": 7,
       "what": "Things held in the left paw (viewer's left)"
+    },
+    {
+      "slot": "arm",
+      "z": 7.6,
+      "what": "A bandage on his arm (Fab like me, free)"
     },
     {
       "slot": "mouth",
@@ -665,13 +675,49 @@
       "number": 47,
       "id": "ng-tube",
       "name": "NG tube",
-      "category": "Glasses and face",
+      "category": "Fab like me",
       "slot": "tube",
       "z": 8.5,
       "price": 0,
       "layer": "layers/47-ng-tube.png",
       "icon": "icons/47-ng-tube.png",
       "preview": "worn-previews/47-ng-tube.webp",
+      "cannot_wear_with": []
+    },
+    {
+      "number": 48,
+      "id": "spotty-bonnet",
+      "name": "Spotty bonnet",
+      "category": "Fab like me",
+      "slot": "head",
+      "z": 10,
+      "price": 0,
+      "layer": "layers/48-spotty-bonnet.png",
+      "icon": "icons/48-spotty-bonnet.png",
+      "cannot_wear_with": []
+    },
+    {
+      "number": 49,
+      "id": "wiggly",
+      "name": "Wiggly",
+      "category": "Fab like me",
+      "slot": "chest",
+      "z": 3.6,
+      "price": 0,
+      "layer": "layers/49-wiggly.png",
+      "icon": "icons/49-wiggly.png",
+      "cannot_wear_with": []
+    },
+    {
+      "number": 50,
+      "id": "arm-bandage",
+      "name": "Arm bandage",
+      "category": "Fab like me",
+      "slot": "arm",
+      "z": 7.6,
+      "price": 0,
+      "layer": "layers/50-arm-bandage.png",
+      "icon": "icons/50-arm-bandage.png",
       "cannot_wear_with": []
     }
   ]
