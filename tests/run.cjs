@@ -1243,11 +1243,11 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
       chip('Clothes').click(); await wait(60); boxOf('tutu').click(); await wait(40); boxOf('star-t-shirt').click(); await wait(40); out.stack = layers(); boxOf('smart-suit').click(); await wait(60); out.clash = q('#stMsg').textContent; out.afterClash = layers();
       chip('Bags and things to hold').click(); await wait(60); boxOf('satchel').click(); await wait(40); boxOf('briefcase').click(); await wait(60); out.bag = q('#stMsg').textContent;
       out.off = [...el.querySelectorAll('#kitOff [data-off]')].map(b => b.dataset.off).join(); q('#kitOff [data-off=all]').click(); await wait(60); out.bare = layers(); out.wearLeft = Object.keys(S.kit.wear).length;
-      S.kit.own['top-hat'] = 1; WORLD.kitPutOn(S.kit.wear, 'top-hat'); const sp = WORLD.kitSprite(S.kit.wear); out.sprite = sp ? sp.width + 'x' + sp.height : ''; out.price = m.items.every(it => WORLD.kitPrice(it) > 0 || (it.id === 'ng-tube' && it.price === 0));   /* round 56: the NG tube is free */
+      S.kit.own['top-hat'] = 1; WORLD.kitPutOn(S.kit.wear, 'top-hat'); const sp = WORLD.kitSprite(S.kit.wear); out.sprite = sp ? sp.width + 'x' + sp.height : ''; out.price = m.items.every(it => WORLD.kitPrice(it) > 0 || (it.category === 'Fab like me' && it.price === 0));   /* round 56: the NG tube is free; round 73: all of Fab like me is free */
       out.tabs = [...el.querySelectorAll('.tabs button')].map(b => b.textContent.trim()).join('|');   /* the tabs carry drawings now, so the words are the whole text */
       try{ WORLD.closeScene(true); }catch(e){} S.kit = { own:{}, wear:{}, moved:1 }; return out; });
     const j = JSON.stringify(r), B = 'base/plain-fox.png';
-    assert(r.items === 47 && r.canvas === '1006x1470' && r.cats === 'Hats and hair|Glasses and face|Neck and back|Clothes|Shoes|Bags and things to hold' && r.boxes === 14 && r.pvHidden === 'none' && r.price, 'the shop shows the kit in tabs by kind: ' + j);
+    assert(r.items === 50 && r.canvas === '1006x1470' && r.cats === 'Hats and hair|Glasses and face|Neck and back|Clothes|Shoes|Bags and things to hold|Fab like me' && r.boxes === 14 && r.pvHidden === 'none' && r.price, 'the shop shows the kit in tabs by kind: ' + j);
     assert(r.iconSizes.length === 1 && parseInt(r.iconSizes[0]) >= 120 && parseInt(r.iconSizes[0]) <= 160 && /^(\d+)x\1$/.test(r.iconSizes[0]) && r.iconSrc && r.fit === 'contain', 'every icon is the same square size, from icons/, never stretched: ' + j);
     assert(r.box === 'rgb(255, 243, 220) / rgb(43, 26, 18) / 3px / 16px / rgb(255, 212, 131)' && r.name === 'italic Aleo', 'the boxes follow the books (cream card, peach centre, ink outline, italic name): ' + j);
     assert(r.tryOn === B + ' > layers/10-wizard-hat.png' && r.trySaved === 0 && /4/.test(r.buy) && r.bought === '16,true,wizard-hat,true', 'tapping a box tries it on straight away; buying keeps it and ticks it: ' + j);
@@ -1257,6 +1257,22 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     assert(/Fab took off the satchel to carry the briefcase/.test(r.bag) && /all/.test(r.off) && r.bare === B && r.wearLeft === 0 && r.sprite === '503x735', 'the satchel gives way to the briefcase, everything comes off, and the world gets one stacked picture: ' + j);
     assert(/^Fab’s shop\|Pip’s fur\|/.test(r.tabs), 'Fab’s fur is no longer recoloured: ' + j);
     await page.setViewportSize({ width:1280, height:800 }); await page.evaluate(() => showScreen('screen-hub'));
+  });
+  await test('Round 73: Fab like me: the NG tube, a spotty bonnet, a wiggly and an arm bandage are free, and never put on for the child', async () => {
+    await page.setViewportSize({ width:1366, height:900 });
+    await page.evaluate(() => { showScreen('screen-world'); try{ fabGameMount('screen-world'); }catch(e){} });
+    const fr = await (await page.$('.game-frame[data-game="world"]')).contentFrame();
+    await fr.waitForFunction(() => !!window.WORLD && WORLD.KIT && WORLD.KIT.ready, null, { timeout:15000 });
+    const r = await fr.evaluate(async () => { const wait = ms => new Promise(res => setTimeout(res, ms)), S = WORLD.S(); S.kit = { own:{}, wear:{}, moved:1 }; S.spk = 0; try{ WORLD.closeScene(true); }catch(e){} WORLD.mStuff('fab'); await wait(500);
+      const el = WORLD.scene().el, q = x => el.querySelector(x), boxOf = id => q('.kbox[data-id="' + id + '"]'), layers = () => [...q('#kitFox').querySelectorAll('img')].map(i => i.dataset.p.replace(/^layers\/\d+-/, '')).slice(1).join('>');
+      [...el.querySelectorAll('#stChips button')].find(b => b.textContent === 'Fab like me').click(); await wait(80);
+      const out = { boxes:[...el.querySelectorAll('.kbox')].map(b => b.dataset.id + ':' + b.querySelector('.ktag').textContent).join(','), worn:Object.keys(S.kit.wear).length };
+      boxOf('wiggly').click(); await wait(40); boxOf('arm-bandage').click(); await wait(40); boxOf('spotty-bonnet').click(); await wait(60);   /* things that are yours go on with one tap */
+      out.on = layers(); out.saved = Object.keys(S.kit.wear).sort().join(); out.sprite = !!WORLD.kitSprite(S.kit.wear); out.spk = S.spk;
+      try{ WORLD.closeScene(true); }catch(e){} S.kit = { own:{}, wear:{}, moved:1 }; return out; });
+    await page.setViewportSize({ width:1280, height:800 }); await page.evaluate(() => showScreen('screen-hub'));
+    assert(r.boxes === 'ng-tube:yours,spotty-bonnet:yours,wiggly:yours,arm-bandage:yours' && r.worn === 0, 'all four are free and yours, and none is put on for the child: ' + JSON.stringify(r));
+    assert(r.on === 'wiggly.png>arm-bandage.png>spotty-bonnet.png' && r.saved === 'arm,chest,head' && r.sprite && r.spk === 0, 'the child can wear them together, in the right order, for no berries: ' + JSON.stringify(r));
   });
   await test('Berries are the money, Fab leaves paw prints that fade, and the 3D workshop has challenges that fill the screen', async () => {
     await page.setViewportSize({ width:1366, height:700 });
