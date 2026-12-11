@@ -1099,7 +1099,7 @@ function assert(c, msg){ if(!c) throw new Error(msg || 'assertion failed'); }
     await fr.evaluate(() => WORLD.mStuff('fab')); await fr.waitForSelector('.kbox', { timeout:15000 });
     const st = await fr.evaluate(() => { const box = document.getElementById('stItems'), stuff = document.querySelector('.sc-stuff .stuff').getBoundingClientRect(), tile = box.querySelector('.kbox').getBoundingClientRect(), stage = document.getElementById('kitStage').getBoundingClientRect(), fox = document.getElementById('kitFox').getBoundingClientRect();
       return { chips:document.querySelectorAll('#stChips button').length, boxes:box.querySelectorAll('.kbox').length, w:stuff.width / innerWidth, tile:tile.width, stage:stage.height / innerHeight, fox:fox.height / innerHeight }; });
-    assert(st.chips === 6 && st.boxes >= 10 && st.w > .85 && st.tile >= 120 && st.stage > .45 && st.fox > .4, 'My stuff: ' + JSON.stringify(st));
+    assert(st.chips === 7 &&   /* round 73: the Fab like me tab */  st.boxes >= 10 && st.w > .85 && st.tile >= 120 && st.stage > .45 && st.fox > .4, 'My stuff: ' + JSON.stringify(st));
     await fr.evaluate(() => { document.querySelector('#stChips button:last-child').click(); try{ WORLD.closeScene(true); }catch(e){} document.body.classList.remove('full'); window.dispatchEvent(new Event('resize')); });
     /* Read to me is Miss Bell: a woman's voice whenever the device has one */
     const v = await page.evaluate(() => { const fake = [{ name:'Microsoft George - English (United Kingdom)', lang:'en-GB' }, { name:'Microsoft Hazel - English (United Kingdom)', lang:'en-GB' }, { name:'Google UK English Male', lang:'en-GB' }, { name:'Google UK English Female', lang:'en-GB' }], orig = speechSynthesis.getVoices;
