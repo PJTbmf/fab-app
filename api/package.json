@@ -1,0 +1,10 @@
+{
+  "name": "fab-app-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fab App progress store (Azure Functions). Fab codes only; test codes only until the DPIA is signed off.",
+  "main": "src/functions/index.js",
+  "scripts": { "test": "node test/run.cjs" },
+  "dependencies": { "@azure/data-tables": "^13.3.2", "@azure/functions": "^4.17.1" },
+  "engines": { "node": ">=20" }
+}
