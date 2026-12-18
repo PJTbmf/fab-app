@@ -193,3 +193,8 @@ packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kin
 - **Fab Air**: added `fabair/cesium/Assets/IAU2006_XYS/IAU2006_XYS_19.json` (from Cesium's own repository). The globe asks for this file from mid December 2026 onwards; without it the page logged a missing file.
 - Tests: 127 pass. The built-in question check now re-works the new word and fraction questions independently.
 - Still to do: a Georges Seurat room in Featured Artists (needs a studio kit); Roman Britain stops (roads, Hadrian's Wall) in the Ancient Rome Explorer World; clips for the new answer choices.
+
+## Round 76 (18 December 2026): Spring 1 lessons in voice C
+
+- Patrick compared three versions of the same Seurat lines and chose **C** as the most natural. The 51 Spring 1 lesson texts are re-recorded in it: `bf_isabella` (the Fab Air cabin voice), one sentence at a time, encoded once at 64 kbps (`voice/bell-booklets-spring1.mp3`, 4.7 MB). Older Miss Bell lines still use `bf_emma`. Details in `tools/voices/README.md`.
+- Tests: 127 pass.

@@ -36,14 +36,23 @@ The voice model has no child voices. A child's lines are made with a light woman
 - Miss Bell's fallback is the device's best British woman's voice; a child guide's fallback is a woman's voice pitched up.
 - Nothing plays until someone taps a speaker button.
 
-## Spring 1 lessons (18 December 2026)
+## Spring 1 lessons (18 December 2026): voice C
 
-The twelve Spring 1 week 1 lessons were added without rebuilding the older packs (their single clips are not kept in the repository):
+The twelve Spring 1 week 1 lessons were added without rebuilding the older packs (their single clips are not kept in the repository).
+
+Patrick compared three versions of the same Seurat lines by ear and chose **C** as the most natural, so these lessons use it:
+
+| Setting | Older Miss Bell lines | Spring 1 lessons (voice C) |
+|---|---|---|
+| Voice | `bf_emma` | `bf_isabella` (also the Fab Air cabin and Zara) |
+| How it is made | Whole paragraph in one take | One sentence at a time, 0.35 s between sentences |
+| Speed | 0.92 | 0.95 |
+| Sound | Each clip MP3 40 kbps, then joined and re-encoded at 32 kbps | Each clip kept as WAV, joined and encoded once at 64 kbps |
 
 | Step | Run |
 |---|---|
 | List every booklet text with no recording | `node bell_lines_missing.cjs spring1_lines.json` |
-| Make the clips (Miss Bell, `bf_emma`) | `python3 gen_spring1.py` (says "Sur-ah" for Seurat and "Rocksetter" for Wroxeter) |
-| Join them and add them to the list | `python3 join_spring1.py` writes `voice/bell-booklets-spring1.mp3` and adds its lines to `bell-voices.js` |
+| Make the clips | `python3 gen_spring1.py` (WAV, in `clips_c/`; says "Sur-ah" for Seurat and "Rocksetter" for Wroxeter) |
+| Join them and add them to the list | `python3 join_spring1.py` writes `voice/bell-booklets-spring1.mp3` and points those lines in `bell-voices.js` at it |
 
-51 lines, 8.3 minutes. The answer choices in these lessons have no clips yet, so the device voice reads the choices. **Not yet listened to by a person.**
+51 lines. The answer choices in these lessons have no clips yet, so the device voice reads the choices. Miss Bell's older lines still use `bf_emma`; re-recording them in voice C is a larger job (about 4,500 lines) for Patrick to decide on.
