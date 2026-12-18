@@ -35,3 +35,15 @@ The voice model has no child voices. A child's lines are made with a light woman
 - Mr Elder's bubbles are matched a sentence at a time. A bubble plays the recording only when every sentence has one; a bubble with a score or a name in it is read whole by the device's best British man's voice.
 - Miss Bell's fallback is the device's best British woman's voice; a child guide's fallback is a woman's voice pitched up.
 - Nothing plays until someone taps a speaker button.
+
+## Spring 1 lessons (18 December 2026)
+
+The twelve Spring 1 week 1 lessons were added without rebuilding the older packs (their single clips are not kept in the repository):
+
+| Step | Run |
+|---|---|
+| List every booklet text with no recording | `node bell_lines_missing.cjs spring1_lines.json` |
+| Make the clips (Miss Bell, `bf_emma`) | `python3 gen_spring1.py` (says "Sur-ah" for Seurat and "Rocksetter" for Wroxeter) |
+| Join them and add them to the list | `python3 join_spring1.py` writes `voice/bell-booklets-spring1.mp3` and adds its lines to `bell-voices.js` |
+
+51 lines, 8.3 minutes. The answer choices in these lessons have no clips yet, so the device voice reads the choices. **Not yet listened to by a person.**

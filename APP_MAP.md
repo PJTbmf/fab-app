@@ -182,3 +182,14 @@ Fab’s den (`treehouse`) · Doctor McPhee’s Fix-it Shed (`shed`) · Nurse Wil
 ## Scripts the page loads (44)
 
 packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kinds.js · bell-voices.js · me.js · cast-clips.js · cast-voices.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · turns.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js
+
+## Round 75 (18 December 2026): Spring 1, week 1
+
+- **Twelve lessons built into the Library** (`SPRING1` in `booklets.js`), in eight new unit folders: Tens and ones, Fractions, Reports, Romans in Britain, Materials, Funny poems, Winter stories, Dot pictures (Seurat). They match the Week 1 resources on the Pencil boards (Tue 5 to Fri 8 January 2027). Every lesson was passed through `check()`; all are drafts for a teacher to check.
+- **Poems** may have up to 14 lines on a page (`"poem": true`); other reading pages stay at 10 paragraphs.
+- **Timelines**: a `rank` page with `"timeline": true` says "Tap the earliest one first" instead of "the one you would enjoy least".
+- **Sort pages** with three or four groups: the group buttons now wrap inside the card.
+- **Miss Bell** has recordings for every new lesson text (`voice/bell-booklets-spring1.mp3`, 51 lines, made with Kokoro; see `tools/voices/README.md`). Not yet listened to by a person. Answer choices in these lessons are read by the device voice.
+- **Fab Air**: added `fabair/cesium/Assets/IAU2006_XYS/IAU2006_XYS_19.json` (from Cesium's own repository). The globe asks for this file from mid December 2026 onwards; without it the page logged a missing file.
+- Tests: 127 pass. The built-in question check now re-works the new word and fraction questions independently.
+- Still to do: a Georges Seurat room in Featured Artists (needs a studio kit); Roman Britain stops (roads, Hadrian's Wall) in the Ancient Rome Explorer World; clips for the new answer choices.
