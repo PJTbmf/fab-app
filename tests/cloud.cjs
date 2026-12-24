@@ -44,6 +44,7 @@ const assert = (c, m) => { if(c){ pass++; console.log('  ✓ ' + m); } else { fa
   let pg = await b.newPage(); await pg.goto(base + '/index.html?learner=testotter-101&k=' + key); await pg.waitForFunction(() => !!window.FabCloud);
   await pg.waitForTimeout(2500);
   assert(await pg.evaluate(() => !FabCloud.on() && !/k=/.test(location.search)) && hits.length === 0, 'off unless the app is on BMF’s Azure address: no requests, and the key is taken out of the address bar');
+  assert(await pg.evaluate(() => /nothing is sent anywhere/.test(document.querySelector('.footer-text').textContent)), 'the last line says nothing is sent, which is true here');
   await pg.close();
 
   /* 2. on: the child's link with the key, the store's address set as on Azure */
@@ -53,6 +54,7 @@ const assert = (c, m) => { if(c){ pass++; console.log('  ✓ ' + m); } else { fa
   const r = await pg.evaluate(() => { const B = FabBurrow.read('testotter-101'), fb = FabStore.forChild('testotter-101');
     return { url:location.search, task:B.extras.map(x => x.a + '|' + x.n).join(), fb:fb.map(f => f.comment + f.rewards.join('')).join(), raw:JSON.stringify(FabStore.list('testotter-101')) }; });
   assert(!/k=/.test(r.url), 'the key is not left in the address bar');
+  assert(await pg.evaluate(() => { const x = document.querySelector('.footer-text').textContent; return !/nothing is sent/.test(x) && /saved safely with BMF/.test(x); }), 'with online saving on, the last line says so');
   assert(r.task === 'bk:christmas-carol-y34|Meet Scrooge', 'work set for the class arrives in My tasks: ' + r.task);
   assert(r.fb === 'Great start!⭐' && !/"gd"|assess":"g/.test(r.raw), 'the teacher’s comment and sticker arrive; the assessment does not');
 
@@ -72,6 +74,22 @@ const assert = (c, m) => { if(c){ pass++; console.log('  ✓ ' + m); } else { fa
   pg = await ctx2.newPage(); await pg.goto(base + '/index.html?learner=testotter-101&k=' + key); await pg.waitForFunction(() => !!window.FabCloud);
   await pg.waitForFunction(() => FabCloud.status().last > 0 && !!localStorage.getItem('bmf_progress_maths-times_testotter-101'), null, { timeout:15000 }).catch(() => {});
   assert(await pg.evaluate(() => { const v = JSON.parse(localStorage.getItem('bmf_progress_maths-times_testotter-101') || 'null'); return !!v && v.state[0].kids['learner:testotter-101'].step === 3; }), 'on another device, the flightpath progress follows the child');
+  /* round 79: lesson answers follow the child, drawings stay behind, and a refusal does not stop the rest */
+  const BK = 'fab-booklet-christmas-carol-y34-testotter-101', rd = () => pg.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), BK);
+  await pg.waitForFunction(k => !!localStorage.getItem(k), BK, { timeout:8000 }).catch(() => {});
+  let d = await rd(); assert(!!d && d.a['w.1'] === 'Scrooge was mean and cold.' && d.p === 9, 'the lesson’s answers and page follow the child to a new device');
+  const online = async () => (await store.get('work', 'testotter-101', 'bk:christmas-carol-y34')).answers;
+  await pg.evaluate(async k => { const v = JSON.parse(localStorage.getItem(k)); v.a['w.2'] = 'He hated Christmas.'; v.a['d.1'] = 'data:image/png;base64,' + 'A'.repeat(60000); v.t = Date.now(); localStorage.setItem(k, JSON.stringify(v)); await FabCloud.push(); }, BK);
+  let o = await online(); assert(o['w.2'] === 'He hated Christmas.' && !JSON.stringify(o).includes('data:image'), 'new words go up; the drawing does not');
+  d = await rd(); assert(/^data:image/.test(d.a['d.1']), 'the drawing is still on the device');
+  /* another device adds an answer while this one is away */
+  const rec = await store.get('work', 'testotter-101', 'bk:christmas-carol-y34'); rec.answers['w.3'] = 'From the tablet.'; rec.t = Date.now() + 5; rec.edited = Date.now(); await store.put('work', 'testotter-101', 'bk:christmas-carol-y34', rec);
+  await pg.evaluate(async k => { const v = JSON.parse(localStorage.getItem(k)); v.a['w.4'] = 'From the laptop.'; v.t = Date.now() + 10; localStorage.setItem(k, JSON.stringify(v)); await FabCloud.push(); }, BK);
+  o = await online(); d = await rd(); assert(o['w.3'] === 'From the tablet.' && o['w.4'] === 'From the laptop.' && d.a['w.3'] === 'From the tablet.' && /^data:image/.test(d.a['d.1']), 'two devices at once: both answers are kept, online and on the device');
+  /* a lesson that is too big is passed over, and the next one still saves */
+  const other = await pg.evaluate(async () => { const id = FabBooklets.all().map(x => x.id || x).find(i => i !== 'christmas-carol-y34'), mk = (i, a) => localStorage.setItem('fab-booklet-' + i + '-testotter-101', JSON.stringify({ a, p:0, t:Date.now() + 50, n:5 }));
+    const ids = FabBooklets.all().filter(x => x.app).map(x => x.id).filter(i => i !== 'christmas-carol-y34').slice(0, 2); mk(ids[0], { big:'x'.repeat(30000) }); mk(ids[1], { ok:'yes' }); await FabCloud.push(); return ids; });
+  const small = await store.get('work', 'testotter-101', 'bk:' + other[1]); assert(!!small && small.answers.ok === 'yes' && !(await store.get('work', 'testotter-101', 'bk:' + other[0])), 'one lesson that is too big does not stop the others saving');
   await pg.close(); await ctx2.close();
 
   /* 5. a wrong key: nothing arrives, and the child is told kindly */

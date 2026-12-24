@@ -66,10 +66,12 @@ async function suite(label, store){
     const log = await store.list('audit');
     assert(log.length >= 5 && log.every(x => x.who === 'teacher.one@bemorefab.co.uk' && x.t) && !JSON.stringify(log).includes('Scrooge'), JSON.stringify(log.slice(0, 2)));
   });
-  await t('a family can have everything exported, then erased', async () => {
-    const ex = (await call(store, 'GET staff/codes/{code}/export', { params:{ code:'testotter-101' }, headers:teacher() })).body;
+  await t('a family can have everything exported, then erased, by an administrator only', async () => {
+    const boss = teacher('boss@bemorefab.co.uk', ['authenticated', 'teacher', 'fabadmin']);
+    for(const k of ['GET staff/codes/{code}/export', 'DELETE staff/codes/{code}']) assert((await call(store, k, { params:{ code:'testotter-101' }, headers:teacher() })).status === 403, 'a teacher is refused: ' + k);
+    const ex = (await call(store, 'GET staff/codes/{code}/export', { params:{ code:'testotter-101' }, headers:boss })).body;
     assert(ex.work.length === 1 && ex.feedback.length === 1 && ex.tasks.length === 1 && ex.classId === 'adventurers', JSON.stringify(ex).slice(0, 300));
-    const er = await call(store, 'DELETE staff/codes/{code}', { params:{ code:'testotter-101' }, headers:teacher() });
+    const er = await call(store, 'DELETE staff/codes/{code}', { params:{ code:'testotter-101' }, headers:boss });
     assert(er.status === 200 && er.body.erased >= 5, JSON.stringify(er));
     assert((await call(store, 'GET child/me', { headers:kid() })).status === 401, 'the old link stops working');
     for(const tb of ['work', 'progress', 'feedback']) assert((await store.list(tb, 'testotter-101')).length === 0, tb + ' left');
@@ -101,7 +103,7 @@ async function safety(label, store){
   });
   await t('every route refuses a teacher from another class', async () => {
     const tries = [['GET staff/work', { query:{ code:'testfox-301' } }], ['PUT staff/feedback/{code}/{item}', { params:{ code:'testfox-301', item:'bk:one' }, body:{ comment:'hi' } }],
-      ['GET staff/codes/{code}/export', { params:{ code:'testfox-301' } }], ['DELETE staff/codes/{code}', { params:{ code:'testfox-301' } }], ['POST staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'pioneers' } }],
+      ['GET staff/classes/{id}', { params:{ id:'voyagers' } }], ['PUT staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'pioneers' } }], ['POST staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'pioneers' } }],
       ['POST staff/codes/{code}', { params:{ code:'testfox-309' }, body:{ classId:'voyagers' } }], ['POST staff/tasks', { body:{ item:'bk:x', classId:'voyagers' } }], ['POST staff/tasks', { body:{ item:'bk:x', code:'testfox-301' } }],
       ['GET staff/tasks', { query:{ classId:'voyagers' } }], ['GET staff/tasks', { query:{ code:'testfox-301' } }], ['DELETE staff/tasks/{id}', { params:{ id:'x' }, query:{ for:'class:voyagers' } }], ['PUT staff/classes/{id}', { params:{ id:'voyagers' }, body:{ teachers:['bob@bemorefab.co.uk'] } }]];
     for(const [r, o] of tries){ const a = await call(store, r, Object.assign({ headers:bob }, o)); assert(a.status === 403, r + ' gave ' + a.status); }
@@ -153,7 +155,56 @@ async function safety(label, store){
   delete process.env.FAB_KEEP_DAYS;
 }
 
+/* round 79: ready for two devices and for the teacher screens */
+async function devices(label, store){
+  console.log('\n' + label); await store.ready(); process.env.ALLOW_ONLY_TEST_CODES = 'true'; delete process.env.FAB_KEEP_DAYS;
+  const ann = teacher('ann@bemorefab.co.uk'), bob = teacher('bob@bemorefab.co.uk');
+  for(const id of ['red', 'blue']) await call(store, 'PUT staff/classes/{id}', { params:{ id }, body:{ name:id }, headers:ann });
+  await call(store, 'PUT staff/classes/{id}', { params:{ id:'green' }, body:{ name:'green' }, headers:bob });
+  const key = (await call(store, 'POST staff/codes/{code}', { params:{ code:'testowl-501' }, body:{ classId:'red' }, headers:ann })).body.key, kid = { 'x-fab-code':'testowl-501', 'x-fab-key':key };
+  const put = (body, item = 'bk:l1') => call(store, 'PUT child/work/{item}', { params:{ item }, body, headers:kid });
+  const kept = async (item = 'bk:l1') => (await store.get('work', 'testowl-501', item)).answers;
+  const look = async (id = 'red') => (await call(store, 'GET staff/classes/{id}', { params:{ id }, headers:ann })).body;
+  await t('a new link shows as not opened yet, then as opened', async () => {
+    const a = (await look()).kids[0]; assert(a.opened === 0 && a.used === 0 && a.linkMade > 0, JSON.stringify(a));
+    await call(store, 'GET child/me', { headers:kid }); const b = (await look()).kids[0]; assert(b.opened > 0 && b.used > 0, JSON.stringify(b));
+  });
+  await t('a second device with less filled in never wipes the first', async () => {
+    const T = Date.now() - 1e6; const one = await put({ answers:{ a:'1', b:'2' }, edited:T, page:3 }); assert(one.body.t > 0 && !one.body.answers, JSON.stringify(one.body));
+    const two = await put({ answers:{ a:'new' }, edited:T + 1000 }); assert(two.body.answers.b === '2' && JSON.stringify(await kept()) === '{"a":"new","b":"2"}', JSON.stringify(two.body));
+  });
+  await t('an older copy arriving late does not beat a newer answer, but fills gaps', async () => {
+    await put({ answers:{ a:'old', c:'3' }, edited:Date.now() - 9e6 }); const k = await kept(); assert(k.a === 'new' && k.b === '2' && k.c === '3', JSON.stringify(k));
+  });
+  await t('the device that has the newest copy can change, clear or start again', async () => {
+    const r = await put({ answers:{ a:'x' }, edited:Date.now(), base:(await store.get('work', 'testowl-501', 'bk:l1')).t }); assert(!r.body.answers && JSON.stringify(await kept()) === '{"a":"x"}', JSON.stringify(await kept()));
+  });
+  await t('drawings are never kept online, and a lesson full of them still saves its words', async () => {
+    const r = await put({ answers:{ w:'words', d:'data:image/png;base64,' + 'A'.repeat(90000) } }, 'bk:draw'); assert(r.status === 200 && JSON.stringify(await kept('bk:draw')) === '{"w":"words"}', JSON.stringify(r));
+  });
+  await t('the child gets their own answers back, and never the teacher’s judgement', async () => {
+    await call(store, 'PUT staff/feedback/{code}/{item}', { params:{ code:'testowl-501', item:'bk:l1' }, body:{ comment:'Good', assess:'wa' }, headers:ann });
+    const me = (await call(store, 'GET child/me', { headers:kid })).body, w = me.work.find(x => x.item === 'bk:l1'); assert(w.answers.a === 'x' && w.page === 3 && !/assess|"wa"/.test(JSON.stringify(me)), JSON.stringify(me));
+  });
+  await t('one older device does not lose another’s flightpath progress', async () => {
+    const save = fp => call(store, 'PUT child/progress', { body:{ data:{ fp } }, headers:kid });
+    await save({ maths:{ saved:200, s:'far' }, spell:{ saved:50, s:'some' } }); await save({ maths:{ saved:100, s:'near' } });
+    const d = (await store.get('progress', 'testowl-501', 'main')).data.fp; assert(d.maths.s === 'far' && d.spell.s === 'some', JSON.stringify(d));
+  });
+  await t('a whole class comes in one go, without the answers; one child comes with answers and practice', async () => {
+    const c = await look(), k = c.kids[0]; assert(c.name === 'red' && k.code === 'testowl-501' && k.work.length === 2 && !k.work.some(w => 'answers' in w) && k.work.find(w => w.item === 'bk:l1').comment === 'Good', JSON.stringify(c));
+    const w = (await call(store, 'GET staff/work', { query:{ code:'testowl-501' }, headers:ann })).body; assert(w.progress.fp.maths && w.used > 0 && w.work.find(x => x.item === 'bk:l1').answers.a === 'x', JSON.stringify(w));
+    assert((await call(store, 'GET staff/classes/{id}', { params:{ id:'red' }, headers:bob })).status === 403 && (await call(store, 'GET staff/classes/{id}', { params:{ id:'nope' }, headers:bob })).status === 403, 'not another teacher');
+  });
+  await t('moving class keeps the child’s link and work', async () => {
+    const mv = (classId, h = ann) => call(store, 'PUT staff/codes/{code}', { params:{ code:'testowl-501' }, body:{ classId }, headers:h });
+    assert((await mv('green')).status === 403 && (await mv('nope')).status === 404, 'only to a class of mine'); assert((await mv('blue')).status === 200, 'moved');
+    assert((await call(store, 'GET child/me', { headers:kid })).status === 200 && (await look()).kids.length === 0 && (await look('blue')).kids[0].work.length === 2, 'same link, same work');
+  });
+}
+
 (async () => {
+  await devices('Two devices, and the teacher screens', new MemoryStore());
   await suite('Memory store', new MemoryStore()); await safety('Own classes and deleting on time', new MemoryStore());
   if(process.env.TABLES) await suite('Azure Table Storage (Azurite)', new TableStore('UseDevelopmentStorage=true', 'test' + Date.now().toString(36)));
   if(process.env.TABLES) await safety('Own classes and deleting on time (Azurite)', new TableStore('UseDevelopmentStorage=true', 'tesu' + Date.now().toString(36)));

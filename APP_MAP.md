@@ -206,3 +206,13 @@ packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kin
 - `homescreen.js`, `manifest.json` and Fab Fox icons (`tools/icons.py`). On an iPad or iPhone a home screen copy has its own storage, so it did not know the child's private key. A grown-up now adds the icon from My Burrow; the address holds the key after the # sign only while that box is open. A copy with no working key asks a grown-up for the private link.
 - `manifest.json` has no `start_url` on purpose. Adding one breaks this: every icon would open with no child.
 - Tests: `tests/homescreen.cjs` (20). Not shown by tests: a real iPad and iPhone.
+
+## Round 79 (24 December 2026): online saving on two devices, and what the teacher screens need
+
+- Online saving is still off on the live site. This round is for the Azure version.
+- **Two devices**: a device sends the version it last had (`base`). If someone else saved since, the two sets of answers are joined and nothing filled in is lost. `child/me` now returns the child's own answers, and `cloud.js` puts them back unless that lesson is open.
+- **Drawings never go online**: `data:` values are taken out by the app and again by the API. A lesson that is too big is passed over and the others still save.
+- **New routes**: `GET staff/classes/{id}` (a whole class, no answers) and `PUT staff/codes/{code}` (move class, same private link). `GET staff/work` also gives practice progress, last used, link opened and whether a comment was seen.
+- **Administrator only** (`fabadmin`): erase and export.
+- The page's last line changes when online saving is on.
+- Tests: `api/test/run.cjs` (29), `tests/cloud.cjs` (15).

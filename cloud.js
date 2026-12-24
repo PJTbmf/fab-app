@@ -5,8 +5,8 @@
      3. their link carried their private key (&k=…), which is kept on this device and taken out of the address bar.
    On GitHub Pages none of this happens, and everything keeps working on the device exactly as before.
    When it is on:
-     • pull: the child's set work (My tasks), their teacher's comments and rewards (never the assessment), and their
-       flightpath progress from another device arrive from the store.
+     • pull: the child's set work (My tasks), their teacher's comments and rewards (never the assessment), their
+       flightpath progress and their own lesson answers from another device arrive from the store. Drawings never travel.
      • push: their lesson answers, the app's marks and hand-in, and their flightpath progress go to the store, a minute at a time
        and when the page is hidden. Nothing is ever deleted on the device because of the store.
    Until BMF signs off the DPIA and privacy notice, the store itself refuses every code that does not start with "test". */
@@ -51,6 +51,7 @@
       const r = await fetch(api() + '/' + path, { method, cache:'no-store', signal:ctl ? ctl.signal : undefined,
         headers:{ 'Content-Type':'application/json', 'X-Fab-Code':c, 'X-Fab-Key':k }, body:body == null ? undefined : JSON.stringify(body) });
       if(r.status === 401){ S.status = 'refused'; S.msg = 'This link is not recognised. Your work is still safe on this device.'; return null; }
+      if(r.status === 413 || r.status === 400){ S.status = 'ok'; S.last = Date.now(); return { skipped:r.status }; }   /* this one piece can't go online; it stays on the device and the rest carries on */
       if(!r.ok){ S.status = 'offline'; S.msg = 'Saving online will try again soon.'; return null; }
       S.status = 'ok'; S.msg = ''; S.last = Date.now(); return await r.json();
     }catch(e){ S.status = 'offline'; S.msg = 'Saving online will try again soon.'; return null; }
@@ -78,22 +79,43 @@
           if(!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return; const k = 'bmf_progress_' + id + '_' + c, mine = ls.json(k, null), theirs = fp[id];
           if(theirs && typeof theirs === 'object' && (!mine || (Number(theirs.saved) || 0) > (Number(mine.saved) || 0))) ls.set(k, JSON.stringify(theirs)); });
       }catch(e){}
+      try{ takeWork(c, me.work); }catch(e){}
       try{ window.dispatchEvent(new CustomEvent('fabcloud:pulled')); }catch(e){}
       return true;
     })();
     try{ return await pulling; }finally{ pulling = null; }
   }
+  /* round 79: lesson answers come back to the child's own device. "base" remembers which online copy this device last had.
+     Nothing on the device is ever thrown away: an answer here is only replaced by a later one, and drawings stay as they are. */
+  const baseK = c => 'fab-cloud-base-' + c, bkKey = (id, c) => 'fab-booklet-' + id + '-' + c;
+  const isPic = v => typeof v === 'string' && /^data:/i.test(v), none = v => v == null || v === '';
+  const words = a => { const o = {}; Object.keys(a || {}).forEach(k => { if(!isPic(a[k])) o[k] = a[k]; }); return o; };
+  const openNow = id => { try{ const s = FabBooklets.state, scr = document.getElementById('screen-booklet'); return !!(s && s.b && s.b.id === id && scr && scr.classList.contains('active')); }catch(e){ return false; } };
+  function joinIn(c, id, theirs, edited, page){
+    const mine = ls.json(bkKey(id, c), null), a = mine && mine.a && typeof mine.a === 'object' ? mine.a : {}, newer = (Number(mine && mine.t) || 0) > (Number(edited) || 0), out = Object.assign({}, a);
+    Object.keys(theirs).forEach(k => { const v = theirs[k]; if(isPic(v) || isPic(out[k]) || none(v)) return; if(none(out[k]) || !newer) out[k] = v; });
+    const same = JSON.stringify(words(out)) === JSON.stringify(words(theirs)) || Object.keys(words(out)).every(k => none(out[k]) || out[k] === theirs[k]);
+    const b = FabBooklets.byId(id); ls.set(bkKey(id, c), JSON.stringify({ a:out, p:mine ? mine.p || 0 : Math.max(0, Number(page) || 0), t:same ? Math.max(Number(edited) || 1, Number(mine && mine.t) || 0) : Date.now(), n:b && b.pages ? b.pages.length : 0 }));
+    return same;
+  }
+  function takeWork(c, list){
+    if(!window.FabBooklets || !Array.isArray(list)) return; const base = ls.json(baseK(c), {}) || {}, sentK = 'fab-cloud-sent-' + c, sent = ls.json(sentK, {}) || {};
+    list.slice(0, 120).forEach(w => { const m = /^bk:([A-Za-z0-9_.-]{1,80})$/.exec(w && w.item || ''); if(!m || !w.answers || typeof w.answers !== 'object') return;
+      const b = FabBooklets.byId(m[1]); if(!b || !b.app || (base[w.item] || 0) >= w.t || openNow(m[1])) return;
+      const same = joinIn(c, m[1], w.answers, w.edited, w.page); base[w.item] = w.t; if(same) sent[w.item] = Number((ls.json(bkKey(m[1], c), {}) || {}).t) || 0; else delete sent[w.item]; });
+    ls.set(baseK(c), JSON.stringify(base)); ls.set(sentK, JSON.stringify(sent));
+  }
   let pushing = false;
   async function push(){
     if(!on() || pushing) return false; pushing = true;
     try{
-      const c = code(), sentK = 'fab-cloud-sent-' + c, sent = ls.json(sentK, {}) || {};
+      const c = code(), sentK = 'fab-cloud-sent-' + c, sent = ls.json(sentK, {}) || {}, base = ls.json(baseK(c), {}) || {};
       /* lessons: answers, the app's marks and the hand-in, when they have changed */
       if(window.FabBooklets && FabBooklets.known) for(const x of FabBooklets.known(c).slice(0, 80)){
         const id = 'bk:' + x.b.id, t = Number(x.d.t) || 0; if(!t || sent[id] >= t) continue;
         let m = { got:0, tried:0 }; try{ m = FabBooklets.mark(x.b, x.d.a); }catch(e){}
-        const r = await req('PUT', 'child/work/' + encodeURIComponent(id), { answers:x.d.a, marks:{ got:m.got || 0, tried:m.tried || 0 }, handedIn:!!x.d.a.done });
-        if(!r) return false; sent[id] = t; ls.set(sentK, JSON.stringify(sent));
+        const r = await req('PUT', 'child/work/' + encodeURIComponent(id), { answers:words(x.d.a), marks:{ got:m.got || 0, tried:m.tried || 0 }, handedIn:!!x.d.a.done, page:x.d.p || 0, edited:t, base:base[id] || 0 });
+        if(!r) return false; sent[id] = t; if(r.t){ base[id] = r.t; if(r.answers && !openNow(x.b.id)){ joinIn(c, x.b.id, r.answers, t - 1, x.d.p); delete sent[id]; } else if(r.answers) delete base[id]; ls.set(baseK(c), JSON.stringify(base)); } ls.set(sentK, JSON.stringify(sent));
       }
       /* flightpath progress, when it has changed */
       const fp = fpLocal(c), sig = JSON.stringify(fp).length + ':' + Object.keys(fp).map(k => fp[k].saved || 0).join(',');
@@ -114,8 +136,10 @@
   }
   function status(){ return on() ? { on:true, status:S.status === 'off' ? 'waiting' : S.status, last:S.last, msg:S.msg } : { on:false, status:'off', last:0, msg:'' }; }
 
+  /* the page's last line says what is kept where: it must be true both ways */
+  function foot(){ try{ const p = document.querySelector('.footer-text'); if(p) p.textContent = 'Be More Fab Children\'s Cancer Charity · Works offline. Your lessons and stars are also saved safely with BMF under your Fab code, so they follow you to another device. Drawings and feelings check-ins stay on this device only.'; }catch(e){} }
   function start(){
-    if(!on()) return; S.status = 'waiting';
+    if(!on()) return; S.status = 'waiting'; foot();
     setTimeout(() => { pull().then(push); }, 1500);
     setInterval(() => { push(); }, 60000);
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') push(); else pull(); });
