@@ -1,0 +1,14 @@
+{
+  "name": "#bemorefab",
+  "short_name": "#bemorefab",
+  "description": "Lessons, games and Fab Fox World from the children's cancer charity #bemorefab.",
+  "lang": "en-GB",
+  "display": "standalone",
+  "background_color": "#FFF6E6",
+  "theme_color": "#FFF6E6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

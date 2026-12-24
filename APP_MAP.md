@@ -88,7 +88,7 @@ Four stages: 1. Set up once a term → 2. Plan once a week → 3. Teach every se
 | screen-wordle |  | index.html |
 | screen-world |  | index.html |
 
-## Saved data in the browser (78 kinds)
+## Saved data in the browser (80 kinds)
 
 Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or a teacher's computer). Online saving would replace these; the DPIA needs this list.
 
@@ -98,6 +98,8 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 | `fab-app-ideas-bank` | teacher.js |
 | `fab-teach-checks` | checks.js (drafts ticked as checked, this computer only) |
 | `fab-teach-listen` | checks.js (voices ticked as sounding wrong) |
+| `fab-cloud-forgot` | cloud.js (this device was told to forget a child's private key) |
+| `fab-hs-asked` | homescreen.js (the day a grown-up was last asked for the private link) |
 | `fab-art` | artists.js, burrow.js |
 | `fab-bk-one` | booklets.js |
 | `fab-bk-text` | booklets.js |
@@ -179,9 +181,9 @@ Each is kept in the browser of whoever uses the app (a child's Pencil viewer, or
 
 Fab’s den (`treehouse`) · Doctor McPhee’s Fix-it Shed (`shed`) · Nurse Willow’s Cosy Corner (`corner`) · Fox’s Den (`den`) · Mum’s Kitchen Garden (`garden`) · Dad’s Workshop (`workshop`) · Fab Says Field (`move`) · The Music Hut (`music`) · The Wobbly Sign (`sign`) · Bramble’s Playground (`playground`) · Moss’s Story Tent (`tent`) · The Little Harbour (`harbour`) · The Sliding Lane (`lane`) · Make More FAB Studio (`studio`) · Explorer Station (`time`) · The STEM Den (`stem`) · Fab’s Sanctuary (`sanct`)
 
-## Scripts the page loads (44)
+## Scripts the page loads (45)
 
-packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kinds.js · bell-voices.js · me.js · cast-clips.js · cast-voices.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · turns.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js
+packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kinds.js · bell-voices.js · me.js · cast-clips.js · cast-voices.js · coview.js · board.js · modelkit.js · learnboard-hooks.js · music.js · gamecast.js · turns.js · home.js · wellbeing.js · checkpoint.js · lessontimer.js · helpladder.js · store.js · artpad.js · booklets.js · artists.js · burrow.js · timemachine.js · explorer-worlds.js · proud.js · flightposter.js · explorer-make.js · explorer-voices.js · icons.js · bigscreen.js · theme.js · paws.js · classroom.js · teacher.js · send.js · specialdays.js · spotlight.js · scores.js · homescreen.js
 
 ## Round 75 (18 December 2026): Spring 1, week 1
 
@@ -198,3 +200,9 @@ packs.js · maps.js · vis.js · vis-dia.js · vis-math.js · treasure.js · kin
 
 - Patrick compared three versions of the same Seurat lines and chose **C** as the most natural. The 51 Spring 1 lesson texts are re-recorded in it: `bf_isabella` (the Fab Air cabin voice), one sentence at a time, encoded once at 64 kbps (`voice/bell-booklets-spring1.mp3`, 4.7 MB). Older Miss Bell lines still use `bf_emma`. Details in `tools/voices/README.md`.
 - Tests: 127 pass.
+
+## Round 78 (24 December 2026): the home screen icon
+
+- `homescreen.js`, `manifest.json` and Fab Fox icons (`tools/icons.py`). On an iPad or iPhone a home screen copy has its own storage, so it did not know the child's private key. A grown-up now adds the icon from My Burrow; the address holds the key after the # sign only while that box is open. A copy with no working key asks a grown-up for the private link.
+- `manifest.json` has no `start_url` on purpose. Adding one breaks this: every icon would open with no child.
+- Tests: `tests/homescreen.cjs` (20). Not shown by tests: a real iPad and iPhone.

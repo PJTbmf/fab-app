@@ -84,8 +84,78 @@ async function suite(label, store){
   });
 }
 
+
+/* round 77: own classes only, and deleting on time */
+const { sweep } = require('../src/lib/handlers');
+async function safety(label, store){
+  console.log('\n' + label); await store.ready(); process.env.ALLOW_ONLY_TEST_CODES = 'true'; delete process.env.FAB_KEEP_DAYS;
+  const ann = teacher('ann@bemorefab.co.uk'), bob = teacher('bob@bemorefab.co.uk'), boss = teacher('boss@bemorefab.co.uk', ['authenticated', 'teacher', 'fabadmin']);
+  const mk = (id, h) => call(store, 'PUT staff/classes/{id}', { params:{ id }, body:{ name:id }, headers:h });
+  await mk('voyagers', ann); await mk('pioneers', bob);
+  const k = (await call(store, 'POST staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'voyagers' }, headers:ann })).body.key;
+  const kid = { 'x-fab-code':'testfox-301', 'x-fab-key':k };
+  await call(store, 'PUT child/work/{item}', { params:{ item:'bk:one' }, body:{ answers:{ q:'a' } }, headers:kid });
+  await t('a teacher sees only their own classes; an administrator sees them all', async () => {
+    const ids = async h => (await call(store, 'GET staff/classes', { headers:h })).body.classes.map(c => c.id).sort().join();
+    assert(await ids(ann) === 'voyagers' && await ids(bob) === 'pioneers' && await ids(boss) === 'pioneers,voyagers', await ids(boss));
+  });
+  await t('every route refuses a teacher from another class', async () => {
+    const tries = [['GET staff/work', { query:{ code:'testfox-301' } }], ['PUT staff/feedback/{code}/{item}', { params:{ code:'testfox-301', item:'bk:one' }, body:{ comment:'hi' } }],
+      ['GET staff/codes/{code}/export', { params:{ code:'testfox-301' } }], ['DELETE staff/codes/{code}', { params:{ code:'testfox-301' } }], ['POST staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'pioneers' } }],
+      ['POST staff/codes/{code}', { params:{ code:'testfox-309' }, body:{ classId:'voyagers' } }], ['POST staff/tasks', { body:{ item:'bk:x', classId:'voyagers' } }], ['POST staff/tasks', { body:{ item:'bk:x', code:'testfox-301' } }],
+      ['GET staff/tasks', { query:{ classId:'voyagers' } }], ['GET staff/tasks', { query:{ code:'testfox-301' } }], ['DELETE staff/tasks/{id}', { params:{ id:'x' }, query:{ for:'class:voyagers' } }], ['PUT staff/classes/{id}', { params:{ id:'voyagers' }, body:{ teachers:['bob@bemorefab.co.uk'] } }]];
+    for(const [r, o] of tries){ const a = await call(store, r, Object.assign({ headers:bob }, o)); assert(a.status === 403, r + ' gave ' + a.status); }
+    assert((await call(store, 'GET child/me', { headers:kid })).status === 200, 'the link still works');
+    assert((await store.list('audit')).filter(x => /^refused/.test(x.what)).length === tries.length, 'every refusal is logged');
+  });
+  await t('a code that does not exist is refused in the same words as one in another class', async () => {
+    const a = await call(store, 'GET staff/work', { query:{ code:'testfox-301' }, headers:bob }), b = await call(store, 'GET staff/work', { query:{ code:'testfox-999' }, headers:bob });
+    assert(a.status === b.status && a.body.error === b.body.error, JSON.stringify([a, b]));
+  });
+  await t('a class can share teachers, only with BMF addresses, and never be left with none', async () => {
+    const put = teachers => call(store, 'PUT staff/classes/{id}', { params:{ id:'voyagers' }, body:{ teachers }, headers:ann });
+    assert((await put([])).status === 400 && (await put(['x@gmail.com'])).status === 400, 'empty or outside');
+    assert((await put(['ann@bemorefab.co.uk', 'BOB@bemorefab.co.uk', 'x@gmail.com'])).body.teachers.join() === 'ann@bemorefab.co.uk,bob@bemorefab.co.uk', 'shared');
+    assert((await call(store, 'GET staff/work', { query:{ code:'testfox-301' }, headers:bob })).status === 200, 'cover teacher gets in');
+  });
+  await t('moving a code to another class takes it out of the first', async () => {
+    const r = await call(store, 'POST staff/codes/{code}', { params:{ code:'testfox-301' }, body:{ classId:'pioneers' }, headers:bob }); assert(r.status === 200, JSON.stringify(r));
+    const all = (await call(store, 'GET staff/classes', { headers:boss })).body.classes; assert(all.find(c => c.id === 'voyagers').codes.length === 0 && all.find(c => c.id === 'pioneers').codes.join() === 'testfox-301', JSON.stringify(all));
+    assert((await call(store, 'GET staff/work', { query:{ code:'testfox-301' }, headers:ann })).status === 403, 'the first teacher no longer sees it');
+  });
+  const age = async (code, days) => { const ago = Date.now() - days * 864e5, ch = await store.get('children', 'child', code); ch.t = ch.used = ago; await store.put('children', 'child', code, ch); for(const tb of ['work', 'progress']) for(const w of await store.list(tb, code)){ w.t = ago; await store.put(tb, code, w.rk, w); } };
+  await t('with no keeping time set, nothing is ever deleted', async () => {
+    await age('testfox-301', 4000); const r = await sweep(store, { really:true }); assert(!r.on && r.erased === 0 && await store.get('children', 'child', 'testfox-301'), JSON.stringify(r));
+    process.env.FAB_KEEP_DAYS = '3'; assert(!(await sweep(store, { really:true })).on, 'a tiny number is treated as a mistake');
+  });
+  await t('records go when their time is up, not before, and only an administrator can start it', async () => {
+    process.env.FAB_KEEP_DAYS = '365';
+    for(const c of ['testfox-302', 'testfox-303']) await call(store, 'POST staff/codes/{code}', { params:{ code:c }, body:{ classId:'pioneers' }, headers:bob });
+    await age('testfox-302', 340); await age('testfox-303', 364);
+    assert((await call(store, 'GET staff/tidy', { headers:bob })).status === 403 && (await call(store, 'POST staff/tidy', { headers:bob })).status === 403, 'teachers refused');
+    const look = (await call(store, 'GET staff/tidy', { headers:boss })).body; assert(look.due.join() === 'testfox-301' && look.soon.sort().join() === 'testfox-302,testfox-303' && look.erased === 0, JSON.stringify(look));
+    assert(await store.get('children', 'child', 'testfox-301'), 'looking deletes nothing');
+    const r = (await call(store, 'POST staff/tidy', { headers:boss })).body; assert(r.erased === 1, JSON.stringify(r));
+    assert(!(await store.get('children', 'child', 'testfox-301')) && (await store.list('work', 'testfox-301')).length === 0 && await store.get('children', 'child', 'testfox-303'), 'the right one went');
+  });
+  await t('opening the app starts the time again', async () => {
+    const key = (await call(store, 'POST staff/codes/{code}', { params:{ code:'testfox-302' }, headers:bob })).body.key; await age('testfox-302', 364.9);
+    await call(store, 'GET child/me', { headers:{ 'x-fab-code':'testfox-302', 'x-fab-key':key } }); assert(!(await sweep(store)).soon.includes('testfox-302'), 'still counted as old');
+  });
+  await t('it stops rather than clear out many children at once', async () => {
+    for(let i = 0; i < 6; i++){ const c = 'testowl-40' + i; await call(store, 'POST staff/codes/{code}', { params:{ code:c }, headers:bob }); await age(c, 900); }
+    const r = await sweep(store, { really:true }); assert(r.stopped && r.erased === 0 && await store.get('children', 'child', 'testowl-400'), JSON.stringify(r));
+    assert((await sweep(store, { really:true, sure:true })).erased === 6, 'an administrator can say yes');
+  });
+  await t('old log entries go too', async () => {
+    await store.put('audit', '2024-01', '1', { who:'x', what:'y', target:'z', t:Date.now() - 500 * 864e5 }); const r = await sweep(store, { really:true }); assert(r.logs === 1 && !(await store.get('audit', '2024-01', '1')), JSON.stringify(r));
+  });
+  delete process.env.FAB_KEEP_DAYS;
+}
+
 (async () => {
-  await suite('Memory store', new MemoryStore());
+  await suite('Memory store', new MemoryStore()); await safety('Own classes and deleting on time', new MemoryStore());
   if(process.env.TABLES) await suite('Azure Table Storage (Azurite)', new TableStore('UseDevelopmentStorage=true', 'test' + Date.now().toString(36)));
+  if(process.env.TABLES) await safety('Own classes and deleting on time (Azurite)', new TableStore('UseDevelopmentStorage=true', 'tesu' + Date.now().toString(36)));
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();

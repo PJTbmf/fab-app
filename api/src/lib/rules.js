@@ -19,6 +19,12 @@ function codeOk(code){ code = String(code || ''); return testOnly() ? TEST_CODE.
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 const bytes = v => Buffer.byteLength(JSON.stringify(v == null ? null : v), 'utf8');
 
+/* the teachers of a class: BMF email addresses only, no repeats */
+function staffList(v){
+  const domain = '@' + String(process.env.STAFF_DOMAIN || 'bemorefab.co.uk').toLowerCase();
+  return [...new Set([].concat(v || []).map(x => String(x || '').trim().toLowerCase()).filter(x => x.endsWith(domain) && /^[a-z0-9._+'-]{1,64}@[a-z0-9.-]{3,80}$/.test(x)))].slice(0, 12);
+}
+
 /* a child's link carries a long random key; the store keeps only its hash */
 const newKey = () => crypto.randomBytes(24).toString('base64url');
 const hash = k => crypto.createHash('sha256').update(String(k || ''), 'utf8').digest('hex');
@@ -28,4 +34,4 @@ function keyMatches(given, storedHash){
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { REAL_CODE, TEST_CODE, ITEM, CLASS_ID, ASSESS, REWARDS, STAGES, LIMITS, testOnly, codeOk, clean, bytes, newKey, hash, keyMatches };
+module.exports = { REAL_CODE, TEST_CODE, ITEM, CLASS_ID, ASSESS, REWARDS, STAGES, LIMITS, testOnly, codeOk, clean, bytes, staffList, newKey, hash, keyMatches };

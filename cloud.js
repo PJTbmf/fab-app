@@ -26,7 +26,7 @@
     return /\.azurestaticapps\.net$|^app\.bemorefab\.co\.uk$/.test(location.hostname) ? '/api' : '';
   }
   function code(){ try{ const c = typeof fabLearnerCode === 'function' ? fabLearnerCode() : ''; return CODE_RE.test(c || '') ? c : ''; }catch(e){ return ''; } }
-  const keyName = c => 'fab-cloud-key-' + c;
+  const keyName = c => 'fab-cloud-key-' + c, forgotName = c => 'fab-cloud-forgot-' + c;
   const key = c => { const k = ls.get(keyName(c)) || ''; return KEY_RE.test(k) ? k : ''; };
   function on(){ const c = code(); return !!(api() && c && key(c)); }
 
@@ -35,7 +35,12 @@
     try{
       const q = new URLSearchParams(location.search), k = q.get('k'), c = (q.get('learner') || '').trim().toLowerCase();
       if(k && KEY_RE.test(k) && CODE_RE.test(c)) ls.set(keyName(c), k);
-      if(q.has('k')){ q.delete('k'); const s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); }
+      if(k && KEY_RE.test(k) && CODE_RE.test(c)) ls.del(forgotName(c));
+      /* round 78: a home screen icon carries the key after the # sign (homescreen.js). It only fills an empty slot, so an old icon
+         can never undo a newer link, and it is ignored once this device has been told to forget the key. */
+      const hm = /(?:^#|&)hk=([A-Za-z0-9_-]{20,64})(?=&|$)/.exec(location.hash || ''), rest = hm ? (location.hash || '').replace(hm[0], '').replace(/^&/, '#') : location.hash;
+      if(hm && CODE_RE.test(c) && !key(c) && !ls.get(forgotName(c))) ls.set(keyName(c), hm[1]);
+      if(q.has('k') || hm){ q.delete('k'); const s = q.toString(); history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + rest); }
     }catch(e){}
   })();
 
@@ -97,7 +102,16 @@
     }finally{ pushing = false; }
   }
   /* the device forgets the key (e.g. a shared computer); the work stays on the device */
-  function forget(){ const c = code(); if(c) ls.del(keyName(c)); S.status = 'off'; }
+  function forget(){ const c = code(); if(c){ ls.del(keyName(c)); ls.set(forgotName(c), '1'); } S.status = 'off'; }
+  /* round 78, for homescreen.js: what a new icon carries, and a private link pasted by a grown-up */
+  function handover(){ const c = code(); return on() && S.status !== 'refused' ? 'hk=' + key(c) : ''; }
+  function accept(text, want){
+    let u; try{ u = new URL((/https?:\/\/\S+/.exec(String(text || '')) || [''])[0]); }catch(e){ return { ok:false, why:'link' }; }
+    const c = (u.searchParams.get('learner') || '').trim().toLowerCase(), k = u.searchParams.get('k') || (/(?:^#|&)hk=([A-Za-z0-9_-]+)/.exec(u.hash) || [])[1] || '';
+    if(!CODE_RE.test(c) || !KEY_RE.test(k)) return { ok:false, why:'link' };
+    if(want && want !== c) return { ok:false, why:'other' };
+    ls.set(keyName(c), k); ls.del(forgotName(c)); return { ok:true, code:c };
+  }
   function status(){ return on() ? { on:true, status:S.status === 'off' ? 'waiting' : S.status, last:S.last, msg:S.msg } : { on:false, status:'off', last:0, msg:'' }; }
 
   function start(){
@@ -107,6 +121,6 @@
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') push(); else pull(); });
     window.addEventListener('pagehide', () => { push(); });
   }
-  window.FabCloud = { on, api, pull, push, forget, status, start };
+  window.FabCloud = { on, api, pull, push, forget, status, start, handover, accept };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

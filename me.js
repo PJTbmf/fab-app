@@ -204,7 +204,7 @@
       <div class="me-card"><h3>💛 Things I love</h3><p class="hint">Pick up to three. They help your teacher choose things you will enjoy.</p><div class="me-likes">${LIKES.map(l => `<button type="button" data-melike="${l}" class="${likes.indexOf(l) >= 0 ? 'on' : ''}" aria-pressed="${likes.indexOf(l) >= 0}">${l}</button>`).join('')}</div></div>
       ${window.speechSynthesis ? `<div class="me-card"><h3>🗣️ My reading voice</h3>${voicePickerHTML()}</div>` : ''}
       <div class="me-card"><h3>🎨 My colour</h3><div class="me-cols">${COLOURS.map(c => `<button type="button" data-mecol="${c}" class="${c === me ? 'on' : ''}" style="background:${c}" aria-label="Choose this colour"></button>`).join('')}</div></div>
-      <div class="me-foot">${fromUrl ? '<span class="hint">This link is just for you. Your teacher set it up.</span>' : '<button type="button" class="btn soft small" id="meSwitch">Not you? Use a different code</button><span class="hint">This device remembers your code. On a shared computer, press this when you finish.</span>'}</div>`;
+      <div class="me-foot">${fromUrl ? '<span class="hint">This link is just for you. Your teacher set it up.</span>' : '<button type="button" class="btn soft small" id="meSwitch">Not you? Use a different code</button><span class="hint">This device remembers your code. On a shared computer, press this when you finish.</span>'}${window.FabHomeScreen ? FabHomeScreen.footHTML() : ''}</div>`;
     if(window.FabBurrow) FabBurrow.wire(box, code);
     box.querySelectorAll('[data-me]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.me; tick();
